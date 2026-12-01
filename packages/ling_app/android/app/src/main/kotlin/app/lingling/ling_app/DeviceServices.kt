@@ -23,10 +23,14 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.nio.ByteBuffer
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.HttpsURLConnection
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -43,8 +47,16 @@ class DeviceServices(private val activity: Activity, messenger: BinaryMessenger)
     private val connectivity = EventChannel(messenger, "app.lingling/connectivity")
     private val networks = activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private val updateEvents = EventChannel(messenger, "app.lingling/update-progress")
+    private var updateSink: EventChannel.EventSink? = null
+    @Volatile private var activeDownload: AtomicBoolean? = null
+    @Volatile private var activeConnection: HttpURLConnection? = null
 
     init {
+        updateEvents.setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink) { updateSink = events }
+            override fun onCancel(arguments: Any?) { updateSink = null }
+        })
         connectivity.setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
                 fun send() { main.post { events.success(networks.activeNetwork != null) } }
@@ -104,9 +116,145 @@ class DeviceServices(private val activity: Activity, messenger: BinaryMessenger)
                         result.success(null)
                     } catch (e: Exception) { result.error("OPEN_FAILED", "无法打开下载链接", null) }
                 }
+                "cachedUpdate" -> {
+                    worker.execute {
+                        try {
+                            val version = call.argument<String>("version")!!
+                            val file = updateFile(version, call.argument<String>("url")!!)
+                            val valid = file.isFile && validUpdate(file, version)
+                            if (file.exists() && !valid) file.delete()
+                            main.post { result.success(valid) }
+                        } catch (e: Exception) { main.post { result.error("INVALID_RELEASE", "无效的发布信息", null) } }
+                    }
+                }
+                "downloadUpdate" -> {
+                    val cancellation = AtomicBoolean(false)
+                    if (activeDownload != null) { result.error("BUSY", "正在下载", null); return@setMethodCallHandler }
+                    activeDownload = cancellation
+                    worker.execute {
+                        try {
+                            val version = call.argument<String>("version")!!
+                            val file = updateFile(version, call.argument<String>("url")!!)
+                            if (!file.exists()) downloadUpdate(call.argument<String>("url")!!, file, cancellation,
+                                call.argument<Number>("sizeBytes")?.toLong() ?: 0)
+                            if (!validUpdate(file, version)) { file.delete(); error("Invalid package") }
+                            main.post { result.success(null) }
+                        } catch (e: Exception) {
+                            val code = if (cancellation.get()) "CANCELLED" else "DOWNLOAD_FAILED"
+                            main.post { result.error(code, "下载失败，请重试", null) }
+                        } finally {
+                            activeConnection = null
+                            activeDownload = null
+                        }
+                    }
+                }
+                "cancelUpdate" -> {
+                    activeDownload?.set(true)
+                    activeConnection?.disconnect()
+                    result.success(null)
+                }
+                "installUpdate" -> worker.execute {
+                    try {
+                        val version = call.argument<String>("version")!!
+                        val file = updateFile(version, call.argument<String>("url")!!)
+                        require(file.isFile && file.length() > 0 && validUpdate(file, version))
+                        main.post {
+                            try {
+                                val uri = Uri.Builder().scheme("content")
+                                    .authority("${activity.packageName}.updates")
+                                    .appendPath(file.name).build()
+                                val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+                                    data = uri
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                activity.startActivity(intent)
+                                result.success(null)
+                            } catch (e: Exception) { result.error("INSTALL_FAILED", "无法打开系统安装器", null) }
+                        }
+                    } catch (e: Exception) { main.post { result.error("INVALID_APK", "安装包校验失败", null) } }
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun updateFile(version: String, url: String): File {
+        require(version.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:\\+[0-9]+)?")))
+        val source = URL(url)
+        require(source.protocol == "https" && source.host.isNotBlank() && source.userInfo == null)
+        val digest = MessageDigest.getInstance("SHA-256").digest("$version\n$url".toByteArray())
+        val name = digest.joinToString("") { "%02x".format(it) }
+        return File(File(activity.cacheDir, "updates").apply { mkdirs() }, "$name.apk")
+    }
+
+    private fun downloadUpdate(url: String, target: File, cancelled: AtomicBoolean, expectedSize: Long) {
+        val partial = File(target.parentFile, "${target.name}.part")
+        partial.delete()
+        try {
+            var address = URL(url)
+            var connection: HttpsURLConnection? = null
+            for (hop in 0..5) {
+                require(address.protocol == "https" && address.host.isNotBlank() && address.userInfo == null)
+                val next = address.openConnection() as HttpsURLConnection
+                next.instanceFollowRedirects = false
+                next.connectTimeout = 15000
+                next.readTimeout = 30000
+                activeConnection = next
+                val status = next.responseCode
+                if (status in 300..399) {
+                    require(hop < 5)
+                    val location = next.getHeaderField("Location") ?: error("Missing redirect")
+                    address = URL(address, location)
+                    next.disconnect()
+                } else {
+                    require(status == 200)
+                    connection = next
+                    break
+                }
+            }
+            val source = connection ?: error("Too many redirects")
+            val length = source.contentLengthLong
+            val total = if (length > 0) length else expectedSize
+            require(total in 0..500000000)
+            var received = 0L
+            source.inputStream.use { input ->
+                partial.outputStream().use { output ->
+                    val buffer = ByteArray(65536)
+                    while (true) {
+                        if (cancelled.get()) error("Cancelled")
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        received += count
+                        require(received <= 500000000)
+                        output.write(buffer, 0, count)
+                        val done = received
+                        main.post { updateSink?.success(mapOf("downloaded" to done, "total" to total)) }
+                    }
+                }
+            }
+            require(!cancelled.get() && received > 0 && (length < 0 || received == length))
+            require(partial.renameTo(target))
+            source.disconnect()
+        } finally {
+            partial.delete()
+            activeConnection?.disconnect()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun validUpdate(file: File, version: String): Boolean {
+        val manager = activity.packageManager
+        val flag = if (Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            else android.content.pm.PackageManager.GET_SIGNATURES
+        val archive = manager.getPackageArchiveInfo(file.absolutePath, flag) ?: return false
+        val current = manager.getPackageInfo(activity.packageName, flag)
+        if (archive.packageName != activity.packageName) return false
+        val code = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
+        if (if ('+' in version) "${archive.versionName}+$code" != version else archive.versionName != version) return false
+        val archiveSigners = if (Build.VERSION.SDK_INT >= 28) archive.signingInfo?.apkContentsSigners else archive.signatures
+        val currentSigners = if (Build.VERSION.SDK_INT >= 28) current.signingInfo?.apkContentsSigners else current.signatures
+        if (archiveSigners.isNullOrEmpty() || currentSigners.isNullOrEmpty()) return false
+        return archiveSigners.map { it.toByteArray().toList() }.toSet() == currentSigners.map { it.toByteArray().toList() }.toSet()
     }
 
     fun onActivityResult(request: Int, code: Int, data: Intent?): Boolean {

@@ -70,7 +70,13 @@ class Contract:
 
 
 def _seed(tmp_path: Path) -> Any:
-    settings = make_settings(tmp_path, app_version="1.1.0+12", app_download_url="https://example.test/LingLing.dmg")
+    settings = make_settings(
+        tmp_path,
+        app_version="1.1.0+12",
+        app_download_url="https://example.test/LingLing.dmg",
+        app_size_bytes=60000000,
+        app_release_notes="新增年月快速选择",
+    )
     settings.cover_dir.mkdir(parents=True)
     (settings.cover_dir / "default.png").write_bytes(synthetic_cover())
     hashes = {d: write_day(settings.days_dir, d, chat()) for d in ("2026-10-01", "2026-10-02", "2026-10-03")}
@@ -142,7 +148,10 @@ def test_sys_backend_014(tmp_path: Path) -> None:
         call("get", "/v1/health")
         call("get", "/v1/health", headers=AUTH)
         assert call("get", "/v1/app-version", headers=AUTH).json() == {
-            "version": "1.1.0+12", "downloadUrl": "https://example.test/LingLing.dmg"
+            "version": "1.1.0+12",
+            "downloadUrl": "https://example.test/LingLing.dmg",
+            "sizeBytes": 60000000,
+            "releaseNotes": "新增年月快速选择",
         }
         assert call("get", "/v1/app-version").status_code == 401
         manifest = call("get", "/v1/manifest", headers=AUTH)

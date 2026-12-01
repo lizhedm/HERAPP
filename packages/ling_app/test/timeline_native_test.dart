@@ -159,10 +159,100 @@ void main() {
         ),
       ),
     );
-    expect(find.text('2025 年 6 月'), findsOneWidget);
+    expect(find.text('2025 年'), findsOneWidget);
+    expect(find.text('6 月'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.chevron_right));
     await tester.pump();
-    expect(find.text('2025 年 闰6 月'), findsOneWidget);
+    expect(find.text('2025 年'), findsOneWidget);
+    expect(find.text('闰6 月'), findsOneWidget);
+  });
+
+  testWidgets('纪念日公历可点击年月快速滚动并保留有效日', (tester) async {
+    ({DateTime date, core.CalendarSystem calendar})? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => selected =
+                  await showDialog<
+                    ({DateTime date, core.CalendarSystem calendar})
+                  >(
+                    context: context,
+                    builder: (_) => AnniversaryDatePicker(
+                      initial: DateTime(2026, 1, 31),
+                      calendar: core.CalendarSystem.GREGORIAN,
+                    ),
+                  ),
+              child: const Text('打开'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('anniversary-year')));
+    await tester.pumpAndSettle();
+    expect(find.text('选择年份'), findsOneWidget);
+    (tester
+                .widget<ListWheelScrollView>(find.byType(ListWheelScrollView))
+                .controller
+            as FixedExtentScrollController)
+        .jumpToItem(128);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('anniversary-month')));
+    await tester.pumpAndSettle();
+    expect(find.text('选择月份'), findsOneWidget);
+    (tester
+                .widget<ListWheelScrollView>(find.byType(ListWheelScrollView))
+                .controller
+            as FixedExtentScrollController)
+        .jumpToItem(1);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    expect(selected?.date, DateTime(2028, 2, 29));
+  });
+
+  testWidgets('纪念日农历月份滚轮包含闰月且跨年回退常规月', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AnniversaryDatePicker(
+            initial: AnniversaryCalendar.toSolar(2025, 6, 1),
+            calendar: core.CalendarSystem.LUNAR,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('anniversary-month')));
+    await tester.pumpAndSettle();
+    final wheel = tester.widget<ListWheelScrollView>(
+      find.byType(ListWheelScrollView),
+    );
+    (wheel.controller as FixedExtentScrollController).jumpToItem(6);
+    await tester.pumpAndSettle();
+    expect(find.text('闰6 月'), findsOneWidget);
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    expect(find.text('闰6 月'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('anniversary-year')));
+    await tester.pumpAndSettle();
+    (tester
+                .widget<ListWheelScrollView>(find.byType(ListWheelScrollView))
+                .controller
+            as FixedExtentScrollController)
+        .jumpToItem(126);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    expect(find.text('2026 年'), findsOneWidget);
+    expect(find.text('6 月'), findsOneWidget);
   });
 
   testWidgets('公历选日后切到农历仍指向所选的同一天', (tester) async {

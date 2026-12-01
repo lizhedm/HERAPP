@@ -71,6 +71,8 @@ class Settings:
     content_gate_password: str = "QWEasdZXC@2026"
     app_version: str = ""
     app_download_url: str = ""
+    app_size_bytes: int = 0
+    app_release_notes: str = ""
 
     @property
     def db_path(self) -> Path:
@@ -122,4 +124,6 @@ class Settings:
             content_gate_password=os.environ.get("LINGLING_CONTENT_GATE_PASSWORD", "QWEasdZXC@2026"),
             app_version=os.environ.get("LINGLING_APP_VERSION", "").strip(),
             app_download_url=os.environ.get("LINGLING_APP_DOWNLOAD_URL", "").strip(),
+            app_size_bytes=_int("LINGLING_APP_SIZE_BYTES", 0, 0, 1000000000),
+            app_release_notes=os.environ.get("LINGLING_APP_RELEASE_NOTES", "").strip(),
         )

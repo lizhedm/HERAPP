@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart' show PlatformException;
+
 import '../api/ling_client.dart';
 import '../storage/local_store.dart';
 
@@ -13,6 +17,7 @@ import '../timewall/marks.dart';
 import '../trend/trend_data.dart';
 import '../widgets/parts/ling_parts.dart';
 import 'display_preferences.dart';
+import 'app_update.dart';
 import 'visibility.dart';
 
 enum _SettingsSection {
@@ -22,6 +27,7 @@ enum _SettingsSection {
   privacy,
   rules,
   about,
+  update,
   failures,
   visibility,
 }
@@ -47,6 +53,7 @@ class SettingsPage extends StatefulWidget {
     this.onRetryWrites,
     this.onConfigure,
     this.onCheckRelease,
+    this.updateGateway,
   });
 
   final core.Theme theme;
@@ -67,6 +74,7 @@ class SettingsPage extends StatefulWidget {
   final VoidCallback? onRetryWrites;
   final VoidCallback? onConfigure;
   final Future<AppRelease?> Function()? onCheckRelease;
+  final UpdateGateway? updateGateway;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -77,6 +85,16 @@ class _SettingsPageState extends State<SettingsPage> {
   String? _releaseStatus;
   AppRelease? _release;
   bool _checkingRelease = false;
+  bool _downloading = false;
+  bool _downloaded = false;
+  bool _cancelled = false;
+  UpdateProgress? _progress;
+  StreamSubscription<UpdateProgress>? _progressSubscription;
+  String get _updateTitle => _downloading
+      ? '下载中'
+      : _downloaded
+      ? '下载完成·安装'
+      : '检查更新';
   String get _displayVersion =>
       _installedVersion ?? (widget.onCheckRelease == null ? _appVersion : '--');
 
@@ -91,8 +109,9 @@ class _SettingsPageState extends State<SettingsPage> {
       final version = await DeviceStorage.channel.invokeMethod<String>(
         'getAppVersion',
       );
-      if (mounted && version != null)
+      if (mounted && version != null) {
         setState(() => _installedVersion = version);
+      }
       return version;
     } catch (_) {
       return null;
@@ -117,8 +136,20 @@ class _SettingsPageState extends State<SettingsPage> {
             ? '暂无发布版本'
             : _release == null
             ? '当前已是最新版本'
-            : '发现新版本 ${release.version}';
+            : null;
       });
+      if (_release != null) {
+        final cached =
+            await (widget.updateGateway ?? const NativeUpdateGateway()).cached(
+              _release!,
+            );
+        if (mounted && _section == _SettingsSection.about) {
+          setState(() {
+            _downloaded = cached;
+            _section = _SettingsSection.update;
+          });
+        }
+      }
     } catch (_) {
       if (mounted) setState(() => _releaseStatus = '检查更新失败，请稍后重试');
     } finally {
@@ -127,12 +158,50 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _downloadRelease() async {
+    final gateway = widget.updateGateway ?? const NativeUpdateGateway();
+    _cancelled = false;
+    setState(() {
+      _downloading = true;
+      _releaseStatus = null;
+      _progress = null;
+    });
+    _progressSubscription = gateway.progress.listen((value) {
+      if (mounted) setState(() => _progress = value);
+    });
     try {
-      await DeviceStorage.channel.invokeMethod<void>('openUrl', {
-        'url': _release!.downloadUrl,
-      });
+      await gateway.download(_release!);
+      if (mounted && !_cancelled) setState(() => _downloaded = true);
     } catch (_) {
-      if (mounted) setState(() => _releaseStatus = '无法打开下载链接，请稍后重试');
+      if (mounted && !_cancelled) setState(() => _releaseStatus = '下载失败，请重试');
+    } finally {
+      _progressSubscription?.cancel();
+      _progressSubscription = null;
+      if (mounted) setState(() => _downloading = false);
+    }
+  }
+
+  Future<void> _cancelDownload() async {
+    _cancelled = true;
+    await (widget.updateGateway ?? const NativeUpdateGateway()).cancel();
+    if (mounted) setState(() => _progress = null);
+  }
+
+  Future<void> _installRelease() async {
+    try {
+      await (widget.updateGateway ?? const NativeUpdateGateway()).install(
+        _release!,
+      );
+    } on PlatformException catch (error) {
+      if (mounted) {
+        setState(() {
+          if (error.code == 'INVALID_APK') _downloaded = false;
+          _releaseStatus = error.code == 'INVALID_APK'
+              ? '安装包校验失败，请重新下载'
+              : '无法打开系统安装器';
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _releaseStatus = '安装包校验失败');
     }
   }
 
@@ -153,11 +222,17 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void dispose() {
+    _progressSubscription?.cancel();
     _localPreferences.dispose();
     super.dispose();
   }
 
   void _open(_SettingsSection section) => setState(() => _section = section);
+  void _back() => _open(
+    _section == _SettingsSection.update
+        ? _SettingsSection.about
+        : _SettingsSection.home,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -190,6 +265,11 @@ class _SettingsPageState extends State<SettingsPage> {
         [_rules(palette)],
       ),
       _SettingsSection.about => ('关于', 'settings-about-page', [_about()]),
+      _SettingsSection.update => (
+        _updateTitle,
+        'settings-update-page',
+        [_updatePage()],
+      ),
       _SettingsSection.failures => (
         '失败日期',
         'settings-failures-page',
@@ -210,7 +290,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return PopScope(
       canPop: home,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !home) _open(_SettingsSection.home);
+        if (!didPop && !home) _back();
       },
       child: Material(
         color: palette.isFrostedGlass
@@ -225,11 +305,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 LingAppBarLarge(
                   title: title,
-                  leading: home
-                      ? null
-                      : BackButton(
-                          onPressed: () => _open(_SettingsSection.home),
-                        ),
+                  leading: home ? null : BackButton(onPressed: _back),
                 ),
                 if (home)
                   ...children
@@ -258,6 +334,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _SettingsSection.privacy => ('隐私说明', _docsMarkup(_privacy)),
       _SettingsSection.rules => ('规则说明', _rulesMarkup()),
       _SettingsSection.about => ('关于', _aboutMarkup()),
+      _SettingsSection.update => (_updateTitle, _updateMarkup(page)),
       _SettingsSection.failures => ('失败日期', _failuresMarkup(page)),
       _SettingsSection.visibility => (
         '聊天记录可见性',
@@ -271,13 +348,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final home = _section == _SettingsSection.home;
     final header = designHeader(
       title,
-      leading: home
-          ? ''
-          : page.iconButton(
-              designIcon('back'),
-              '返回',
-              () => _open(_SettingsSection.home),
-            ),
+      leading: home ? '' : page.iconButton(designIcon('back'), '返回', _back),
       subtitle: switch (_section) {
         _SettingsSection.theme => '4 套 · 点击立即应用',
         _SettingsSection.display => '5 项配置',
@@ -404,6 +475,22 @@ class _SettingsPageState extends State<SettingsPage> {
   String _aboutMarkup() =>
       '<div class="aboutcard"><b>LingLing</b><div class="ab-vers">${[('应用版本', _appVersion), ('数据库结构版本', '--'), ('规则版本', '${core.kRuleVersion}'), ('AI 提示词版本', widget.promptVersion ?? '--'), ('封面资源版本', widget.coverVersion ?? '--')].map((row) => '<div><i>${row.$1}</i><b class="num">${designText(row.$2)}</b></div>').join()}</div></div>'
       '${_docsMarkup(_aboutSections)}';
+
+  String _updateMarkup(DesignPage page) {
+    final release = _release;
+    if (release == null) {
+      return '<p class="hint">${designText(_releaseStatus ?? '正在检查…')}</p>';
+    }
+    return '<div class="card"><b>新版本 ${designText(release.version)}</b>'
+        '<p>当前版本 ${designText(_displayVersion)}</p>'
+        '<p>安装包大小 ${_size(release.sizeBytes)}</p>'
+        '<h3 class="sec-ttl">更新说明</h3><p>${designText(release.releaseNotes.isEmpty ? '暂无更新说明' : release.releaseNotes)}</p>'
+        '${page.button(_downloaded ? '安装' : '下载并更新', _downloaded ? _installRelease : _downloadRelease, css: 'btn fill')}</div>';
+  }
+
+  String _size(int bytes) => bytes <= 0
+      ? '--'
+      : '${(bytes / 1000000).toStringAsFixed(bytes % 1000000 == 0 ? 0 : 1)} MB';
 
   String _rulesMarkup() =>
       '${_docsMarkup(_ruleSections)}<div class="wxgrid">${_weatherRules.indexed.map((entry) {
@@ -709,8 +796,6 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Text(_checkingRelease ? '正在检查…' : '检查更新'),
         ),
       if (_releaseStatus != null) Text(_releaseStatus!),
-      if (_release != null)
-        TextButton(onPressed: _downloadRelease, child: const Text('下载新版本')),
       const LingSetRow(label: '数据库结构版本', value: '--'),
       const LingSetRow(label: '规则版本', value: '${core.kRuleVersion}'),
       LingSetRow(label: 'AI 提示词版本', value: widget.promptVersion ?? '--'),
@@ -718,6 +803,54 @@ class _SettingsPageState extends State<SettingsPage> {
       const LingDocSections(sections: _aboutSections),
     ],
   );
+
+  Widget _updatePage() {
+    final release = _release;
+    if (release == null) return Text(_releaseStatus ?? '正在检查…');
+    final total = _progress?.total ?? release.sizeBytes;
+    final downloaded = _progress?.downloaded ?? 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '新版本 ${release.version}',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 12),
+        Text('当前版本 $_displayVersion'),
+        Text('安装包大小 ${_size(release.sizeBytes)}'),
+        const SizedBox(height: 20),
+        if (_downloading) ...[
+          LinearProgressIndicator(
+            value: total > 0 ? (downloaded / total).clamp(0.0, 1.0) : null,
+          ),
+          const SizedBox(height: 8),
+          Text(total > 0 ? '${_progress?.percent ?? 0}%' : '下载中'),
+          Text('${_size(downloaded)} / ${_size(total)}'),
+          TextButton(onPressed: _cancelDownload, child: const Text('取消下载')),
+        ] else if (_downloaded) ...[
+          const Text('已校验包名与签名'),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: _installRelease, child: const Text('安装')),
+        ] else ...[
+          FilledButton(
+            onPressed: _downloadRelease,
+            child: Text(
+              _cancelled || _releaseStatus != null ? '重新下载' : '下载并更新',
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text('更新说明', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text(release.releaseNotes.isEmpty ? '暂无更新说明' : release.releaseNotes),
+        ],
+        if (_releaseStatus != null) ...[
+          const SizedBox(height: 8),
+          Text(_releaseStatus!),
+        ],
+      ],
+    );
+  }
 }
 
 const _appVersion = '0.1.0';

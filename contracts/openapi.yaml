@@ -5,6 +5,14 @@ components:
         downloadUrl:
           title: Downloadurl
           type: string
+        releaseNotes:
+          default: ''
+          title: Releasenotes
+          type: string
+        sizeBytes:
+          default: 0
+          title: Sizebytes
+          type: integer
         version:
           title: Version
           type: string

@@ -773,9 +773,16 @@ class UserDataPage {
 }
 
 class AppRelease {
-  const AppRelease(this.version, this.downloadUrl);
+  const AppRelease(
+    this.version,
+    this.downloadUrl, {
+    this.sizeBytes = 0,
+    this.releaseNotes = '',
+  });
   final String version;
   final String downloadUrl;
+  final int sizeBytes;
+  final String releaseNotes;
   factory AppRelease.fromJson(Map json) {
     final version = json['version'] as String;
     final url = json['downloadUrl'] as String;
@@ -785,7 +792,18 @@ class AppRelease {
         uri!.host.isEmpty ||
         uri.userInfo.isNotEmpty)
       throw const FormatException('Invalid release');
-    return AppRelease(version, url);
+    final size = json['sizeBytes'];
+    final notes = json['releaseNotes'];
+    if (size != null && (size is! int || size < 0) ||
+        notes != null && notes is! String) {
+      throw const FormatException('Invalid release metadata');
+    }
+    return AppRelease(
+      version,
+      url,
+      sizeBytes: size ?? 0,
+      releaseNotes: notes ?? '',
+    );
   }
   bool newerThan(String current) {
     final release = version.split('+');

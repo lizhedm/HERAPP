@@ -24,6 +24,7 @@ assert '你的朋友圈很有趣，大家都在认真记录生活' in screen('D1
 assert '也想和你一起去走走' in screen('D1a')
 assert '超过 40 个码点' not in screen('D1a')
 assert '备注正文' in screen('D9')
+assert '年／月快速选择' in screen('G9')
 assert '读数区' in screen('E1')
 assert '天气图标' in screen('E2')
 assert '天气图标' in screen('H2')

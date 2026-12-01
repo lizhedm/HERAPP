@@ -114,6 +114,8 @@ class CancelEvaluationsResponse(ApiModel):
 class AppVersion(ApiModel):
     version: str
     download_url: str
+    size_bytes: int = 0
+    release_notes: str = ""
 
 
 # ── 封面 ──────────────────────────────────────────────────────

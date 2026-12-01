@@ -178,6 +178,23 @@
     "testId": "packages/ling_app/test/widget/anniversary_manage_test.dart::纪念日管理增删改查并联动时间线"
   },
   {
+    "id": "SYS-G-011",
+    "title": "纪念日年月滚轮快速选择并处理农历闰月",
+    "req": ["REQ-16-70"],
+    "reqSection": ["8.7"],
+    "screens": ["G9", "G8"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": ["在农历目标日选择弹窗中，当前年含闰六月"],
+    "when": ["点击月份通过滚轮选择闰六月，再点击年份滚动到不含闰六月的下一年"],
+    "then": [
+      "农历月份滚轮列出当年的闰月并可直接选中",
+      "跨到不含该闰月的年份后回退到对应常规月份",
+      "公历年份和月份也可点击后滚动选择，超出新月份的日期收敛到月末"
+    ],
+    "testId": "packages/ling_app/test/timeline_native_test.dart::纪念日农历月份滚轮包含闰月且跨年回退常规月"
+  },
+  {
     "id": "SYS-D-021",
     "title": "对话流折叠与展开",
     "req": ["REQ-16-61"],

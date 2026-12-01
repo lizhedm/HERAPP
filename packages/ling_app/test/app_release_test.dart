@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -61,15 +63,21 @@ void main() {
     final client = LingClient(
       baseUrl: 'http://fixture',
       token: 't',
-      httpClient: MockClient((r) async => http.Response(body, status)),
+      httpClient: MockClient(
+        (r) async => http.Response.bytes(utf8.encode(body), status),
+      ),
     );
     expect(await client.appRelease(), isNull);
     status = 200;
-    body = '{"version":"0.2.0","downloadUrl":"https://example.test/app.apk"}';
+    body = '{"version":"0.2.0","downloadUrl":"https://example.test/app.apk","sizeBytes":60000000,"releaseNotes":"新增年月快速选择"}';
     final release = await client.appRelease();
     expect(release!.newerThan('0.1.0'), isTrue);
     expect(release.newerThan('0.3.0'), isFalse);
+    expect(release.sizeBytes, 60000000);
+    expect(release.releaseNotes, '新增年月快速选择');
     body = '{"version":"0.2.0","downloadUrl":"javascript:alert(1)"}';
+    await expectLater(client.appRelease(), throwsFormatException);
+    body = '{"version":"0.2.0","downloadUrl":"https://example.test/app.apk","sizeBytes":-1}';
     await expectLater(client.appRelease(), throwsFormatException);
     client.close();
   });

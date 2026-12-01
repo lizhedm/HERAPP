@@ -201,11 +201,12 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
             calendar: _calendar,
           ),
         );
-    if (result != null)
+    if (result != null) {
       setState(() {
         _date = result.date;
         _calendar = result.calendar;
       });
+    }
   }
 
   Future<void> _save() async {
@@ -443,6 +444,8 @@ class AnniversaryDatePicker extends StatefulWidget {
 }
 
 class _AnniversaryDatePickerState extends State<AnniversaryDatePicker> {
+  static const _firstYear = 1900;
+  static const _lastYear = 2100;
   late core.CalendarSystem _calendar = widget.calendar;
   late DateTime _solar = widget.initial;
   late int _year = widget.calendar == core.CalendarSystem.LUNAR
@@ -501,6 +504,127 @@ class _AnniversaryDatePickerState extends State<AnniversaryDatePicker> {
     _day = 1;
   });
 
+  Future<void> _chooseYear() async {
+    final year = await _wheel(
+      title: '选择年份',
+      values: [for (var value = _firstYear; value <= _lastYear; value++) value],
+      selected: _year,
+      label: (value) => '$value',
+    );
+    if (year == null) return;
+    setState(() {
+      _year = year;
+      if (_calendar == core.CalendarSystem.LUNAR &&
+          !lunar.LunarYear.fromYear(year)
+              .getMonthsInYear()
+              .any((m) => m.getMonth() == _month)) {
+        _month = _month.abs();
+      }
+      _clampDay();
+    });
+  }
+
+  Future<void> _chooseMonth() async {
+    final months = _calendar == core.CalendarSystem.LUNAR
+        ? [
+            for (final month in lunar.LunarYear.fromYear(
+              _year,
+            ).getMonthsInYear())
+              month.getMonth(),
+          ]
+        : [for (var month = 1; month <= 12; month++) month];
+    final month = await _wheel(
+      title: '选择月份',
+      values: months,
+      selected: _month,
+      label: (value) => value < 0 ? '闰${-value} 月' : '$value 月',
+    );
+    if (month == null) return;
+    setState(() {
+      _month = month;
+      _clampDay();
+    });
+  }
+
+  void _clampDay() {
+    final count = _calendar == core.CalendarSystem.LUNAR
+        ? _lunarCount()
+        : DateTime(_year, _month + 1, 0).day;
+    if (_day > count) _day = count;
+  }
+
+  Future<int?> _wheel({
+    required String title,
+    required List<int> values,
+    required int selected,
+    required String Function(int) label,
+  }) async {
+    var choice = values.indexOf(selected);
+    if (choice < 0) choice = 0;
+    final controller = FixedExtentScrollController(initialItem: choice);
+    try {
+      return await showModalBottomSheet<int>(
+        context: context,
+        builder: (context) => SafeArea(
+          child: SizedBox(
+            height: 300,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('取消'),
+                      ),
+                      Expanded(child: Center(child: Text(title))),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, values[choice]),
+                        child: const Text('完成'),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Center(
+                        child: Container(
+                          height: 40,
+                          margin: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary
+                                .withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                      ),
+                      ListWheelScrollView.useDelegate(
+                        controller: controller,
+                        itemExtent: 40,
+                        physics: const FixedExtentScrollPhysics(),
+                        onSelectedItemChanged: (index) => choice = index,
+                        childDelegate: ListWheelChildBuilderDelegate(
+                          childCount: values.length,
+                          builder: (_, index) =>
+                              Center(child: Text(label(values[index]))),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final lunar = _calendar == core.CalendarSystem.LUNAR;
@@ -551,12 +675,15 @@ class _AnniversaryDatePickerState extends State<AnniversaryDatePicker> {
                   onPressed: () => _shift(-1),
                   icon: const Icon(Icons.chevron_left),
                 ),
-                Text(
-                  '$_year 年 ${_month < 0 ? '闰${-_month}' : '$_month'} 月',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                TextButton(
+                  key: const ValueKey('anniversary-year'),
+                  onPressed: _chooseYear,
+                  child: Text('$_year 年'),
+                ),
+                TextButton(
+                  key: const ValueKey('anniversary-month'),
+                  onPressed: _chooseMonth,
+                  child: Text('${_month < 0 ? '闰${-_month}' : _month} 月'),
                 ),
                 IconButton(
                   onPressed: () => _shift(1),

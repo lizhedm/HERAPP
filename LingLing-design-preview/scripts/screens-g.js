@@ -265,7 +265,7 @@ reg({
 
 reg({
   sid:'G9', title:'选择日期 · 公历 / 农历', nav:'mem', group:G_G,
-  note:'G8 点「选择日期」后弹出的居中日期选择弹窗（不是另一个页面）。顶部公历/农历分段切换，月份切换 + 星期表头 + 选中日高亮；确定回填目标日，取消不改原值。农历选择在确定时换算为公历存储。',
+  note:'G8 点「选择日期」后弹出的居中日期选择弹窗（不是另一个页面）。顶部公历/农历分段切换；点击年份或月份打开纵向滚轮快速选择，农历月份含闰月；月份切换 + 星期表头 + 选中日高亮。确定回填目标日，取消不改原值。',
   back:'G8',
   build(){
     /* 表单背景虚化：只铺字段，不挂 formFoot —— 弹窗盖住底部，按钮被遮住没必要画 */
@@ -294,7 +294,7 @@ reg({
         </div>
         <div class="pk-month">
           <button class="pk-nav">${ic('chevL', { size:16 })}</button>
-          <b>2026 年 12 月</b>
+          <b><span style="text-decoration:underline;text-underline-offset:3px">2026 年</span>　<span style="text-decoration:underline;text-underline-offset:3px">12 月</span></b>
           <button class="pk-nav">${ic('chevR', { size:16 })}</button>
         </div>
         <div class="pk-grid">

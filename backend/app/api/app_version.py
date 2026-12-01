@@ -18,4 +18,9 @@ def get_app_version(runtime: RuntimeDep) -> AppVersion:
     settings = runtime.settings
     if not settings.app_version or not settings.app_download_url:
         raise HTTPException(404, "APP_VERSION_NOT_CONFIGURED")
-    return AppVersion(version=settings.app_version, download_url=settings.app_download_url)
+    return AppVersion(
+        version=settings.app_version,
+        download_url=settings.app_download_url,
+        size_bytes=settings.app_size_bytes,
+        release_notes=settings.app_release_notes,
+    )

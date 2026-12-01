@@ -184,6 +184,8 @@ Python.app（当前为 Homebrew Python 3.12 的 `Resources/Python.app`），退�
 | `LINGLING_AI_MAX_DATES_PER_SYNC` | 每批评估日期上限 | 300 |
 | `LINGLING_APP_VERSION` | `GET /v1/app-version` 下发的版本号，例如 `1.1.0+12` | 空 |
 | `LINGLING_APP_DOWNLOAD_URL` | `GET /v1/app-version` 下发的安装包下载地址 | 空 |
+| `LINGLING_APP_SIZE_BYTES` | 安装包字节数，用于下载前展示大小和无 Content-Length 时的进度计算 | 0 |
+| `LINGLING_APP_RELEASE_NOTES` | 更新说明纯文本；可用换行分隔条目 | 空 |
 
 在 [DeepSeek 平台](https://platform.deepseek.com/api_keys) 创建 Key。在 macOS 的 zsh 中，进入仓库根目录后启动服务。两个凭据通过终端隐藏输入。
 
@@ -198,7 +200,7 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8765
 ```
 
 使用服务管理器部署时，把环境变量注入常驻 Uvicorn 服务的启动环境。定时导入进程负责导入与入队，DeepSeek 调用由常驻服务执行。
-启用应用更新检查时，同时设置 `LINGLING_APP_VERSION` 和 `LINGLING_APP_DOWNLOAD_URL`。任一项为空时，版本接口返回 404。
+启用应用更新检查时，同时设置 `LINGLING_APP_VERSION` 和 `LINGLING_APP_DOWNLOAD_URL`。任一项为空时，版本接口返回 404。发布 APK 时还应设置 `LINGLING_APP_SIZE_BYTES` 和 `LINGLING_APP_RELEASE_NOTES`；下载地址必须是 HTTPS。`0.1.9+11` 的发布说明见 [版本记录](releases/0.1.9+11.md)。
 
 向 `GET /v1/health` 发送 `Authorization: Bearer <LINGLING_TOKEN>`，查看 `detail.evaluator`。
 `READY` 表示已通过模型探测，`NOT_CONFIGURED` 表示缺少 Key，`MODEL_UNAVAILABLE` 表示模型列表请求失败或未返回所配置的模型。

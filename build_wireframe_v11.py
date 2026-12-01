@@ -2292,7 +2292,8 @@ w(screen("G9", "选择日期 · 公历 / 农历", "G8 点击『选择日期』�
           <span style="padding:0 5px">农历</span></span></div>
       <div class="hr"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.5px;color:#333">
-        <span>◀</span><b>2026年12月</b><span>▶</span></div>
+        <span>◀</span><b>2026 年</b><b>12 月</b><span>▶</span></div>
+      <div class="box d" style="font-size:7.6px">点击年份／月份打开纵向滚轮，上下滑动快速选择</div>
       <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:7px;color:#999">
         <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:7.6px">
@@ -2308,13 +2309,15 @@ w(screen("G9", "选择日期 · 公历 / 农历", "G8 点击『选择日期』�
   meta(
     ["居中日期选择弹窗，底部遮罩覆盖表单",
      "弹窗顶部「公历／农历」分段切换，默认公历",
+     "年／月快速选择：点击年份或月份打开纵向滚轮，上下滑动选择（农历月份含闰月）",
      "月份切换与星期表头，选中日高亮",
      "确定后把所选日期回填到目标日字段"],
-    ["切换公历／农历", "切换月份", "点选日期", "确定回填", "取消关闭"],
+    ["切换公历／农历", "点击年份／月份滚动快速选择", "切换月份", "点选日期", "确定回填", "取消关闭"],
     [f"确定 {to('G8 新增 / 编辑纪念日（目标日已回填）')}",
      f"取消 {to('G8 新增 / 编辑纪念日')}"],
     ["公历模式下按公历日期选择；农历模式下按农历日期选择。",
      "农历所选日期在确定时换算为公历日期存储，回填到 G8 的目标日字段。",
+     "切换年月后若原选中日超出新月份长度，自动选新月份月末。",
      "取消不改变原有目标日。"])))
 
 # G10 纪念日管理
