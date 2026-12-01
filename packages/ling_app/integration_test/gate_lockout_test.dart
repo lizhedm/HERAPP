@@ -19,6 +19,6 @@ void main() {
   // then: 恢复后再次输错立即重新锁定 60 秒
   testWidgets('错误锁定与跨重启', (tester) async {
     // 实现 SYS-A-015 的断言
-  }, skip: 'SYS-A-015 待实现');
+  }, skip: true);
 
 }

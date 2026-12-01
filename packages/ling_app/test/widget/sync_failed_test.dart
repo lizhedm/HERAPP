@@ -15,6 +15,6 @@ void main() {
   // then: 四类原因各展示独立文案
   testWidgets('失败原因分类', (tester) async {
     // 实现 SYS-A-008 的断言
-  }, skip: 'SYS-A-008 待实现');
+  }, skip: true);
 
 }

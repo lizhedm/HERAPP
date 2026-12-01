@@ -15,6 +15,6 @@ void main() {
   // then: 阈值取自性能预算文件
   test('日详情渲染预算', () {
     // 实现 SYS-D-018 的断言
-  }, skip: 'SYS-D-018 待实现');
+  }, skip: true);
 
 }

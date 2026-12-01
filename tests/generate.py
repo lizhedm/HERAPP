@@ -113,8 +113,8 @@ def py_ident(name: str, case_id: str) -> str:
 
 
 def render_python(path: str, items: list) -> str:
+    # 产出即符合 backend/ 的 ruff format 基线：无编码声明行，顶层定义之间空两行。
     lines = [
-        "# -*- coding: utf-8 -*-",
         '"""本文件由 tests/generate.py 从 tests/registry/ 生成，测试函数与用例 ID 一一对应。',
         "",
         "用例的 given / when / then 见各函数注释，断言在此实现。",
@@ -122,16 +122,15 @@ def render_python(path: str, items: list) -> str:
         '"""',
         "",
         "import pytest",
-        "",
     ]
     for name, case in items:
+        lines.extend(["", ""])
         lines.append(f'@pytest.mark.skip(reason="{case["id"]} 待实现")')
         lines.append(f"def {py_ident(name, case['id'])}():")
         lines.append(f'    """{py_escape(name)}"""')
         lines.extend("    " + line for line in case_comment(case, "#"))
         lines.append(f"    # 实现 {case['id']} 的断言")
-        lines.append("")
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"
 
 
 def write_skeletons(cases: list) -> tuple:

@@ -18,6 +18,6 @@ void main() {
   // then: 切换结果不写入数据库
   testWidgets('默认状态初始化', (tester) async {
     // 实现 SYS-B-008 的断言
-  }, skip: 'SYS-B-008 待实现');
+  }, skip: true);
 
 }

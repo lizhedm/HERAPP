@@ -14,6 +14,6 @@ void main() {
   // then: 模式版本与规则版本、提示词版本、资源池版本各自独立
   test('迁移幂等与数据保留', () {
     // 实现 SYS-MIGRATE-001 的断言
-  }, skip: 'SYS-MIGRATE-001 待实现');
+  }, skip: true);
 
 }

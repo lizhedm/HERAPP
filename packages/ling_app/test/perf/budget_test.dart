@@ -15,6 +15,6 @@ void main() {
   // then: 任一项超出阈值时断言失败并输出实测值与阈值
   test('性能预算全项', () {
     // 实现 SYS-PERF-001 的断言
-  }, skip: 'SYS-PERF-001 待实现');
+  }, skip: true);
 
 }

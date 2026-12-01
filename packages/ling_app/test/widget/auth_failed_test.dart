@@ -15,6 +15,6 @@ void main() {
   // then: 离线查看进入时间墙，已落盘日期正常浏览
   testWidgets('鉴权失败提示与离线查看', (tester) async {
     // 实现 SYS-A-004 的断言
-  }, skip: 'SYS-A-004 待实现');
+  }, skip: true);
 
 }

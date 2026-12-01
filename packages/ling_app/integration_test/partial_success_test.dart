@@ -18,6 +18,6 @@ void main() {
   // then: 批量重试重新拉取剩余失败日期，全部成功后进入正常状态
   testWidgets('单日与批量重试', (tester) async {
     // 实现 SYS-A-009 的断言
-  }, skip: 'SYS-A-009 待实现');
+  }, skip: true);
 
 }

@@ -19,6 +19,6 @@ void main() {
   // then: 同步不覆盖本机的可见性状态
   testWidgets('开关生效与仅本机', (tester) async {
     // 实现 SYS-H-012 的断言
-  }, skip: 'SYS-H-012 待实现');
+  }, skip: true);
 
 }

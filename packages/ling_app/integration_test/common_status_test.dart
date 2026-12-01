@@ -18,6 +18,6 @@ void main() {
   // then: 共同喜好通过喜好列表的筛选条件查看，列表本身不单独分组
   testWidgets('共同喜好状态语义', (tester) async {
     // 实现 SYS-F-006 的断言
-  }, skip: 'SYS-F-006 待实现');
+  }, skip: true);
 
 }

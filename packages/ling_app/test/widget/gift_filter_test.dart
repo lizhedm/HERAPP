@@ -15,6 +15,6 @@ void main() {
   // then: 所有维度支持多选，浮层底部提供重置筛选
   testWidgets('礼物筛选分组', (tester) async {
     // 实现 SYS-F-025 的断言
-  }, skip: 'SYS-F-025 待实现');
+  }, skip: true);
 
 }

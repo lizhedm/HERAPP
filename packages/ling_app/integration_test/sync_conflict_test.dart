@@ -18,6 +18,6 @@ void main() {
   // then: 聊天文件变化触发该日 AI 重评
   testWidgets('后端权威与回写保留', (tester) async {
     // 实现 SYS-A-011 的断言
-  }, skip: 'SYS-A-011 待实现');
+  }, skip: true);
 
 }

@@ -16,6 +16,6 @@ void main() {
   // then: 页面为只读，不提供修改入口
   testWidgets('隐私说明内容', (tester) async {
     // 实现 SYS-H-007 的断言
-  }, skip: 'SYS-H-007 待实现');
+  }, skip: true);
 
 }

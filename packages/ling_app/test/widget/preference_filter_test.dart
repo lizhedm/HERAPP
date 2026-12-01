@@ -15,6 +15,6 @@ void main() {
   // then: 所有维度支持多选，浮层底部提供重置筛选
   testWidgets('筛选分组与展开', (tester) async {
     // 实现 SYS-F-009 的断言
-  }, skip: 'SYS-F-009 待实现');
+  }, skip: true);
 
 }

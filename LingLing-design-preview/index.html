@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="PAPER_CALENDAR" data-device="phone">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LingLing · Flutter 跨平台设计 V1.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@400;600;700;900&family=Archivo:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles/tokens.css">
+<link rel="stylesheet" href="./styles/app.css">
+<link rel="stylesheet" href="./styles/device.css">
+<link rel="stylesheet" href="./styles/components.css">
+<link rel="stylesheet" href="./styles/parts.css">
+<link rel="stylesheet" href="./styles/glass.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-id">
+    <strong>LingLing</strong>
+    <span>关系回忆 · Flutter 跨平台设计 · 基于 V1.1 开发基线</span>
+  </div>
+
+  <div class="tb-group" role="group" aria-label="视觉方案">
+    <span class="tb-label">视觉方案</span>
+    <div class="seg" id="themeSeg">
+      <button data-theme-set="PAPER_CALENDAR" class="on">01 纸月历</button>
+      <button data-theme-set="STAR_MAP">02 星图</button>
+      <button data-theme-set="COLOR_FIELD">03 色域</button>
+      <button data-theme-set="FROSTED_GLASS">04 磨砂玻璃</button>
+    </div>
+  </div>
+
+  <div class="tb-group" role="group" aria-label="断点">
+    <span class="tb-label">断点</span>
+    <div class="seg" id="deviceSeg">
+      <button data-device-set="phone" class="on">手机 390</button>
+      <button data-device-set="tablet">平板 834</button>
+      <button data-device-set="desktop">桌面 1280</button>
+    </div>
+  </div>
+
+  <div class="tb-group">
+    <span class="tb-label">缩放</span>
+    <output id="scaleOut" class="tb-out">—</output>
+  </div>
+</header>
+
+<main class="shell">
+  <aside class="rail">
+    <nav class="screens" id="screenNav" aria-label="屏幕列表"></nav>
+    <details class="tweaks">
+      <summary>Tweaks · 调参</summary>
+      <div class="tw-body">
+        <label class="tw-row">
+          <span>日卡片默认态</span>
+          <select id="twCardState">
+            <option value="COVER">封面 COVER</option>
+            <option value="SUMMARY">一句话总结 SUMMARY</option>
+          </select>
+        </label>
+        <label class="tw-row">
+          <span>封面来源</span>
+          <select id="twCover">
+            <option value="slot">插画位（待接入）</option>
+            <option value="auto">程序化降级</option>
+            <option value="flat">纯情绪色块</option>
+          </select>
+        </label>
+        <label class="tw-row">
+          <span>卡片圆角</span>
+          <input type="range" id="twRadius" min="0" max="30" step="1">
+        </label>
+        <label class="tw-row">
+          <span>卡片密度</span>
+          <select id="twDensity">
+            <option value="comfy">2 列（线框图定稿）</option>
+            <option value="dense">3 列（紧凑）</option>
+          </select>
+        </label>
+        <label class="tw-row">
+          <span>封面纹理强度</span>
+          <input type="range" id="twTexture" min="0" max="100" step="5">
+        </label>
+        <p class="tw-note" id="coverNote"></p>
+        <label class="tw-row tw-check">
+          <input type="checkbox" id="twGrid"><span>显示 8pt 网格</span>
+        </label>
+        <label class="tw-row tw-check">
+          <input type="checkbox" id="twSpec"><span>显示 Flutter widget 标注</span>
+        </label>
+        <button class="tw-reset" id="twReset">恢复默认</button>
+      </div>
+    </details>
+
+    <details class="tweaks assumptions">
+      <summary>设计假设 &amp; 待确认</summary>
+      <div class="tw-body" id="assumeBody"></div>
+    </details>
+  </aside>
+
+  <section class="stage">
+      <div class="stage-head">
+        <div class="sh-left">
+          <span class="sh-sid" id="shSid">B3</span>
+          <h1 id="shTitle">月视图 · 日卡片墙</h1>
+          <p id="shNote">—</p>
+        </div>
+        <div class="sh-right" id="shTheme"></div>
+      </div>
+
+      <div class="viewport" id="viewport">
+        <div class="frame" id="frame"></div>
+      </div>
+
+      <div class="stage-foot" id="stageFoot"></div>
+  </section>
+</main>
+
+<script src="./scripts/data.js"></script>
+<script src="./scripts/icons.js"></script>
+<script src="./scripts/engine.js"></script>
+<script src="./scripts/parts.js"></script>
+<script src="./scripts/screens.js"></script>
+<script src="./scripts/screens-a.js"></script>
+<script src="./scripts/screens-b.js"></script>
+<script src="./scripts/screens-c.js"></script>
+<script src="./scripts/screens-d.js"></script>
+<script src="./scripts/screens-e.js"></script>
+<script src="./scripts/screens-f.js"></script>
+<script src="./scripts/screens-g.js"></script>
+<script src="./scripts/screens-h.js"></script>
+<script src="./scripts/layouts.js"></script>
+<script src="./scripts/app.js"></script>
+</body>
+</html>

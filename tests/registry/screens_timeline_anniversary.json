@@ -1,0 +1,221 @@
+[
+  {
+    "id": "SYS-B-016",
+    "title": "时间墙日卡片以彩色标签标记纪念日",
+    "req": ["REQ-16-67"],
+    "reqSection": ["4.12", "8.7"],
+    "screens": ["B5"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": [
+      "月视图中有日期命中了纪念日",
+      "已存在多个纪念日，颜色按创建顺序分配"
+    ],
+    "when": [
+      "浏览月视图的日卡片"
+    ],
+    "then": [
+      "当天命中的纪念日以彩色标签展示在日卡片上，标签文字为纪念日名称",
+      "同一纪念日在所有日期上颜色一致，不同纪念日颜色不同",
+      "每张卡片最多展示 3 个标签，超出折叠为「+N」",
+      "标签在封面态与总结态均展示，当天卡片、无消息日与未同步日同样展示",
+      "标签只读，点击标签不跳转"
+    ],
+    "testId": "packages/ling_app/test/widget/anniversary_tag_test.dart::时间墙纪念日彩色标签"
+  },
+  {
+    "id": "SYS-B-017",
+    "title": "月视图正序倒序切换",
+    "req": ["REQ-16-69"],
+    "reqSection": ["4.14"],
+    "screens": ["B6"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": [
+      "月视图有多个日期的卡片"
+    ],
+    "when": [
+      "在顶部月份切换器旁切换正序与倒序"
+    ],
+    "then": [
+      "正序按日期升序排列，月初在上；倒序按日期降序排列，月末在上",
+      "默认倒序",
+      "切换只改变卡片排列顺序，不改变卡片状态、纪念日标签与周定位高亮",
+      "排序偏好跨会话保留且不回写后端"
+    ],
+    "testId": "packages/ling_app/test/widget/month_sort_test.dart::月视图正序倒序切换"
+  },
+  {
+    "id": "SYS-C-011",
+    "title": "当天卡片可用操作与置灰项",
+    "req": ["REQ-16-68"],
+    "reqSection": ["4.13"],
+    "screens": ["C10", "C5"],
+    "layer": "widget",
+    "priority": "P0",
+    "given": [
+      "服务端日期所指的当天出现在月视图中"
+    ],
+    "when": [
+      "查看当天卡片并长按打开操作面板"
+    ],
+    "then": [
+      "当天卡片展示日期与「今天」标识",
+      "不展示总结、天气评分、情绪、互动统计与对话流",
+      "仅添加备注与收藏 / 取消收藏可用，编辑总结、重新评估、互动统计、对话流置灰不可用",
+      "长按面板只启用收藏与备注两项",
+      "当天有备注时展示备注图标，命中纪念日时展示纪念日标签"
+    ],
+    "testId": "packages/ling_app/test/widget/today_card_test.dart::当天卡片可用操作"
+  },
+  {
+    "id": "SYS-G-006",
+    "title": "回忆时间线倒序且只展示有数据日期",
+    "req": ["REQ-16-64", "REQ-16-65"],
+    "reqSection": ["8.5", "8.6"],
+    "screens": ["G1", "G6"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": [
+      "存在有备注的日期与纪念日",
+      "纪念日只纳入今天及未来 90 天内的发生日"
+    ],
+    "when": [
+      "进入回忆页并切换到时间线 Tab"
+    ],
+    "then": [
+      "回忆页顶部有「高光」「时间线」两个 Tab，默认高光",
+      "时间线按日期倒序排列并以竖线贯穿连接各日期",
+      "只展示有备注或纪念日的日期，其他日期不展示",
+      "未来发生的纪念日在上并显示倒数，已过的纪念日与备注在下",
+      "超过未来 90 天的纪念日不出现在时间线"
+    ],
+    "testId": "packages/ling_app/test/widget/memory_timeline_test.dart::时间线倒序仅展示有数据日期"
+  },
+  {
+    "id": "SYS-G-007",
+    "title": "时间线空状态",
+    "req": ["REQ-16-65"],
+    "reqSection": ["8.6"],
+    "screens": ["G7"],
+    "layer": "widget",
+    "priority": "P2",
+    "given": [
+      "未来 90 天没有纪念日且没有任何备注"
+    ],
+    "when": [
+      "切换到时间线 Tab"
+    ],
+    "then": [
+      "展示空状态说明「未来90天没有纪念日或还未添加备注」",
+      "提供「去添加纪念日」入口"
+    ],
+    "testId": "packages/ling_app/test/widget/memory_timeline_test.dart::时间线空状态"
+  },
+  {
+    "id": "SYS-G-008",
+    "title": "新增纪念日与重复设置",
+    "req": ["REQ-16-66"],
+    "reqSection": ["8.7"],
+    "screens": ["G8", "G6"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": [
+      "在回忆时间线中新增纪念日"
+    ],
+    "when": [
+      "填写事件名称、目标日并选择重复设置后保存"
+    ],
+    "then": [
+      "事件名称必填且不超过 20 字",
+      "目标日在未来显示倒数，在过去显示为正数",
+      "重复设置支持不重复与每 x 周 / 月 / 年重复",
+      "保存后纪念日按日期倒序出现在时间线"
+    ],
+    "testId": "packages/ling_app/test/widget/anniversary_form_test.dart::新增纪念日倒数与重复"
+  },
+  {
+    "id": "SYS-G-009",
+    "title": "选择日期弹窗切换公历农历",
+    "req": ["REQ-16-70"],
+    "reqSection": ["8.7", "14.32"],
+    "screens": ["G9", "G8"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": [
+      "在新增 / 编辑纪念日表单中"
+    ],
+    "when": [
+      "点击目标日『选择日期』打开日期选择弹窗，切换公历或农历并选定日期"
+    ],
+    "then": [
+      "弹窗顶部提供公历／农历分段切换，默认公历",
+      "公历与农历各自按对应历法展示日期，切换后日期网格同步变化",
+      "确定后所选日期回填目标日字段；农历选定值换算为公历日期存储",
+      "取消关闭弹窗且不改变原目标日"
+    ],
+    "testId": "packages/ling_app/test/widget/anniversary_form_test.dart::选择日期弹窗公历农历切换"
+  },
+  {
+    "id": "SYS-D-021",
+    "title": "对话流折叠与展开",
+    "req": ["REQ-16-61"],
+    "reqSection": ["4.10"],
+    "screens": ["D1"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": [
+      "进入有消息的日详情"
+    ],
+    "when": [
+      "点击「对话流」标题"
+    ],
+    "then": [
+      "「对话流」标题显示消息条数且默认展开",
+      "点击标题可反复折叠与展开消息列表",
+      "备注、互动统计与亮点区不随对话流折叠"
+    ],
+    "testId": "packages/ling_app/test/widget/day_detail_test.dart::对话流折叠与展开"
+  },
+  {
+    "id": "SYS-D-022",
+    "title": "日详情操作入口形态与重评禁用",
+    "req": ["REQ-16-62"],
+    "reqSection": ["4.10"],
+    "screens": ["D1"],
+    "layer": "widget",
+    "priority": "P1",
+    "given": [
+      "进入日详情"
+    ],
+    "when": [
+      "在手机与宽屏分别打开右上角操作入口"
+    ],
+    "then": [
+      "手机以底部面板呈现，宽屏以入口旁锚定菜单呈现",
+      "评估中与服务端日期所指当天禁用重新评估",
+      "已同步无消息仅提供总结与备注操作，未同步日提供单日同步与总结操作"
+    ],
+    "testId": "packages/ling_app/test/widget/day_detail_test.dart::操作入口手机与宽屏形态"
+  },
+  {
+    "id": "SYS-F-029",
+    "title": "Android 下拉选择器外观与失焦收起键盘",
+    "req": ["REQ-16-63"],
+    "reqSection": ["2.1", "10.3"],
+    "screens": ["F2"],
+    "layer": "widget",
+    "priority": "P2",
+    "given": [
+      "Android 端进入含下拉选择与文本输入的表单"
+    ],
+    "when": [
+      "打开下拉选择器后点击输入框外部"
+    ],
+    "then": [
+      "下拉选择器使用与主题一致的 Flutter 菜单外观",
+      "点击输入框外部时输入框失焦并收起软键盘"
+    ],
+    "testId": "packages/ling_app/test/widget/preference_form_test.dart::Android 下拉选择器与失焦收起键盘"
+  }
+]

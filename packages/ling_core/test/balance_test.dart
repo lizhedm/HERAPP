@@ -1,8 +1,27 @@
 // 本文件由 tests/generate.py 从 tests/registry/ 生成，测试名与用例 ID 一一对应。
 // 用例的 given / when / then 见注释，断言在此实现。
-// 实现一条用例时删除该条的 skip 参数。
+// 断言逐例对照 tests/oracle_fixtures.json。
 
+import 'package:ling_core/ling_core.dart';
 import 'package:test/test.dart';
+
+import 'oracle.dart';
+
+Pair<int> _pair(dynamic v) => (asInt(v[0])!, asInt(v[1])!);
+
+int? _communicationBalance(OracleCase c) {
+  final k = c.kwargs;
+  final init = k['initiations'];
+  final reply = k['reply_intervals'];
+  final cont = k['continuations'];
+  return const BalanceService().communicationBalance(BalanceInput(
+    msgCounts: _pair(k['msg_counts']),
+    charCounts: _pair(k['char_counts']),
+    initiations: init == null ? null : _pair(init),
+    replyIntervals: reply == null ? null : (asNums(reply[0]), asNums(reply[1])),
+    continuations: cont == null ? null : (_pair(cont[0]), _pair(cont[1])),
+  ));
+}
 
 void main() {
   // SYS-RULE-060 [P0] 单项对等度关于双方对称，相等得 100、一方为 0 得 0
@@ -15,8 +34,9 @@ void main() {
   // then: 交换甲乙两值结果不变
   // oracle: balance_ratio，期望值取自 tests/oracle_fixtures.json
   test('单项对等度对称性', () {
-    // 实现 SYS-RULE-060 的断言
-  }, skip: 'SYS-RULE-060 待实现');
+    checkOracle('SYS-RULE-060', (c) => BalanceService.ratio(c.args[0] as num, c.args[1] as num));
+    expect(() => BalanceService.ratio(-1, 1), throwsArgumentError);
+  });
 
   // SYS-RULE-061 [P0] 沟通比按四个分项加权合成，分项不可用时剔除并归一化
   // 需求 REQ-16-13 / 章节 6.4
@@ -31,7 +51,6 @@ void main() {
   // then: 消息总条数少于 4 条时沟通比缺失
   // oracle: communication_balance，期望值取自 tests/oracle_fixtures.json
   test('沟通比四项合成', () {
-    // 实现 SYS-RULE-061 的断言
-  }, skip: 'SYS-RULE-061 待实现');
-
+    checkOracle('SYS-RULE-061', _communicationBalance);
+  });
 }

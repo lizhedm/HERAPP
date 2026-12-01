@@ -17,6 +17,6 @@ void main() {
   // then: 标注封面综合分侧重关系状态、天气综合分侧重当天体感，两者独立计算
   testWidgets('两套规则同屏展示', (tester) async {
     // 实现 SYS-H-008 的断言
-  }, skip: 'SYS-H-008 待实现');
+  }, skip: true);
 
 }

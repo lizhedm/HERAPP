@@ -17,6 +17,6 @@ void main() {
   // then: 再次进入仍要求输入密码，不存在免输入有效期
   testWidgets('内容密码校验与错误提示', (tester) async {
     // 实现 SYS-H-011 的断言
-  }, skip: 'SYS-H-011 待实现');
+  }, skip: true);
 
 }

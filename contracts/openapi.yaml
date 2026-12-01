@@ -1,0 +1,1298 @@
+components:
+  schemas:
+    AppVersion:
+      properties:
+        downloadUrl:
+          title: Downloadurl
+          type: string
+        version:
+          title: Version
+          type: string
+      required:
+      - version
+      - downloadUrl
+      title: AppVersion
+      type: object
+    Body_uploadImage:
+      properties:
+        file:
+          contentMediaType: application/octet-stream
+          title: File
+          type: string
+        idempotencyKey:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 条目标识:上传文件的 SHA-256
+          title: Idempotencykey
+        itemId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Itemid
+      required:
+      - file
+      title: Body_uploadImage
+      type: object
+    CancelEvaluationsResponse:
+      properties:
+        cancelled:
+          description: 本次移除的待执行任务数
+          title: Cancelled
+          type: integer
+      required:
+      - cancelled
+      title: CancelEvaluationsResponse
+      type: object
+    CoverAssignment:
+      properties:
+        bytes:
+          title: Bytes
+          type: integer
+        contentHash:
+          examples:
+          - sha256:9f2c4e…
+          title: Contenthash
+          type: string
+        coverId:
+          title: Coverid
+          type: string
+        date:
+          examples:
+          - '2026-11-13'
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          title: Date
+          type: string
+      required:
+      - date
+      - coverId
+      - contentHash
+      - bytes
+      title: CoverAssignment
+      type: object
+    CoverList:
+      properties:
+        coverVersion:
+          examples:
+          - c-3f9a1b2e
+          title: Coverversion
+          type: string
+        covers:
+          items:
+            $ref: '#/components/schemas/CoverAssignment'
+          title: Covers
+          type: array
+      required:
+      - coverVersion
+      - covers
+      title: CoverList
+      type: object
+    EnqueueOutcome:
+      enum:
+      - QUEUED
+      - ALREADY_QUEUED
+      - DEFERRED
+      - CACHED
+      - NO_MESSAGES
+      - IN_PROGRESS
+      - UNKNOWN_DATE
+      title: EnqueueOutcome
+      type: string
+    EnqueueRequest:
+      properties:
+        dates:
+          items:
+            examples:
+            - '2026-11-13'
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            type: string
+          maxItems: 3660
+          title: Dates
+          type: array
+        force:
+          default: false
+          description: 越过缓存键重新评估，用于手动「重新评估」
+          title: Force
+          type: boolean
+      required:
+      - dates
+      title: EnqueueRequest
+      type: object
+    EnqueueResponse:
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/EnqueueResult'
+          title: Results
+          type: array
+      required:
+      - results
+      title: EnqueueResponse
+      type: object
+    EnqueueResult:
+      properties:
+        date:
+          examples:
+          - '2026-11-13'
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          title: Date
+          type: string
+        outcome:
+          $ref: '#/components/schemas/EnqueueOutcome'
+        status:
+          $ref: '#/components/schemas/EvaluationStatus'
+          description: 入队后该日期的评估状态
+      required:
+      - date
+      - status
+      - outcome
+      title: EnqueueResult
+      type: object
+    Evaluation:
+      description: AI 原始结果。天气、封面等级、高光等派生值由客户端 ling_core 计算，不在此出现。
+      properties:
+        date:
+          examples:
+          - '2026-11-13'
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          title: Date
+          type: string
+        emotionScore:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Emotionscore
+        emotionType:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Emotiontype
+        evalVersion:
+          title: Evalversion
+          type: integer
+        evaluatedAt:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Unix 毫秒
+          title: Evaluatedat
+        failReason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Failreason
+        fileHash:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Filehash
+        funMoments:
+          items:
+            type: string
+          title: Funmoments
+          type: array
+        highlights:
+          items:
+            type: string
+          title: Highlights
+          type: array
+        intimacyScore:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Intimacyscore
+        observations:
+          additionalProperties:
+            items:
+              type: string
+            type: array
+          title: Observations
+          type: object
+        overallScore:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Overallscore
+        promptVersion:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Promptversion
+        status:
+          $ref: '#/components/schemas/EvaluationStatus'
+        summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Summary
+      required:
+      - date
+      - status
+      - overallScore
+      - emotionType
+      - emotionScore
+      - intimacyScore
+      - summary
+      - highlights
+      - funMoments
+      - promptVersion
+      - fileHash
+      - evalVersion
+      - evaluatedAt
+      title: Evaluation
+      type: object
+    EvaluationList:
+      properties:
+        evaluations:
+          items:
+            $ref: '#/components/schemas/Evaluation'
+          title: Evaluations
+          type: array
+      required:
+      - evaluations
+      title: EvaluationList
+      type: object
+    EvaluationStatus:
+      enum:
+      - PENDING
+      - RUNNING
+      - SUCCESS
+      - FAILED
+      - STALE
+      title: EvaluationStatus
+      type: string
+    FileProblem:
+      properties:
+        file:
+          title: File
+          type: string
+        reason:
+          title: Reason
+          type: string
+      required:
+      - file
+      - reason
+      title: FileProblem
+      type: object
+    GateCredential:
+      properties:
+        algo:
+          title: Algo
+          type: string
+        passwordHash:
+          title: Passwordhash
+          type: string
+        salt:
+          title: Salt
+          type: string
+        updatedAt:
+          title: Updatedat
+          type: string
+      required:
+      - passwordHash
+      - salt
+      - algo
+      - updatedAt
+      title: GateCredential
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    Health:
+      properties:
+        detail:
+          anyOf:
+          - $ref: '#/components/schemas/HealthDetail'
+          - type: 'null'
+          description: 携带有效令牌时返回；未鉴权的探测只拿到存活与版本
+        status:
+          $ref: '#/components/schemas/HealthStatus'
+        version:
+          title: Version
+          type: string
+      required:
+      - status
+      - version
+      title: Health
+      type: object
+    HealthDetail:
+      properties:
+        coverProblems:
+          items:
+            $ref: '#/components/schemas/FileProblem'
+          title: Coverproblems
+          type: array
+        coverVersion:
+          title: Coverversion
+          type: string
+        dayCount:
+          title: Daycount
+          type: integer
+        diskFreeBytes:
+          title: Diskfreebytes
+          type: integer
+        diskLow:
+          description: 磁盘余量低于 5 GB（技术方案 4.5）
+          title: Disklow
+          type: boolean
+        evaluator:
+          description: 评估执行器状态，本期未接入 DeepSeek 时为 NOT_CONFIGURED
+          title: Evaluator
+          type: string
+        invalidDayFiles:
+          items:
+            $ref: '#/components/schemas/FileProblem'
+          title: Invaliddayfiles
+          type: array
+        lastImportAt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lastimportat
+        queueDepth:
+          title: Queuedepth
+          type: integer
+      required:
+      - queueDepth
+      - diskFreeBytes
+      - diskLow
+      - lastImportAt
+      - dayCount
+      - coverVersion
+      - coverProblems
+      - invalidDayFiles
+      - evaluator
+      title: HealthDetail
+      type: object
+    HealthStatus:
+      enum:
+      - OK
+      - DEGRADED
+      title: HealthStatus
+      type: string
+    ImageRefResponse:
+      properties:
+        added:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Added
+        removed:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Removed
+      title: ImageRefResponse
+      type: object
+    ImageUploadResponse:
+      properties:
+        bytes:
+          title: Bytes
+          type: integer
+        contentHash:
+          title: Contenthash
+          type: string
+        height:
+          title: Height
+          type: integer
+        imageId:
+          title: Imageid
+          type: string
+        width:
+          title: Width
+          type: integer
+      required:
+      - imageId
+      - contentHash
+      - width
+      - height
+      - bytes
+      title: ImageUploadResponse
+      type: object
+    Manifest:
+      properties:
+        days:
+          items:
+            $ref: '#/components/schemas/ManifestDay'
+          title: Days
+          type: array
+        timezone:
+          description: 日期归属的权威时区（需求 6.1）
+          title: Timezone
+          type: string
+        today:
+          description: 按权威时区计算的当天，即进行中日期（需求 6.3）
+          examples:
+          - '2026-11-13'
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          title: Today
+          type: string
+        version:
+          description: 日期集合或任一 etag 变化时加一
+          title: Version
+          type: integer
+      required:
+      - version
+      - timezone
+      - today
+      - days
+      title: Manifest
+      type: object
+    ManifestDay:
+      properties:
+        date:
+          examples:
+          - '2026-11-13'
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          title: Date
+          type: string
+        etag:
+          description: 日文件内容哈希，客户端据此判定是否增量拉取
+          title: Etag
+          type: string
+        file:
+          description: 相对 /v1/ 的日文件路径
+          examples:
+          - days/2026-11-13.json
+          title: File
+          type: string
+        interaction:
+          additionalProperties:
+            type: integer
+          description: 日文件中的互动统计数量摘要
+          title: Interaction
+          type: object
+        messageCount:
+          description: 不含系统消息的消息条数
+          title: Messagecount
+          type: integer
+        updatedAt:
+          description: 日文件最近一次写入时刻，ISO 8601 UTC
+          title: Updatedat
+          type: string
+      required:
+      - date
+      - file
+      - updatedAt
+      - etag
+      - messageCount
+      title: ManifestDay
+      type: object
+    Progress:
+      properties:
+        done:
+          title: Done
+          type: integer
+        failed:
+          title: Failed
+          type: integer
+        queued:
+          title: Queued
+          type: integer
+        running:
+          title: Running
+          type: integer
+      required:
+      - queued
+      - running
+      - done
+      - failed
+      title: Progress
+      type: object
+    UserRecordIn:
+      properties:
+        entity:
+          $ref: '#/components/schemas/WriteBackEntity'
+        entityKey:
+          maxLength: 200
+          minLength: 1
+          title: Entitykey
+          type: string
+        payload:
+          additionalProperties: true
+          title: Payload
+          type: object
+        updatedAt:
+          description: 客户端写入时刻，Unix 毫秒
+          minimum: 0.0
+          title: Updatedat
+          type: integer
+      required:
+      - entity
+      - entityKey
+      - payload
+      - updatedAt
+      title: UserRecordIn
+      type: object
+    UserRecordOut:
+      properties:
+        entity:
+          $ref: '#/components/schemas/WriteBackEntity'
+        entityKey:
+          title: Entitykey
+          type: string
+        payload:
+          additionalProperties: true
+          title: Payload
+          type: object
+        seq:
+          description: 服务端单调序号，作为 since 水位
+          title: Seq
+          type: integer
+        updatedAt:
+          title: Updatedat
+          type: integer
+      required:
+      - entity
+      - entityKey
+      - payload
+      - updatedAt
+      - seq
+      title: UserRecordOut
+      type: object
+    UserRecordPage:
+      properties:
+        records:
+          items:
+            $ref: '#/components/schemas/UserRecordOut'
+          title: Records
+          type: array
+        watermark:
+          description: 本次返回的最大 seq，下次以它作为 since
+          title: Watermark
+          type: integer
+      required:
+      - watermark
+      - records
+      title: UserRecordPage
+      type: object
+    UserWriteResponse:
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/UserWriteResult'
+          title: Results
+          type: array
+      required:
+      - results
+      title: UserWriteResponse
+      type: object
+    UserWriteResult:
+      properties:
+        entity:
+          $ref: '#/components/schemas/WriteBackEntity'
+        entityKey:
+          title: Entitykey
+          type: string
+        record:
+          $ref: '#/components/schemas/UserRecordOut'
+          description: 裁决后后端保存的记录；STALE 时即远端较新的版本
+        verdict:
+          $ref: '#/components/schemas/Verdict'
+      required:
+      - entity
+      - entityKey
+      - verdict
+      - record
+      title: UserWriteResult
+      type: object
+    ValidationError:
+      properties:
+        ctx:
+          title: Context
+          type: object
+        input:
+          title: Input
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+      type: object
+    Verdict:
+      enum:
+      - ACCEPTED
+      - STALE
+      title: Verdict
+      type: string
+    WriteBackEntity:
+      enum:
+      - DAY_CARD_USER_DATA
+      - HIGHLIGHT_MEMORY
+      - PREFERENCE_ITEM
+      - PREFERENCE_CATEGORY_CUSTOM
+      - GIFT_ITEM
+      - USER_PREFERENCE
+      title: WriteBackEntity
+      type: string
+  securitySchemes:
+    HTTPBearer:
+      description: 配置文件下发的访问令牌
+      scheme: bearer
+      type: http
+info:
+  description: 单机后端：日清单、日文件、评估结果、封面与用户资产。契约见 contracts/openapi.yaml。
+  title: LingLing 后端
+  version: 0.1.0
+openapi: 3.1.0
+paths:
+  /v1/app-version:
+    get:
+      operationId: getAppVersion
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppVersion'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '404':
+          description: 应用发布信息尚未配置
+      security:
+      - HTTPBearer: []
+      summary: Getappversion
+      tags:
+      - app-version
+  /v1/content-gate:
+    get:
+      operationId: getContentGateCredential
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GateCredential'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+      security:
+      - HTTPBearer: []
+      summary: Getcontentgatecredential
+      tags:
+      - gate
+  /v1/covers:
+    get:
+      operationId: listCovers
+      parameters:
+      - description: 起始日期（含）
+        in: query
+        name: from
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 起始日期（含）
+          title: From
+      - description: 结束日期（含）
+        in: query
+        name: to
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 结束日期（含）
+          title: To
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoverList'
+          description: Successful Response
+        '304':
+          description: 分配表未变化
+        '401':
+          description: 缺少或无效的访问令牌
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Listcovers
+      tags:
+      - covers
+  /v1/covers/{cover_id}:
+    get:
+      operationId: getCoverImage
+      parameters:
+      - in: path
+        name: cover_id
+        required: true
+        schema:
+          title: Cover Id
+          type: string
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          content:
+            image/webp: {}
+          description: 封面 WebP 字节，ETag 取 contentHash
+        '304':
+          description: 客户端已有该 contentHash
+        '401':
+          description: 缺少或无效的访问令牌
+        '404':
+          description: coverId 不存在或原图不可解码
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Getcoverimage
+      tags:
+      - covers
+  /v1/days/{date}:
+    get:
+      operationId: getDayFile
+      parameters:
+      - in: path
+        name: date
+        required: true
+        schema:
+          title: Date
+          type: string
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          content:
+            application/json: {}
+          description: 日文件 JSON，结构见需求 3.9
+        '304':
+          description: 日文件未变化
+        '401':
+          description: 缺少或无效的访问令牌
+        '404':
+          description: 该日期没有日文件
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Getdayfile
+      tags:
+      - days
+  /v1/evaluations:
+    get:
+      description: 返回有评估记录或正在执行的日期，其余日期客户端按 PENDING 处理。
+      operationId: listEvaluations
+      parameters:
+      - description: 起始日期（含）
+        in: query
+        name: from
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 起始日期（含）
+          title: From
+      - description: 结束日期（含）
+        in: query
+        name: to
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 结束日期（含）
+          title: To
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluationList'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Listevaluations
+      tags:
+      - evaluations
+  /v1/evaluations/cancel:
+    post:
+      description: 清除待执行的评估，已开始的评估继续至结束。
+      operationId: cancelEvaluations
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelEvaluationsResponse'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+      security:
+      - HTTPBearer: []
+      summary: Cancelevaluations
+      tags:
+      - evaluations
+  /v1/evaluations/enqueue:
+    post:
+      description: '同步完成后批量入队，或进入日详情时单日入队。
+
+
+        单个日期且未强制时视为「进入 PENDING 日详情」，排到队首（需求 6.3）。批量入队按日期倒序，
+
+        超出单次上限的日期返回 DEFERRED 并保持待评估。'
+      operationId: enqueueEvaluations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnqueueRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnqueueResponse'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Enqueueevaluations
+      tags:
+      - evaluations
+  /v1/evaluations/progress:
+    get:
+      operationId: getEvaluationProgress
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Progress'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+      security:
+      - HTTPBearer: []
+      summary: Getevaluationprogress
+      tags:
+      - evaluations
+  /v1/gate:
+    get:
+      operationId: getGateCredential
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GateCredential'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+      security:
+      - HTTPBearer: []
+      summary: Getgatecredential
+      tags:
+      - gate
+  /v1/gate/session:
+    post:
+      operationId: createGateSession
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties:
+                type: string
+              title: Body
+              type: object
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                title: Response Creategatesession
+                type: object
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Creategatesession
+      tags:
+      - gate
+  /v1/gate/ta:
+    get:
+      operationId: getTaGateCredential
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GateCredential'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+      security:
+      - HTTPBearer: []
+      summary: Gettagatecredential
+      tags:
+      - gate
+  /v1/health:
+    get:
+      operationId: getHealth
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: Successful Response
+      security:
+      - HTTPBearer: []
+      summary: Gethealth
+      tags:
+      - health
+  /v1/images:
+    post:
+      operationId: uploadImage
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_uploadImage'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageUploadResponse'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '413':
+          description: 图片超过大小上限
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Uploadimage
+      tags:
+      - images
+  /v1/images/{image_id}:
+    get:
+      operationId: getImage
+      parameters:
+      - in: path
+        name: image_id
+        required: true
+        schema:
+          title: Image Id
+          type: string
+      - in: query
+        name: variant
+        required: false
+        schema:
+          default: original
+          title: Variant
+          type: string
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {}
+          description: Successful Response
+        '304':
+          description: 图片未变化
+        '401':
+          description: 缺少或无效的访问令牌
+        '404':
+          description: 图片不存在
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Getimage
+      tags:
+      - images
+  /v1/images/{image_id}/refs/{item_id}:
+    delete:
+      operationId: removeImageReference
+      parameters:
+      - in: path
+        name: image_id
+        required: true
+        schema:
+          title: Image Id
+          type: string
+      - in: path
+        name: item_id
+        required: true
+        schema:
+          title: Item Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageRefResponse'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '404':
+          description: 图片不存在
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Removeimagereference
+      tags:
+      - images
+    post:
+      operationId: addImageReference
+      parameters:
+      - in: path
+        name: image_id
+        required: true
+        schema:
+          title: Image Id
+          type: string
+      - in: path
+        name: item_id
+        required: true
+        schema:
+          title: Item Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageRefResponse'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '404':
+          description: 图片不存在
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Addimagereference
+      tags:
+      - images
+  /v1/manifest:
+    get:
+      operationId: getManifest
+      parameters:
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Manifest'
+          description: Successful Response
+        '304':
+          description: 清单未变化
+        '401':
+          description: 缺少或无效的访问令牌
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Getmanifest
+      tags:
+      - days
+  /v1/userdata:
+    get:
+      operationId: listUserData
+      parameters:
+      - description: 上次拉取返回的 watermark
+        in: query
+        name: since
+        required: false
+        schema:
+          default: 0
+          description: 上次拉取返回的 watermark
+          minimum: 0
+          title: Since
+          type: integer
+      - in: header
+        name: X-Gate-Session
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Gate-Session
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRecordPage'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Listuserdata
+      tags:
+      - userdata
+    post:
+      description: 逐条按 updatedAt 裁决，按提交顺序返回结果。同一请求内同一条目出现多次时按顺序依次裁决。
+      operationId: writeUserData
+      parameters:
+      - in: header
+        name: X-Gate-Session
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Gate-Session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              items:
+                $ref: '#/components/schemas/UserRecordIn'
+              maxItems: 200
+              title: Changes
+              type: array
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserWriteResponse'
+          description: Successful Response
+        '401':
+          description: 缺少或无效的访问令牌
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      security:
+      - HTTPBearer: []
+      summary: Writeuserdata
+      tags:
+      - userdata

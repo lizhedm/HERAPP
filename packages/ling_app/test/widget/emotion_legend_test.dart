@@ -15,6 +15,6 @@ void main() {
   // then: 页面展示 4 档明度示例与中性灰说明
   testWidgets('色系速查完整性', (tester) async {
     // 实现 SYS-E-005 的断言
-  }, skip: 'SYS-E-005 待实现');
+  }, skip: true);
 
 }

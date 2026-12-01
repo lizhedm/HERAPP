@@ -19,6 +19,6 @@ void main() {
   // then: 队列清空后该行展示「全部已同步」
   testWidgets('退避重试与立即重试', (tester) async {
     // 实现 SYS-A-020 的断言
-  }, skip: 'SYS-A-020 待实现');
+  }, skip: true);
 
 }

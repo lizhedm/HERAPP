@@ -15,6 +15,6 @@ void main() {
   // then: AI 评估阶段进度展示为「评估中 N / M」
   testWidgets('同步阶段与进度', (tester) async {
     // 实现 SYS-A-005 的断言
-  }, skip: 'SYS-A-005 待实现');
+  }, skip: true);
 
 }

@@ -5,7 +5,7 @@
 技术方案 6.3 把「新增枚举值遗漏分支」列为功能增长期的四个混乱根因之一，
 对策是让需求文档 14 章成为枚举的唯一事实来源，代码偏离即构建失败。
 
-本脚本解析 14 章的 30 个枚举，与 packages/ling_core/lib/src/enums.dart 的
+本脚本解析 14 章的 32 个枚举，与 packages/ling_core/lib/src/enums.dart 的
 定义逐一对照。文档新增成员而代码未跟进、代码新增成员而文档未记录，
 两个方向都会报错，使文档与代码无法单边漂移。
 
@@ -66,12 +66,15 @@ def parse_dart() -> dict:
     enums = {}
     for name, body in DART_ENUM.findall(text):
         # 成员区止于第一个分号，分号之后是方法与字段。
+        # 成员按 (标识符, 构造参数) 记录。文档成员不是合法 Dart 标识符时（如 `0-100`、`1`），
+        # 代码以首个字符串或整数构造参数承载文档取值。
         members = []
-        for raw in body.split(";")[0].split(","):
+        for raw in re.findall(r"\w+(?:\([^)]*\))?", body.split(";")[0]):
             token = raw.strip()
-            if not token:
-                continue
-            members.append(token.split("(")[0].strip())
+            ident = token.split("(")[0].strip()
+            arg = re.match(r"\w+\(\s*(?:'([^']*)'|(\d+))", token)
+            label = (arg.group(1) if arg.group(1) is not None else arg.group(2)) if arg else None
+            members.append((ident, label))
         enums[name] = members
     return enums
 
@@ -89,12 +92,20 @@ def compare(doc: dict, code: dict) -> None:
         # 中文成员的枚举在代码中以 ASCII 标识符表达，成员数一致即可，逐名对照留给该枚举自身的单测。
         ascii_doc = all(re.fullmatch(r"[A-Za-z0-9_+\-]+", m) for m in expected)
         if ascii_doc:
-            missing = [m for m in expected if m not in actual]
-            extra = [m for m in actual if m not in expected]
+            def matches(member, doc_value):
+                ident, label = member
+                if re.fullmatch(r"[A-Za-z_]\w*", doc_value):
+                    return ident == doc_value
+                return label == doc_value
+
+            missing = [m for m in expected if not any(matches(a, m) for a in actual)]
+            extra = [a[0] for a in actual if not any(matches(a, m) for m in expected)]
             if missing:
                 errors.append(f"枚举 {name} 缺少成员 {', '.join(missing)}（需求 {doc[name]['section']}）")
             if extra:
                 errors.append(f"枚举 {name} 多出成员 {', '.join(extra)}，需求 {doc[name]['section']} 未记录")
+            if len(expected) != len(actual):
+                errors.append(f"枚举 {name} 成员数为 {len(actual)}，需求 {doc[name]['section']} 为 {len(expected)}")
         elif len(expected) != len(actual):
             errors.append(
                 f"枚举 {name} 成员数为 {len(actual)}，需求 {doc[name]['section']} 为 {len(expected)}"
@@ -103,8 +114,8 @@ def compare(doc: dict, code: dict) -> None:
 
 def main() -> int:
     doc = parse_requirements()
-    if len(doc) != 30:
-        errors.append(f"需求 14 章解析出 {len(doc)} 个枚举，应为 30 个")
+    if len(doc) != 32:
+        errors.append(f"需求 14 章解析出 {len(doc)} 个枚举，应为 32 个")
 
     total = sum(len(v["members"]) for v in doc.values())
     print(f"  需求 14 章 {len(doc)} 个枚举，{total} 个成员")

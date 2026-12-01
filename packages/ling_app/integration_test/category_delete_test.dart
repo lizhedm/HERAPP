@@ -18,6 +18,6 @@ void main() {
   // then: 喜好条目本身保留，不随分类删除
   testWidgets('删除分类级联处理', (tester) async {
     // 实现 SYS-F-005 的断言
-  }, skip: 'SYS-F-005 待实现');
+  }, skip: true);
 
 }

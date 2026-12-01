@@ -18,6 +18,6 @@ void main() {
   // then: 该日期进入评估流程
   testWidgets('单日同步', (tester) async {
     // 实现 SYS-D-016 的断言
-  }, skip: 'SYS-D-016 待实现');
+  }, skip: true);
 
 }

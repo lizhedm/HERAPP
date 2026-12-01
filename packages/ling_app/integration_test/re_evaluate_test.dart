@@ -19,6 +19,6 @@ void main() {
   // then: 用户总结与备注保留
   testWidgets('重新评估字段刷新', (tester) async {
     // 实现 SYS-D-011 的断言
-  }, skip: 'SYS-D-011 待实现');
+  }, skip: true);
 
 }

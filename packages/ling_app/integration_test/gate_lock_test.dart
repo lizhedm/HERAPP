@@ -18,6 +18,6 @@ void main() {
   // then: 重新校验通过后免输入有效期重新起算
   testWidgets('设置页锁定', (tester) async {
     // 实现 SYS-A-017 的断言
-  }, skip: 'SYS-A-017 待实现');
+  }, skip: true);
 
 }

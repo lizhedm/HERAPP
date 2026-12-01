@@ -15,7 +15,7 @@ void main() {
   // then: 默认进入曲线 Tab 并显示当前周期
   testWidgets('趋势 Tab 切换', (tester) async {
     // 实现 SYS-E-001 的断言
-  }, skip: 'SYS-E-001 待实现');
+  }, skip: true);
 
   // SYS-E-002 [P0] 曲线在缺评估日期处断开而非插值
   // 需求 REQ-16-18 / 章节 9.2
@@ -27,7 +27,7 @@ void main() {
   // then: 评估成功与待重评日期参与趋势聚合
   testWidgets('曲线断点', (tester) async {
     // 实现 SYS-E-002 的断言
-  }, skip: 'SYS-E-002 待实现');
+  }, skip: true);
 
   // SYS-E-003 [P1] 点击曲线数据点跳转该点对应周期
   // 需求 REQ-16-18 / 章节 9.2
@@ -40,7 +40,7 @@ void main() {
   // then: 高光日在曲线上以标记点标注
   testWidgets('数据点跳转', (tester) async {
     // 实现 SYS-E-003 的断言
-  }, skip: 'SYS-E-003 待实现');
+  }, skip: true);
 
   // SYS-E-006 [P2] 趋势页无评估数据时展示空状态并引导同步
   // 需求 REQ-16-18 / 章节 9.1
@@ -52,7 +52,7 @@ void main() {
   // then: 周期天气显示为待评估且均分为空
   testWidgets('趋势空状态', (tester) async {
     // 实现 SYS-E-006 的断言
-  }, skip: 'SYS-E-006 待实现');
+  }, skip: true);
 
   // SYS-E-007 [P0] 趋势曲线提供四个指标，沟通比缺失与缺评估为两个独立断点条件
   // 需求 REQ-16-18, REQ-16-13 / 章节 9.2
@@ -66,6 +66,6 @@ void main() {
   // then: 曲线叠加开启时四个指标同屏显示，各自的断点互不影响
   testWidgets('四指标与沟通比断点', (tester) async {
     // 实现 SYS-E-007 的断言
-  }, skip: 'SYS-E-007 待实现');
+  }, skip: true);
 
 }

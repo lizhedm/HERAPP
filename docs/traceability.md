@@ -4,7 +4,7 @@
 每条需求验收标准至少对应一条用例，每条用例对应一个可定位的测试标识。
 `tests/validate.py` 在 CI 中强制这两条性质，覆盖缺口会阻断合并。
 
-需求验收标准 57 条，用例 171 条，测试标识 171 个。
+需求验收标准 70 条，用例 180 条，测试标识 180 个。
 
 ## 需求 → 用例 → 屏幕 → 测试
 
@@ -128,25 +128,21 @@
 | REQ-16-29 | SYS-H-005 | P0 | integration | H3, B3, E1, D2 | 显示偏好含 5 项配置且各自作用于对应页面 | `packages/ling_app/integration_test/display_preference_test.dart::显示偏好五项生效` |
 | REQ-16-29 | SYS-H-006 | P0 | dao | H2, H3 | 用户偏好默认值与同步、配置重载后的保留 | `packages/ling_app/test/dao/user_preference_dao_test.dart::偏好默认值与保留` |
 | REQ-16-29 | SYS-H-008 | P1 | widget | H5 | 规则说明页同时展示封面与天气两套规则并标注区别 | `packages/ling_app/test/widget/rules_page_test.dart::两套规则同屏展示` |
-| REQ-16-29 | SYS-H-009 | P2 | widget | H6 | 关于页同屏展示五条版本轴与资源来源说明 | `packages/ling_app/test/widget/about_page_test.dart::关于页字段` |
+| REQ-16-29 | SYS-H-009 | P2 | widget | H6 | 关于页同屏展示五条版本轴与数据来源说明 | `packages/ling_app/test/widget/about_page_test.dart::关于页字段` |
 | REQ-16-29 | SYS-MIGRATE-001 | P0 | dao | — | 数据库迁移保留用户数据并可重复执行 | `packages/ling_app/test/dao/migration_test.dart::迁移幂等与数据保留` |
 | REQ-16-30 | SYS-B-003 | P1 | widget | B0 | 年视图无同步记录时展示空状态并引导至设置页 | `packages/ling_app/test/widget/year_view_test.dart::年视图空状态` |
 | REQ-16-30 | SYS-H-002 | P0 | integration | H1, B0 | 立即同步为手动触发同步的唯一入口 | `packages/ling_app/integration_test/manual_sync_test.dart::立即同步入口` |
 | REQ-16-31 | SYS-H-003 | P0 | integration | H2 | 主题选择页以 2 列网格展示 4 套主题且点击立即生效 | `packages/ling_app/integration_test/theme_test.dart::主题切换与持久化` |
 | REQ-16-31 | SYS-H-004 | P0 | golden | H2, B3 | 主题作用范围限于呈现样式，映射规则在 4 套主题下一致 | `packages/ling_app/test/golden/theme_golden_test.dart::四主题月视图黄金图` |
-| REQ-16-32 | SYS-COVER-001 | P1 | widget | C1, H2 | 封面情绪蒙层不透明度按主题取 4 个固定值 | `packages/ling_app/test/widget/cover_overlay_test.dart::主题蒙层不透明度` |
+| REQ-16-32 | SYS-COVER-001 | P1 | widget | C1, H2 | 封面情绪蒙层不透明度按主题取 4 个固定值，透明区域露出卡片底色 | `packages/ling_app/test/widget/cover_overlay_test.dart::主题蒙层不透明度` |
 | REQ-16-32 | SYS-H-004 | P0 | golden | H2, B3 | 主题作用范围限于呈现样式，映射规则在 4 套主题下一致 | `packages/ling_app/test/golden/theme_golden_test.dart::四主题月视图黄金图` |
-| REQ-16-33 | SYS-COVER-002 | P1 | service | C1 | 不可达子池命中时回落到占位图并记录告警 | `packages/ling_app/test/service/cover_service_test.dart::不可达子池占位回落` |
-| REQ-16-33 | SYS-COVER-003 | P1 | integration | — | 封面资源清单与寻址表在构建期校验一致 | `packages/ling_app/integration_test/cover_manifest_test.dart::资源清单一致性` |
-| REQ-16-33 | SYS-H-009 | P2 | widget | H6 | 关于页同屏展示五条版本轴与资源来源说明 | `packages/ling_app/test/widget/about_page_test.dart::关于页字段` |
+| REQ-16-33 | SYS-COVER-003 | P0 | backend | — | 后端启动时派生保留透明通道的 WebP，按日期分配封面 | `backend/tests/test_covers.py::封面分配与派生` |
+| REQ-16-33 | SYS-COVER-004 | P0 | integration | A1, C1 | 同步预取封面图，按内容哈希缓存且不参与条目图片淘汰 | `packages/ling_app/integration_test/cover_sync_test.dart::封面预取与哈希缓存` |
+| REQ-16-33 | SYS-H-009 | P2 | widget | H6 | 关于页同屏展示五条版本轴与数据来源说明 | `packages/ling_app/test/widget/about_page_test.dart::关于页字段` |
 | REQ-16-33 | SYS-RULE-010 | P0 | rule | C1 | 封面综合关系分按亲密 0.6、情绪 0.4 加权并四舍五入 | `packages/ling_core/test/cover_test.dart::封面综合关系分加权` |
 | REQ-16-33 | SYS-RULE-011 | P0 | rule | C1, H5 | 封面等级 L1-L5 在每个区间端点取到唯一等级 | `packages/ling_core/test/cover_test.dart::封面等级端点` |
 | REQ-16-33 | SYS-RULE-012 | P0 | rule | H5 | 亲密度档 D1-D5 与情绪档 E1-E4 在端点取到唯一档位 | `packages/ling_core/test/cover_test.dart::亲密度档端点` |
 | REQ-16-33 | SYS-RULE-013 | P0 | rule | H5 | 情绪档 E1-E4 在端点取到唯一档位 | `packages/ling_core/test/cover_test.dart::情绪档端点` |
-| REQ-16-33 | SYS-RULE-014 | P0 | rule | C1, H5 | 池内变体由档位中值差决定，5×4 查找表的 20 个格子逐一对应 | `packages/ling_core/test/cover_test.dart::池内变体查找表` |
-| REQ-16-33 | SYS-RULE-015 | P0 | rule | H5 | 穷举全部整数输入得到 18 个可达子池，不可达子池恰为 L1V4 与 L5V1 | `packages/ling_core/test/cover_test.dart::子池可达性穷举` |
-| REQ-16-33 | SYS-RULE-016 | P0 | rule | B3, C1 | 同一日期在同一档位组合下稳定取到同一张封面图 | `packages/ling_core/test/cover_test.dart::日期哈希稳定选图` |
-| REQ-16-33 | SYS-RULE-017 | P0 | rule | — | FNV-1a 哈希对固定输入给出固定值，Dart 与 Python 结果一致 | `packages/ling_core/test/cover_test.dart::稳定哈希跨语言一致` |
 | REQ-16-34 | SYS-BACKEND-001 | P0 | backend | A7, C3 | 单次同步超过 300 个日期时仅前 300 个进入队列，其余保持待评估 | `backend/tests/test_queue.py::单次上限 300` |
 | REQ-16-34 | SYS-BACKEND-002 | P0 | backend | — | 评估并发数为 3 且配置项取值限制在 1-5 | `backend/tests/test_queue.py::并发上限` |
 | REQ-16-34 | SYS-BACKEND-003 | P0 | integration | C3, D3 | 待评估日期进入日详情时触发单日评估并优先于队列剩余任务 | `packages/ling_app/integration_test/eval_priority_test.dart::单日评估抢占` |
@@ -193,14 +189,30 @@
 | REQ-16-55 | SYS-H-011 | P0 | widget | H8 | 内容密码校验页每次更改均要求输入，错误清空输入框 | `packages/ling_app/test/widget/content_gate_test.dart::内容密码校验与错误提示` |
 | REQ-16-55 | SYS-H-012 | P0 | integration | H9, H1, D9 | 可见性开关立即生效、跨重启保留且仅本机生效 | `packages/ling_app/integration_test/content_visibility_test.dart::开关生效与仅本机` |
 | REQ-16-55 | SYS-H-013 | P0 | service | H8 | 内容密码与访问密码各自锁定计数、各自刷新哈希 | `packages/ling_app/test/service/content_visibility_service_test.dart::双密码独立` |
-| REQ-16-56 | SYS-H-014 | P0 | widget | D9, C2 | 不可见时日详情隐藏聊天内容并保留数值内容 | `packages/ling_app/test/widget/day_detail_hidden_test.dart::不可见日详情呈现` |
-| REQ-16-57 | SYS-H-015 | P1 | integration | C5, G1, E1, B3 | 不可见时长按面板精简、高光条目隐藏文本、趋势与月视图不变 | `packages/ling_app/integration_test/content_visibility_scope_test.dart::不可见时的操作与范围` |
+| REQ-16-56 | SYS-H-014 | P0 | widget | D9, C2, C9 | 不可见时日详情隐藏聊天内容并保留数值内容 | `packages/ling_app/test/widget/day_detail_hidden_test.dart::不可见日详情呈现` |
+| REQ-16-57 | SYS-H-015 | P1 | integration | C5, G1, G5, E1, B3 | 不可见时长按面板精简、高光条目隐藏文本、趋势与月视图不变 | `packages/ling_app/integration_test/content_visibility_scope_test.dart::不可见时的操作与范围` |
+| REQ-16-58 | SYS-D-019 | P0 | widget | D1a, D1b | 对话流按消息类型展示解析后的字段，不展示 XML 原文 | `packages/ling_app/test/widget/message_types_test.dart::消息类型展示` |
+| REQ-16-59 | SYS-D-020 | P1 | widget | D1a, D1b | 引用回复、时长、文件大小、转账状态与红包按规则格式化 | `packages/ling_app/test/widget/message_types_test.dart::消息字段格式化` |
+| REQ-16-60 | SYS-COVER-001 | P1 | widget | C1, H2 | 封面情绪蒙层不透明度按主题取 4 个固定值，透明区域露出卡片底色 | `packages/ling_app/test/widget/cover_overlay_test.dart::主题蒙层不透明度` |
+| REQ-16-60 | SYS-COVER-002 | P1 | widget | C1, C3 | 封面图缺失、下载失败或损坏时展示主题浅色占位块 | `packages/ling_app/test/widget/cover_placeholder_test.dart::缺图占位与补拉` |
+| REQ-16-60 | SYS-COVER-004 | P0 | integration | A1, C1 | 同步预取封面图，按内容哈希缓存且不参与条目图片淘汰 | `packages/ling_app/integration_test/cover_sync_test.dart::封面预取与哈希缓存` |
+| REQ-16-61 | SYS-D-021 | P1 | widget | D1 | 对话流折叠与展开 | `packages/ling_app/test/widget/day_detail_test.dart::对话流折叠与展开` |
+| REQ-16-62 | SYS-D-022 | P1 | widget | D1 | 日详情操作入口形态与重评禁用 | `packages/ling_app/test/widget/day_detail_test.dart::操作入口手机与宽屏形态` |
+| REQ-16-63 | SYS-F-029 | P2 | widget | F2 | Android 下拉选择器外观与失焦收起键盘 | `packages/ling_app/test/widget/preference_form_test.dart::Android 下拉选择器与失焦收起键盘` |
+| REQ-16-64 | SYS-G-006 | P1 | widget | G1, G6 | 回忆时间线倒序且只展示有数据日期 | `packages/ling_app/test/widget/memory_timeline_test.dart::时间线倒序仅展示有数据日期` |
+| REQ-16-65 | SYS-G-006 | P1 | widget | G1, G6 | 回忆时间线倒序且只展示有数据日期 | `packages/ling_app/test/widget/memory_timeline_test.dart::时间线倒序仅展示有数据日期` |
+| REQ-16-65 | SYS-G-007 | P2 | widget | G7 | 时间线空状态 | `packages/ling_app/test/widget/memory_timeline_test.dart::时间线空状态` |
+| REQ-16-66 | SYS-G-008 | P1 | widget | G8, G6 | 新增纪念日与重复设置 | `packages/ling_app/test/widget/anniversary_form_test.dart::新增纪念日倒数与重复` |
+| REQ-16-67 | SYS-B-016 | P1 | widget | B5 | 时间墙日卡片以彩色标签标记纪念日 | `packages/ling_app/test/widget/anniversary_tag_test.dart::时间墙纪念日彩色标签` |
+| REQ-16-68 | SYS-C-011 | P0 | widget | C10, C5 | 当天卡片可用操作与置灰项 | `packages/ling_app/test/widget/today_card_test.dart::当天卡片可用操作` |
+| REQ-16-69 | SYS-B-017 | P1 | widget | B6 | 月视图正序倒序切换 | `packages/ling_app/test/widget/month_sort_test.dart::月视图正序倒序切换` |
+| REQ-16-70 | SYS-G-009 | P1 | widget | G9, G8 | 选择日期弹窗切换公历农历 | `packages/ling_app/test/widget/anniversary_form_test.dart::选择日期弹窗公历农历切换` |
 
 ## 屏幕 → 用例
 
 | 屏幕 | 用例 ID |
 | --- | --- |
-| A1 | SYS-A-001, SYS-A-002, SYS-A-013, SYS-PERF-001 |
+| A1 | SYS-A-001, SYS-A-002, SYS-A-013, SYS-COVER-004, SYS-PERF-001 |
 | A2 | SYS-A-013, SYS-A-014, SYS-A-015, SYS-A-016, SYS-A-017 |
 | A3 | SYS-A-015 |
 | A4 | SYS-A-002 |
@@ -213,17 +225,23 @@
 | B0 | SYS-B-003, SYS-H-002 |
 | B1 | SYS-B-001, SYS-B-002, SYS-RULE-007 |
 | B2 | SYS-B-001, SYS-B-004, SYS-RULE-007 |
-| B3 | SYS-A-010, SYS-B-001, SYS-B-005, SYS-B-006, SYS-B-007, SYS-B-008, SYS-B-015, SYS-C-009, SYS-E-003, SYS-H-004, SYS-H-005, SYS-H-015, SYS-PERF-001, SYS-RULE-007, SYS-RULE-016 |
+| B3 | SYS-A-010, SYS-B-001, SYS-B-005, SYS-B-006, SYS-B-007, SYS-B-008, SYS-B-015, SYS-C-009, SYS-E-003, SYS-H-004, SYS-H-005, SYS-H-015, SYS-PERF-001, SYS-RULE-007 |
 | B4 | SYS-B-009, SYS-E-003 |
-| C1 | SYS-B-006, SYS-B-007, SYS-B-010, SYS-B-012, SYS-C-002, SYS-C-007, SYS-COVER-001, SYS-COVER-002, SYS-RULE-010, SYS-RULE-011, SYS-RULE-014, SYS-RULE-016 |
+| B5 | SYS-B-016 |
+| B6 | SYS-B-017 |
+| C1 | SYS-B-006, SYS-B-007, SYS-B-010, SYS-B-012, SYS-C-002, SYS-C-007, SYS-COVER-001, SYS-COVER-002, SYS-COVER-004, SYS-RULE-010, SYS-RULE-011 |
 | C2 | SYS-B-006, SYS-B-007, SYS-B-010, SYS-B-011, SYS-C-004, SYS-H-014 |
-| C3 | SYS-B-011, SYS-BACKEND-001, SYS-BACKEND-003, SYS-BACKEND-009, SYS-C-006, SYS-C-008, SYS-RULE-004 |
+| C3 | SYS-B-011, SYS-BACKEND-001, SYS-BACKEND-003, SYS-BACKEND-009, SYS-C-006, SYS-C-008, SYS-COVER-002, SYS-RULE-004 |
 | C4 | SYS-B-013, SYS-B-014, SYS-RULE-004 |
-| C5 | SYS-B-013, SYS-C-001, SYS-C-002, SYS-H-015 |
+| C5 | SYS-B-013, SYS-C-001, SYS-C-002, SYS-C-011, SYS-H-015 |
 | C6 | SYS-A-018, SYS-A-019, SYS-A-022, SYS-C-003, SYS-C-004, SYS-C-005, SYS-C-006, SYS-C-010 |
 | C7 | SYS-A-018, SYS-C-007 |
 | C8 | SYS-C-009, SYS-C-010 |
-| D1 | SYS-A-022, SYS-B-001, SYS-B-006, SYS-BACKEND-010, SYS-BACKEND-012, SYS-D-003, SYS-D-004, SYS-D-010, SYS-D-011, SYS-D-016, SYS-D-018, SYS-E-003, SYS-G-003, SYS-PERF-001 |
+| C9 | SYS-H-014 |
+| C10 | SYS-C-011 |
+| D1 | SYS-A-022, SYS-B-001, SYS-B-006, SYS-BACKEND-010, SYS-BACKEND-012, SYS-D-003, SYS-D-004, SYS-D-010, SYS-D-011, SYS-D-016, SYS-D-018, SYS-D-021, SYS-D-022, SYS-E-003, SYS-G-003, SYS-PERF-001 |
+| D1a | SYS-D-019, SYS-D-020 |
+| D1b | SYS-D-019, SYS-D-020 |
 | D2 | SYS-D-001, SYS-D-002, SYS-D-003, SYS-D-004, SYS-D-005, SYS-H-005, SYS-RULE-040, SYS-RULE-041, SYS-RULE-042, SYS-RULE-061 |
 | D3 | SYS-BACKEND-003, SYS-D-011, SYS-D-012 |
 | D4 | SYS-BACKEND-004, SYS-BACKEND-005, SYS-D-013 |
@@ -238,7 +256,7 @@
 | E3 | SYS-E-005, SYS-RULE-030, SYS-RULE-031 |
 | E4 | SYS-E-006 |
 | F1 | SYS-F-001, SYS-F-006, SYS-F-014, SYS-F-024, SYS-F-028 |
-| F2 | SYS-F-002, SYS-F-003, SYS-F-012, SYS-F-013, SYS-F-015 |
+| F2 | SYS-F-002, SYS-F-003, SYS-F-012, SYS-F-013, SYS-F-015, SYS-F-029 |
 | F3 | SYS-F-004, SYS-F-005 |
 | F4 | SYS-A-018, SYS-F-007, SYS-F-008 |
 | F5 | SYS-F-005, SYS-F-006, SYS-F-009, SYS-F-010 |
@@ -251,15 +269,20 @@
 | F12 | SYS-F-007, SYS-F-014, SYS-F-024 |
 | F13 | SYS-F-023 |
 | F14 | SYS-F-027 |
-| G1 | SYS-G-001, SYS-G-003, SYS-G-004, SYS-H-015, SYS-RULE-020, SYS-RULE-021 |
+| G1 | SYS-G-001, SYS-G-003, SYS-G-004, SYS-G-006, SYS-H-015, SYS-RULE-020, SYS-RULE-021 |
 | G2 | SYS-A-018, SYS-G-004 |
 | G3 | SYS-G-002, SYS-RULE-021 |
 | G4 | SYS-G-005 |
+| G5 | SYS-H-015 |
+| G6 | SYS-G-006, SYS-G-008 |
+| G7 | SYS-G-007 |
+| G8 | SYS-G-008, SYS-G-009 |
+| G9 | SYS-G-009 |
 | H1 | SYS-A-010, SYS-A-017, SYS-A-019, SYS-A-020, SYS-F-013, SYS-H-001, SYS-H-002, SYS-H-010, SYS-H-012, SYS-RULE-053 |
 | H2 | SYS-COVER-001, SYS-H-003, SYS-H-004, SYS-H-006 |
 | H3 | SYS-A-018, SYS-B-008, SYS-H-005, SYS-H-006 |
 | H4 | SYS-H-007 |
-| H5 | SYS-H-008, SYS-RULE-011, SYS-RULE-012, SYS-RULE-013, SYS-RULE-014, SYS-RULE-015 |
+| H5 | SYS-H-008, SYS-RULE-011, SYS-RULE-012, SYS-RULE-013 |
 | H6 | SYS-H-009 |
 | H7 | SYS-BACKEND-004, SYS-H-010 |
 | H8 | SYS-H-011, SYS-H-013 |
@@ -269,13 +292,13 @@
 
 | 层 | 用例数 | P0 | P1 | P2 |
 | --- | --- | --- | --- | --- |
-| widget | 63 | 39 | 16 | 8 |
-| integration | 42 | 32 | 10 | 0 |
-| rule | 29 | 27 | 2 | 0 |
-| backend | 21 | 16 | 5 | 0 |
-| service | 6 | 3 | 3 | 0 |
+| widget | 76 | 41 | 25 | 10 |
+| integration | 42 | 33 | 9 | 0 |
+| rule | 25 | 23 | 2 | 0 |
+| backend | 22 | 17 | 5 | 0 |
+| service | 5 | 3 | 2 | 0 |
 | perf | 4 | 1 | 3 | 0 |
 | dao | 4 | 4 | 0 | 0 |
 | contract | 1 | 1 | 0 | 0 |
 | golden | 1 | 1 | 0 | 0 |
-| **合计** | **171** | **124** | **39** | **8** |
+| **合计** | **180** | **124** | **46** | **10** |

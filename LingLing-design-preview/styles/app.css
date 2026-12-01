@@ -1,0 +1,199 @@
+/* ===========================================================
+   工作台外壳 · 不参与方案切换
+   =========================================================== */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--ui-bg); color:var(--ui-ink);
+  font:400 13px/1.55 "Noto Sans SC",-apple-system,BlinkMacSystemFont,sans-serif;
+  display:flex; flex-direction:column; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,select,input{font-family:inherit}
+
+/* ---------- topbar ---------- */
+.topbar{
+  flex:0 0 auto; display:flex; align-items:center; gap:18px;
+  padding:0 18px; height:56px; min-height:56px;
+  background:var(--ui-panel); border-bottom:1px solid var(--ui-line);
+}
+.tb-id{display:flex; flex-direction:column; line-height:1.3; margin-right:auto; min-width:0}
+.tb-id strong{font-size:13.5px; font-weight:700; letter-spacing:.01em; white-space:nowrap}
+.tb-id span{font-size:11px; color:var(--ui-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tb-group{display:flex; align-items:center; gap:9px; flex:0 0 auto}
+/* 4 套方案后 topbar 变挤：窄屏隐藏分组标签，优先保证按钮完整可见 */
+@media (max-width: 1180px){
+  .tb-label{display:none}
+  .topbar{gap:12px}
+  .seg button{padding:5px 8px; font-size:11px}
+}
+.tb-label{font-size:10.5px; color:var(--ui-dim); letter-spacing:.09em; text-transform:uppercase}
+.tb-out{
+  font:500 11.5px/1 "IBM Plex Mono",monospace; color:var(--ui-accent);
+  border:1px solid var(--ui-line); border-radius:5px; padding:6px 9px; min-width:62px; text-align:center;
+}
+.seg{display:flex; background:var(--ui-bg); border:1px solid var(--ui-line); border-radius:7px; padding:2px}
+.seg button{
+  appearance:none; border:0; background:transparent; color:var(--ui-dim);
+  font-size:11.5px; padding:5px 11px; border-radius:5px; cursor:pointer;
+  transition:background .16s, color .16s;
+}
+.seg button:hover{color:var(--ui-ink)}
+.seg button.on{background:var(--ui-accent); color:oklch(20% .02 85); font-weight:700}
+
+/* ---------- shell ---------- */
+.shell{flex:1 1 auto; display:flex; min-height:0}
+
+/* ---------- 左侧屏幕轨道 ---------- */
+.rail{
+  flex:0 0 236px; display:flex; flex-direction:column; min-height:0;
+  background:var(--ui-panel); border-right:1px solid var(--ui-line);
+}
+.screens{flex:1 1 auto; overflow-y:auto; padding:10px 10px 16px}
+.sc-count{
+  font-size:10.5px; line-height:1.5; color:var(--ui-dim);
+  padding:2px 8px 9px; border-bottom:1px solid var(--ui-line);
+}
+.sc-count b{color:var(--ui-ink); font-weight:600}
+.sc-sec{
+  display:flex; align-items:center; gap:7px;
+  font-size:10px; letter-spacing:.11em; text-transform:uppercase; color:var(--ui-dim);
+  padding:14px 8px 6px; border-bottom:1px solid var(--ui-line); margin-bottom:6px;
+}
+.sc-sec em{
+  font-style:normal; font:500 9px "IBM Plex Mono",monospace; letter-spacing:0;
+  margin-left:auto; padding:1px 5px; border-radius:3px;
+  background:var(--ui-bg); color:var(--ui-dim);
+}
+.sc-item{
+  display:flex; gap:9px; align-items:baseline; width:100%; text-align:left;
+  appearance:none; border:0; background:transparent; color:var(--ui-dim);
+  padding:7px 8px; border-radius:6px; cursor:pointer; line-height:1.35;
+  transition:background .14s, color .14s;
+}
+.sc-item:hover{background:var(--ui-bg); color:var(--ui-ink)}
+.sc-item.on{background:var(--ui-bg); color:var(--ui-ink); box-shadow:inset 2px 0 0 var(--ui-accent)}
+.sc-item code{
+  font:500 10px/1.5 "IBM Plex Mono",monospace; color:var(--ui-accent);
+  flex:0 0 30px; letter-spacing:-.02em;
+}
+.sc-item.on code{font-weight:700}
+.sc-item span{font-size:12px; flex:1}
+
+/* ---------- Tweaks / 假设 折叠区 ---------- */
+.tweaks{flex:0 0 auto; border-top:1px solid var(--ui-line); background:var(--ui-panel)}
+.tweaks>summary{
+  padding:10px 14px; font-size:11.5px; color:var(--ui-dim); cursor:pointer;
+  list-style:none; display:flex; align-items:center; gap:7px; user-select:none;
+}
+.tweaks>summary::-webkit-details-marker{display:none}
+.tweaks>summary::before{content:"▸"; font-size:9px; transition:transform .16s}
+.tweaks[open]>summary::before{transform:rotate(90deg)}
+.tweaks>summary:hover{color:var(--ui-ink)}
+.tw-body{padding:2px 14px 14px; max-height:40vh; overflow-y:auto}
+.tw-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; font-size:11.5px; color:var(--ui-dim)}
+.tw-row select{
+  background:var(--ui-bg); color:var(--ui-ink); border:1px solid var(--ui-line);
+  border-radius:5px; padding:4px 6px; font-size:11px; max-width:116px;
+}
+.tw-row input[type=range]{width:106px; accent-color:var(--ui-accent)}
+.tw-check{justify-content:flex-start; gap:7px; cursor:pointer}
+.tw-check input{accent-color:var(--ui-accent)}
+.tw-reset{
+  margin-top:8px; width:100%; appearance:none; cursor:pointer;
+  background:var(--ui-bg); color:var(--ui-dim); border:1px solid var(--ui-line);
+  border-radius:6px; padding:6px; font-size:11px;
+}
+.tw-reset:hover{color:var(--ui-ink)}
+.tw-note{
+  margin:6px 0 0; padding:7px 9px; border-radius:5px; background:var(--ui-bg);
+  font-size:10.5px; line-height:1.55; color:var(--ui-dim); text-wrap:pretty;
+  border-left:2px solid var(--ui-accent);
+}
+.assumptions .tw-body{font-size:11.5px; color:var(--ui-dim); line-height:1.65}
+.assumptions h5{margin:10px 0 3px; font-size:11px; color:var(--ui-ink); letter-spacing:.04em}
+.assumptions h5:first-child{margin-top:0}
+.assumptions ul{margin:0; padding-left:15px}
+.assumptions li{margin:2.5px 0}
+.assumptions b{color:var(--ui-accent); font-weight:500}
+.assumptions code,.tw-note code{
+  font:500 10.5px "IBM Plex Mono",monospace; background:var(--ui-panel);
+  padding:0 3px; border-radius:3px; color:var(--ui-ink);
+}
+
+/* ---------- 舞台 ---------- */
+.stage{flex:1 1 auto; display:flex; flex-direction:column; min-width:0; min-height:0}
+.stage-head{
+  flex:0 0 auto; display:flex; align-items:flex-start; gap:20px;
+  padding:14px 24px 13px; border-bottom:1px solid var(--ui-line);
+}
+.sh-left{min-width:0; flex:1 1 auto}
+.sh-sid{
+  display:inline-block; font:700 10px/1.5 "IBM Plex Mono",monospace;
+  background:var(--ui-accent); color:oklch(20% .02 85);
+  padding:1px 6px; border-radius:4px; vertical-align:2px; margin-right:9px;
+}
+.stage-head h1{display:inline; font-size:15px; font-weight:700; margin:0; letter-spacing:.01em}
+.stage-head p{margin:6px 0 0; font-size:11.5px; color:var(--ui-dim); max-width:92ch; text-wrap:pretty}
+.sh-right{flex:0 0 auto; text-align:right; font-size:11px; color:var(--ui-dim); line-height:1.5; max-width:30ch}
+.sh-right b{display:block; color:var(--ui-ink); font-size:11.5px; font-weight:600}
+
+.viewport{
+  flex:1 1 auto; min-height:0; overflow:auto; display:flex;
+  align-items:flex-start; justify-content:center; padding:26px 24px;
+  background:
+    radial-gradient(circle at 1px 1px, var(--ui-line) 1px, transparent 0) 0 0/22px 22px,
+    var(--ui-bg);
+}
+.frame{transform-origin:top center; flex:0 0 auto}
+
+.stage-foot{
+  flex:0 0 auto; border-top:1px solid var(--ui-line); background:var(--ui-panel);
+  padding:10px 24px; font-size:11px; color:var(--ui-dim); display:flex; gap:26px; flex-wrap:wrap;
+}
+
+/* ===== 矮面板：工作台框架必须让位给设计稿本身 =====
+   预览是跑在 iframe 面板里的，面板可以只有 600px 高，而框架
+   （topbar 56 + stage-head 93 + stage-foot 81）是固定开销 230px。
+   更糟的是这笔开销<b>反向缩放</b>：panel 越窄，stage-foot 的 7 个条目
+   越要换行，900 高时它涨到 3 行 141px —— 空间越少我占得越多。
+   实测 900x600 面板下 viewport 只剩 712x184，390x844 的手机
+   被压到 k=0.154，画出来 60x130px。浮层在设备内的几何一直是对的
+   （5 支探针因此全绿），但 60x130 的画面里没人看得见任何东西，
+   现象就是用户说的「内容看不全」。
+   这里让框架在矮面板下主动收缩：标注是辅助信息，设计稿是主体。 */
+@media (max-height: 820px){
+  .stage-foot{gap:14px; padding:6px 24px; font-size:10.5px}
+  .stage-head{padding:9px 24px 8px}
+  #shNote{display:none}              /* 屏说明在 rail 里也有，这里可省 */
+  /* 「Flutter ThemeData…」一条就占 553px，是把 foot 顶成两行的唯一原因。
+     不删它（主题到 Flutter 的映射是这套稿子的交付重点），
+     而是单行截断 —— 两行 foot 的代价是设计稿少 30px，不值得。 */
+  .stage-foot>div:last-child{
+    min-width:0; max-width:36ch;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .stage-foot>div:last-child span{
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+}
+@media (max-height: 680px){
+  .topbar{height:46px; min-height:46px}
+  .tb-id span{display:none}          /* 副标题是装饰，标题足够定位 */
+  .viewport{padding:12px}
+  /* 7 个条目换 3 行是主因。矮面板只留「断点 / 浮层 / 卡片」三项，
+     其余（导航/布局/封面/Flutter）在 rail 的 Tweaks 与标注里都查得到。 */
+  .stage-foot>div:nth-child(2),
+  .stage-foot>div:nth-child(3),
+  .stage-foot>div:nth-child(6),
+  .stage-foot>div:nth-child(7){display:none}
+}
+.stage-foot div{display:flex; gap:7px; align-items:baseline}
+.stage-foot b{color:var(--ui-ink); font-weight:600}
+.stage-foot code{font:500 10.5px "IBM Plex Mono",monospace; color:var(--ui-accent)}
+
+/* 窄视口兜底：轨道收窄，不浮层遮挡 */
+@media (max-width:1180px){
+  .rail{flex-basis:188px}
+  .sh-right{display:none}
+}

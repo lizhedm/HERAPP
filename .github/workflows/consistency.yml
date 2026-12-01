@@ -51,6 +51,9 @@ jobs:
       - name: 配置项清单校验
         run: python3 tests/check_config.py
 
+      - name: 线框图手机壳内容校验
+        run: python3 tests/check_wireframe_ui.py
+
       # 快照由前述检查写出，提交中的副本应与重新生成的结果一致。
       # 不一致说明有人改了需求文档却未重新生成，提交即被拦住。
       - name: 快照无未提交差异

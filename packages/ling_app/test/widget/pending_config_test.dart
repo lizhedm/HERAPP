@@ -15,6 +15,6 @@ void main() {
   // then: 页面不提供配置编辑表单，配置由代码或配置文件维护
   testWidgets('待配置只读提示', (tester) async {
     // 实现 SYS-A-003 的断言
-  }, skip: 'SYS-A-003 待实现');
+  }, skip: true);
 
 }

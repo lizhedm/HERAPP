@@ -18,6 +18,6 @@ void main() {
   // then: 归档视图为空时展示「没有已归档的礼物」
   testWidgets('归档与恢复', (tester) async {
     // 实现 SYS-F-023 的断言
-  }, skip: 'SYS-F-023 待实现');
+  }, skip: true);
 
 }

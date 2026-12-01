@@ -15,7 +15,7 @@ void main() {
   // then: 开关为关时直接进入时间墙年视图，同步状态为空闲，设置页同步分组展示上次同步时间
   testWidgets('配置加载成功分流', (tester) async {
     // 实现 SYS-A-001 的断言
-  }, skip: 'SYS-A-001 待实现');
+  }, skip: true);
 
   // SYS-A-002 [P0] 配置加载超过 8 秒展示超时态并支持重新计时
   // 需求 REQ-16-01 / 章节 3.1
@@ -27,6 +27,6 @@ void main() {
   // then: 重新加载成功后按启动自动同步开关继续分流
   testWidgets('配置加载超时', (tester) async {
     // 实现 SYS-A-002 的断言
-  }, skip: 'SYS-A-002 待实现');
+  }, skip: true);
 
 }

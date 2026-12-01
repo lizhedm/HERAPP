@@ -15,7 +15,7 @@ void main() {
   // then: 首末消息时间以时间轴起止标注呈现
   testWidgets('互动统计 12 项顺序', (tester) async {
     // 实现 SYS-D-001 的断言
-  }, skip: 'SYS-D-001 待实现');
+  }, skip: true);
 
   // SYS-D-002 [P1] 消息条数为 0 时 12 项统计全部显示占位符
   // 需求 REQ-16-12 / 章节 6.1
@@ -27,6 +27,6 @@ void main() {
   // then: 平均每条字数与回复间隔中位数在分母为 0 时同样显示「--」
   testWidgets('零消息统计占位', (tester) async {
     // 实现 SYS-D-002 的断言
-  }, skip: 'SYS-D-002 待实现');
+  }, skip: true);
 
 }

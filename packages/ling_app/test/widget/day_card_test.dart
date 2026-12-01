@@ -15,7 +15,7 @@ void main() {
   // then: 两个点击区域互不干扰
   testWidgets('卡片点击区域分工', (tester) async {
     // 实现 SYS-B-006 的断言
-  }, skip: 'SYS-B-006 待实现');
+  }, skip: true);
 
   // SYS-B-007 [P0] 卡片两态按张独立切换，切换单张不影响同屏其他卡片
   // 需求 REQ-16-07 / 章节 4.6
@@ -28,7 +28,7 @@ void main() {
   // then: 离开月视图再进入时全部卡片回到显示偏好里的默认卡片状态
   testWidgets('两态按张独立', (tester) async {
     // 实现 SYS-B-007 的断言
-  }, skip: 'SYS-B-007 待实现');
+  }, skip: true);
 
   // SYS-B-010 [P0] 两态各自展示约定的字段与角标
   // 需求 REQ-16-06 / 章节 4.6
@@ -41,7 +41,7 @@ void main() {
   // then: 两态均在右下角展示进入日详情的独立箭头
   testWidgets('两态字段与角标', (tester) async {
     // 实现 SYS-B-010 的断言
-  }, skip: 'SYS-B-010 待实现');
+  }, skip: true);
 
   // SYS-B-011 [P0] 总结来源标识区分已编辑与 AI，空总结按两种情形取文案
   // 需求 REQ-16-08 / 章节 4.6
@@ -53,7 +53,7 @@ void main() {
   // then: 两种空文案为浅灰色并在卡片底部提供对应操作提示
   testWidgets('总结来源与空文案', (tester) async {
     // 实现 SYS-B-011 的断言
-  }, skip: 'SYS-B-011 待实现');
+  }, skip: true);
 
   // SYS-B-012 [P1] 待重评卡片按上次成功结果展示并增加待重评标识
   // 需求 REQ-16-08 / 章节 4.6
@@ -65,7 +65,7 @@ void main() {
   // then: 该日期参与年月均分与趋势聚合
   testWidgets('待重评卡片展示', (tester) async {
     // 实现 SYS-B-012 的断言
-  }, skip: 'SYS-B-012 待实现');
+  }, skip: true);
 
   // SYS-B-013 [P0] 未同步日卡片为占位态，两态切换不适用但可长按
   // 需求 REQ-16-06 / 章节 4.4
@@ -78,7 +78,7 @@ void main() {
   // then: 点击箭头进入日详情的未同步空状态
   testWidgets('未同步卡片行为', (tester) async {
     // 实现 SYS-B-013 的断言
-  }, skip: 'SYS-B-013 待实现');
+  }, skip: true);
 
   // SYS-B-014 [P2] 未同步日已有用户总结时占位区展示该总结
   // 需求 REQ-16-08 / 章节 4.4
@@ -90,20 +90,20 @@ void main() {
   // then: 总结内容与编辑页保存的内容一致
   testWidgets('未同步日用户总结', (tester) async {
     // 实现 SYS-B-014 的断言
-  }, skip: 'SYS-B-014 待实现');
+  }, skip: true);
 
   // SYS-C-008 [P0] 评估缺失卡片展示降级内容并提供操作提示
   // 需求 REQ-16-08 / 章节 4.6
   // 屏幕 C3
   // given: 某日期已同步但尚无评估结果
   // when: 依次查看该日卡片的封面态与一句话总结态
-  // then: 封面态展示默认占位封面，左下角信息条的天气为待评估图标、天气分数显示「--」
+  // then: 封面态展示后端分配的封面图且不叠情绪色蒙层，左下角信息条的天气为待评估图标、天气分数显示「--」
   // then: 一句话总结态显示「今天还没有总结」并在卡片底部提供操作提示
   // then: 两态的高光、收藏、备注标记照常展示
   // then: 两态切换照常可用
   testWidgets('评估缺失降级', (tester) async {
     // 实现 SYS-C-008 的断言
-  }, skip: 'SYS-C-008 待实现');
+  }, skip: true);
 
   // SYS-C-009 [P0] 无消息日卡片弱化呈现，只保留日期与箭头按钮
   // 需求 REQ-16-52 / 章节 4.4
@@ -117,6 +117,6 @@ void main() {
   // then: 右下角箭头按钮保留，点击进入日详情的当日无消息空状态
   testWidgets('无消息日弱化样式', (tester) async {
     // 实现 SYS-C-009 的断言
-  }, skip: 'SYS-C-009 待实现');
+  }, skip: true);
 
 }

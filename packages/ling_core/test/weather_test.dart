@@ -1,8 +1,28 @@
 // 本文件由 tests/generate.py 从 tests/registry/ 生成，测试名与用例 ID 一一对应。
 // 用例的 given / when / then 见注释，断言在此实现。
-// 实现一条用例时删除该条的 skip 参数。
+// 断言逐例对照 tests/oracle_fixtures.json。
 
+import 'package:ling_core/ling_core.dart';
 import 'package:test/test.dart';
+
+import 'oracle.dart';
+
+const _weather = WeatherService();
+
+String _dayWeather(OracleCase c) {
+  final k = c.kwargs;
+  return _weather
+      .dayWeather(
+        status: enumByName(EvaluationStatus.values, k['eval_status'] as String?),
+        synced: k['synced'] as bool,
+        msgCount: asInt(k['msg_count'])!,
+        balance: asInt(k['balance']),
+        overall: asInt(k['overall']),
+        emotion: asInt(k['emotion']),
+        intimacy: asInt(k['intimacy']),
+      )
+      .name;
+}
 
 void main() {
   // SYS-RULE-001 [P0] 天气综合分按总分 0.4、情绪 0.25、沟通比 0.2、亲密 0.15 加权并四舍五入
@@ -15,8 +35,13 @@ void main() {
   // then: 沟通比缺失时剔除该项并按剩余权重 0.8 归一化，88 / 82 / 90 得 87
   // oracle: weather_score，期望值取自 tests/oracle_fixtures.json
   test('天气综合分加权', () {
-    // 实现 SYS-RULE-001 的断言
-  }, skip: 'SYS-RULE-001 待实现');
+    checkOracle('SYS-RULE-001', (c) => WeatherService.compositeScore(
+          overall: asInt(c.kwargs['overall'])!,
+          emotion: asInt(c.kwargs['emotion'])!,
+          intimacy: asInt(c.kwargs['intimacy'])!,
+          balance: asInt(c.kwargs['balance']),
+        ));
+  });
 
   // SYS-RULE-003 [P0] 天气综合分区间映射在每个区间端点取到唯一天气
   // 需求 REQ-16-15 / 章节 7.2
@@ -26,8 +51,14 @@ void main() {
   // then: 0-100 区间无空隙、无重叠，任一分数不产生两个天气
   // oracle: weather_by_band，期望值取自 tests/oracle_fixtures.json
   test('天气区间端点', () {
-    // 实现 SYS-RULE-003 的断言
-  }, skip: 'SYS-RULE-003 待实现');
+    checkOracle('SYS-RULE-003', (c) => WeatherService.byBand(asInt(c.args[0])!).name);
+    // 0-100 每个整数都落入且只落入一个区间，越界抛错。
+    for (var s = 0; s <= 100; s++) {
+      expect(() => WeatherService.byBand(s), returnsNormally, reason: '分数 $s');
+    }
+    expect(() => WeatherService.byBand(-1), throwsRangeError);
+    expect(() => WeatherService.byBand(101), throwsRangeError);
+  });
 
   // SYS-RULE-004 [P0] 日天气优先级 1 待评估覆盖未同步、零消息与未完成评估三种情形
   // 需求 REQ-16-15 / 章节 7.2
@@ -38,8 +69,8 @@ void main() {
   // then: 命中后不进入后续优先级判定
   // oracle: day_weather，期望值取自 tests/oracle_fixtures.json
   test('待评估优先级', () {
-    // 实现 SYS-RULE-004 的断言
-  }, skip: 'SYS-RULE-004 待实现');
+    checkOracle('SYS-RULE-004', _dayWeather);
+  });
 
   // SYS-RULE-005 [P0] 沟通比低于 40 时日天气为雾并遮蔽综合分区间
   // 需求 REQ-16-13, REQ-16-15 / 章节 7.2, 6.4
@@ -52,8 +83,8 @@ void main() {
   // then: 沟通比缺失时不命中雾，综合分按剩余权重归一化后映射
   // oracle: day_weather，期望值取自 tests/oracle_fixtures.json
   test('雾优先级', () {
-    // 实现 SYS-RULE-005 的断言
-  }, skip: 'SYS-RULE-005 待实现');
+    checkOracle('SYS-RULE-005', _dayWeather);
+  });
 
   // SYS-RULE-006 [P0] 消息少于 10 条且情绪分不低于 50 时日天气为雪并遮蔽综合分区间
   // 需求 REQ-16-15 / 章节 7.2
@@ -65,8 +96,8 @@ void main() {
   // then: 沟通比低于 40 时雾优先于雪
   // oracle: day_weather，期望值取自 tests/oracle_fixtures.json
   test('雪优先级', () {
-    // 实现 SYS-RULE-006 的断言
-  }, skip: 'SYS-RULE-006 待实现');
+    checkOracle('SYS-RULE-006', _dayWeather);
+  });
 
   // SYS-RULE-007 [P0] 周期天气取该周期天气综合分平均值并跳过雾与雪规则
   // 需求 REQ-16-16 / 章节 7.3
@@ -78,8 +109,15 @@ void main() {
   // then: 周期天气不出现 FOG 与 SNOW
   // oracle: period_weather，期望值取自 tests/oracle_fixtures.json
   test('周期天气', () {
-    // 实现 SYS-RULE-007 的断言
-  }, skip: 'SYS-RULE-007 待实现');
+    checkOracle('SYS-RULE-007', (c) {
+      final p = WeatherService.periodWeather(asInts(c.args[0]));
+      return {'weather': p.weather.name, 'avgScore': p.avgScore};
+    });
+    for (var s = 0; s <= 100; s++) {
+      final w = WeatherService.periodWeather([s]).weather;
+      expect(w, isNot(anyOf(WeatherType.FOG, WeatherType.SNOW)), reason: '均分 $s');
+    }
+  });
 
   // SYS-RULE-008 [P1] STALE 日期沿用上次成功评估的分数参与天气判定
   // 需求 REQ-16-15 / 章节 7.2, 14.19
@@ -90,7 +128,6 @@ void main() {
   // then: STALE 不落入优先级 1 的待评估分支
   // oracle: day_weather，期望值取自 tests/oracle_fixtures.json
   test('STALE 沿用上次结果', () {
-    // 实现 SYS-RULE-008 的断言
-  }, skip: 'SYS-RULE-008 待实现');
-
+    checkOracle('SYS-RULE-008', _dayWeather);
+  });
 }

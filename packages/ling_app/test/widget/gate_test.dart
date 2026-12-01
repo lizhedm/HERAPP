@@ -16,6 +16,6 @@ void main() {
   // then: 输入框为空时确认按钮为禁用态
   testWidgets('门禁校验与错误提示', (tester) async {
     // 实现 SYS-A-013 的断言
-  }, skip: 'SYS-A-013 待实现');
+  }, skip: true);
 
 }

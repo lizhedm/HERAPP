@@ -19,6 +19,6 @@ void main() {
   // then: 一个喜好可生成多个礼物条目，礼物保留关联喜好 ID
   testWidgets('加入礼物清单跳转', (tester) async {
     // 实现 SYS-F-008 的断言
-  }, skip: 'SYS-F-008 待实现');
+  }, skip: true);
 
 }

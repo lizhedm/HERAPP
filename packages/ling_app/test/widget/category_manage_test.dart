@@ -16,6 +16,6 @@ void main() {
   // then: 分类选择器底部提供新增分类入口
   testWidgets('内置与自定义分类权限', (tester) async {
     // 实现 SYS-F-004 的断言
-  }, skip: 'SYS-F-004 待实现');
+  }, skip: true);
 
 }

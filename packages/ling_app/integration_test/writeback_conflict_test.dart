@@ -18,6 +18,6 @@ void main() {
   // then: 回写队列中尚未提交的编辑不被同步清除
   testWidgets('远端覆盖与提示', (tester) async {
     // 实现 SYS-A-022 的断言
-  }, skip: 'SYS-A-022 待实现');
+  }, skip: true);
 
 }

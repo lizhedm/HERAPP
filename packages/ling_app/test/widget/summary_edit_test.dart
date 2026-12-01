@@ -16,7 +16,7 @@ void main() {
   // then: 120 字在卡片的一句话总结态内以 13pt 字号完整展示不截断
   testWidgets('总结字数上限', (tester) async {
     // 实现 SYS-C-003 的断言
-  }, skip: 'SYS-C-003 待实现');
+  }, skip: true);
 
   // SYS-C-005 [P1] 总结未保存退出有二次确认
   // 需求 REQ-16-10 / 章节 4.8
@@ -29,6 +29,6 @@ void main() {
   // then: 内容无改动时点击返回直接退出
   testWidgets('未保存二次确认', (tester) async {
     // 实现 SYS-C-005 的断言
-  }, skip: 'SYS-C-005 待实现');
+  }, skip: true);
 
 }

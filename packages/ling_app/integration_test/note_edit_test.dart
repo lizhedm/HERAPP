@@ -19,6 +19,6 @@ void main() {
   // then: 未保存退出弹出文案「备注尚未保存，确认放弃修改？」的二次确认
   testWidgets('备注字数与标记', (tester) async {
     // 实现 SYS-C-007 的断言
-  }, skip: 'SYS-C-007 待实现');
+  }, skip: true);
 
 }

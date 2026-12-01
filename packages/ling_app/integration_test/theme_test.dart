@@ -18,6 +18,6 @@ void main() {
   // then: 重启应用后主题保持为星图
   testWidgets('主题切换与持久化', (tester) async {
     // 实现 SYS-H-003 的断言
-  }, skip: 'SYS-H-003 待实现');
+  }, skip: true);
 
 }

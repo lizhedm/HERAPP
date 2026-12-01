@@ -18,6 +18,6 @@ void main() {
   // then: 弱化样式与未同步日的禁用态占位为两种不同呈现，无消息日不显示未同步占位文字
   testWidgets('写入内容后恢复常规卡片', (tester) async {
     // 实现 SYS-C-010 的断言
-  }, skip: 'SYS-C-010 待实现');
+  }, skip: true);
 
 }

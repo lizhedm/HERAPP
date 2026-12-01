@@ -15,6 +15,6 @@ void main() {
   // then: 点击格子进入该日的日详情
   testWidgets('日历着色', (tester) async {
     // 实现 SYS-E-004 的断言
-  }, skip: 'SYS-E-004 待实现');
+  }, skip: true);
 
 }

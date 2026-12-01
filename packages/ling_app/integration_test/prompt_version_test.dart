@@ -18,6 +18,6 @@ void main() {
   // then: 历史日期手动点击重新评估时使用当前提示词版本
   testWidgets('提示词版本生效范围', (tester) async {
     // 实现 SYS-BACKEND-007 的断言
-  }, skip: 'SYS-BACKEND-007 待实现');
+  }, skip: true);
 
 }

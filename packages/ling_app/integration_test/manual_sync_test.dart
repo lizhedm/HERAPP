@@ -18,6 +18,6 @@ void main() {
   // then: 时间墙空状态的去设置看看按钮跳转至本页
   testWidgets('立即同步入口', (tester) async {
     // 实现 SYS-H-002 的断言
-  }, skip: 'SYS-H-002 待实现');
+  }, skip: true);
 
 }

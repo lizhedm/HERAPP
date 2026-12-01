@@ -18,6 +18,6 @@ void main() {
   // then: 月视图顶部点击年月文字返回月份选择页
   testWidgets('时间墙层级下钻', (tester) async {
     // 实现 SYS-B-001 的断言
-  }, skip: 'SYS-B-001 待实现');
+  }, skip: true);
 
 }

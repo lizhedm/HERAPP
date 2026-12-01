@@ -19,6 +19,6 @@ void main() {
   // then: 趋势曲线、热力图与月视图的分数与天气与可见时渲染一致
   testWidgets('不可见时的操作与范围', (tester) async {
     // 实现 SYS-H-015 的断言
-  }, skip: 'SYS-H-015 待实现');
+  }, skip: true);
 
 }

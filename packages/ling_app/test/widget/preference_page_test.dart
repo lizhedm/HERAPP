@@ -15,6 +15,6 @@ void main() {
   // then: 默认进入喜好 Tab
   testWidgets('双 Tab 结构', (tester) async {
     // 实现 SYS-F-028 的断言
-  }, skip: 'SYS-F-028 待实现');
+  }, skip: true);
 
 }

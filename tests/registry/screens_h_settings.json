@@ -234,13 +234,13 @@
  },
  {
   "id": "SYS-H-009",
-  "title": "关于页同屏展示五条版本轴与资源来源说明",
+  "title": "关于页同屏展示五条版本轴与数据来源说明",
   "req": [
    "REQ-16-29",
    "REQ-16-33"
   ],
   "reqSection": [
-   "12.6"
+   "12.7"
   ],
   "screens": [
    "H6"
@@ -255,9 +255,8 @@
   ],
   "then": [
    "展示应用名称 LingLing",
-   "同屏展示 appVersion、schemaVersion、ruleVersion、promptVersion、coverPoolVersion 五个版本号",
+   "同屏展示应用、数据库结构、规则、AI 提示词、封面资源五个版本号，封面资源版本号取最近一次同步下发的 coverVersion，从未同步时显示「--」",
    "五个版本号各自独立取值，互不换算",
-   "展示封面资源来源说明，标注资源为原创角色或已授权 IP",
    "展示数据来源说明与本地数据存储位置说明"
   ],
   "testId": "packages/ling_app/test/widget/about_page_test.dart::关于页字段"
@@ -391,7 +390,8 @@
   ],
   "screens": [
    "D9",
-   "C2"
+   "C2",
+   "C9"
   ],
   "layer": "widget",
   "priority": "P0",
@@ -421,6 +421,7 @@
   "screens": [
    "C5",
    "G1",
+   "G5",
    "E1",
    "B3"
   ],

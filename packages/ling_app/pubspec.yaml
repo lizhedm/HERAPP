@@ -1,0 +1,71 @@
+name: ling_app
+description: LingLing 客户端，支持 Web 和 Android。
+publish_to: none
+version: 0.1.8+9
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Flutter 3.47 起 Material 组件迁出 SDK，官方替代为 material_ui。
+  material_ui: ^1.11.1
+  # 规则引擎（技术方案 6.1）：全部确定性映射只在 ling_core 实现一次。
+  ling_core:
+    path: ../ling_core
+  flutter_riverpod: ^2.6.1
+  http: ^1.6.0
+  shared_preferences: ^2.5.3
+  intl: ^0.20.2
+  web: ^1.1.2
+  crypto:
+    hosted: https://pub.flutter-io.cn
+    version: ^3.0.8
+  xml:
+    hosted: https://pub.flutter-io.cn
+    version: ^6.6.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # 中文界面使用 Noto 子集，聊天内容中的其余字形继续使用引擎回退。
+  assets:
+    - assets/theme/frosted-wallpaper.png
+    - assets/design_styles/tokens.css
+    - assets/design_styles/device.css
+    - assets/design_styles/components.css
+    - assets/design_styles/parts.css
+    - assets/design_styles/glass.css
+    - assets/fonts/OFL-NotoSansSC.txt
+    - assets/fonts/OFL-NotoSerifSC.txt
+    - assets/fonts/NotoSansSC-UI.ttf
+    - assets/fonts/NotoSerifSC-UI.ttf
+    - assets/fonts/Archivo-400.ttf
+    - assets/fonts/Archivo-500.ttf
+    - assets/fonts/Archivo-600.ttf
+    - assets/fonts/Archivo-800.ttf
+  fonts:
+    - family: Noto Sans SC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-UI.ttf
+    - family: Noto Serif SC
+      fonts:
+        - asset: assets/fonts/NotoSerifSC-UI.ttf
+          weight: 700
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/Archivo-400.ttf
+          weight: 400
+        - asset: assets/fonts/Archivo-500.ttf
+          weight: 500
+        - asset: assets/fonts/Archivo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Archivo-800.ttf
+          weight: 800

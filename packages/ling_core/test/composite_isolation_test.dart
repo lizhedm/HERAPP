@@ -1,8 +1,11 @@
 // 本文件由 tests/generate.py 从 tests/registry/ 生成，测试名与用例 ID 一一对应。
 // 用例的 given / when / then 见注释，断言在此实现。
-// 实现一条用例时删除该条的 skip 参数。
+// 断言逐例对照 tests/oracle_fixtures.json。
 
+import 'package:ling_core/ling_core.dart';
 import 'package:test/test.dart';
+
+import 'oracle.dart';
 
 void main() {
   // SYS-RULE-002 [P0] 天气综合分与封面综合关系分对同一组分数互不影响
@@ -15,7 +18,12 @@ void main() {
   // then: 沟通比只进入天气综合分，不进入封面综合关系分
   // oracle: cover_score，期望值取自 tests/oracle_fixtures.json
   test('双综合分独立', () {
-    // 实现 SYS-RULE-002 的断言
-  }, skip: 'SYS-RULE-002 待实现');
-
+    checkOracle('SYS-RULE-002', (c) => CoverService.compositeScore(asInt(c.args[0])!, asInt(c.args[1])!));
+    // 同一组分数分别进入两套权重。
+    expect(WeatherService.compositeScore(overall: 88, emotion: 82, intimacy: 90, balance: 85), 86);
+    expect(CoverService.compositeScore(90, 82), 87);
+    // 沟通比只影响天气综合分。
+    expect(WeatherService.compositeScore(overall: 88, emotion: 82, intimacy: 90, balance: 0),
+        isNot(WeatherService.compositeScore(overall: 88, emotion: 82, intimacy: 90, balance: 100)));
+  });
 }

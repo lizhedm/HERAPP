@@ -1,0 +1,2 @@
+# 封面原图以 Git LFS 管理，克隆后执行 git lfs pull 取回（技术方案 3.11）
+backend/images/*.png filter=lfs diff=lfs merge=lfs -text

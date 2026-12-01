@@ -16,6 +16,6 @@ void main() {
   // then: 图片加载失败时展示占位图与重试入口，条目其他字段照常展示
   testWidgets('缩略图与缓存淘汰', (tester) async {
     // 实现 SYS-F-014 的断言
-  }, skip: 'SYS-F-014 待实现');
+  }, skip: true);
 
 }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  每日 01:00 导出前一天的微信聊天记录。
+
+  选用 launchd 而非 cron：StartCalendarInterval 会在 Mac 睡眠错过触发时刻后补跑，
+  cron 则直接跳过。导出任务每天只需成功一次，补跑语义正好匹配。
+
+  任务非常驻，每次由 launchd 启动一个新进程执行后退出，因此不设 KeepAlive。
+  装载方式见 ops/install_schedule.sh。路径由该脚本按实际仓库位置改写。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.lingling.wechat-export</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__PYTHON__</string>
+        <string>__BACKEND__/export_wechat_daily.py</string>
+        <string>--yesterday</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__BACKEND__</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>1</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__BACKEND__/logs/export.stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__BACKEND__/logs/export.stderr.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

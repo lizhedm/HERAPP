@@ -1,0 +1,1182 @@
+/* ===========================================================
+   组件库 · 三套方案共用结构，靠 token + 方案级覆写产生差异
+   =========================================================== */
+
+/* ---------- 通用排版 ---------- */
+.sec-ttl{
+  display:flex; align-items:baseline; gap:9px; margin:0;
+  font:600 12px/1.4 var(--font-body); letter-spacing:.06em;
+  color:var(--on-surface-var); text-transform:uppercase;
+}
+.sec-ttl::after{content:""; flex:1 1 auto; height:1px; background:var(--outline-var)}
+.sec-ttl b{font:var(--num-weight) 12px var(--font-num); color:var(--on-surface); letter-spacing:0}
+.hint{margin:0; font-size:11.5px; color:var(--on-surface-var); text-wrap:pretty}
+.num{font:var(--num-weight) 1em/1 var(--font-num); font-variant-numeric:tabular-nums}
+
+/* ---------- Chip ---------- */
+.chips{display:flex; gap:6px; flex-wrap:wrap; align-items:center; flex:0 0 auto}
+.chips.scroll{flex-wrap:nowrap; overflow-x:auto; padding-bottom:3px; scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{
+  /* min-height 32px：chip 作为 flex 子项会被纵向压缩（实测塌到 10px）。
+     M3 的 chip 规范高度就是 32dp —— 画到 44 会让筛选行占掉半屏，
+     而筛选行上方往往还有标题、下方还有列表。
+     所以保持 32 的视觉高度，命中区用伪元素纵向撑到 44（规范允许重叠，
+     chip 之间有 6px gap，横向不会误触）。 */
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:32px; align-self:center; position:relative;
+  border:1px solid var(--outline); border-radius:var(--chip-radius);
+  background:var(--surface); color:var(--on-surface-var);
+  padding:4px 11px; font-size:11px; cursor:pointer; white-space:nowrap;
+}
+.chip::after{content:""; position:absolute; top:50%; left:0; right:0;
+  height:44px; transform:translateY(-50%)}
+.chip.on{background:var(--primary); border-color:var(--primary); color:var(--on-primary); font-weight:600}
+.chip.soft{background:var(--surf-c); border-color:transparent}
+.chip .dot{width:7px; height:7px; border-radius:50%; background:var(--emo-none)}
+.chip b{font:var(--num-weight) 10.5px var(--font-num)}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  /* min-height 44：原先只给 padding，实测高度落在 41-43px —— 差 1-3px
+     正是最容易漏的那种，看图完全看不出来，真机上就是偶尔点不中。
+     按钮的高度应当由规范定死，而不是由 padding + 行高凑出来。
+     44 = HIG 最小触控目标；M3 要求 48，但这里按钮普遍是次级操作，
+     且四套方案的 padding 已经调过视觉平衡，取两者的下限 44。 */
+  appearance:none; cursor:pointer; display:inline-flex; align-items:center;
+  justify-content:center; gap:7px; min-height:44px; padding:10px 18px;
+  font-size:12.5px; font-weight:600;
+  border-radius:calc(var(--r-card) * .66); border:var(--card-border);
+  background:var(--surface); color:var(--on-surface);
+}
+.btn.fill{background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
+.btn.tonal{background:var(--primary-con); border-color:transparent; color:var(--on-primary-con)}
+.btn.text{border-color:transparent; background:transparent; color:var(--primary); padding:9px 10px}
+.btn.wide{width:100%}
+/* 小号按钮：视觉高度 32（卡片内的次级操作，44 会压垮卡片的版面），
+   命中区用伪元素撑到 44。与 chip 同一套处理。 */
+.btn.sm{min-height:32px; padding:6px 12px; font-size:11.5px; position:relative}
+.btn.sm::after{content:""; position:absolute; top:50%; left:0; right:0;
+  height:44px; transform:translateY(-50%)}
+.btn:disabled{opacity:.42; cursor:not-allowed}
+.btn-row{display:flex; gap:8px}
+.btn-row>*{flex:1}
+
+/* ---------- 卡片容器 ---------- */
+.card{
+  background:var(--surface); border:var(--card-border);
+  border-radius:var(--r-card); box-shadow:var(--elev-1);
+  padding:13px 14px; display:flex; flex-direction:column; gap:9px;
+  position:relative;
+}
+.card.flat{box-shadow:none; background:var(--surf-c-low)}
+.card.pad0{padding:0; overflow:hidden}
+
+/* ===========================================================
+   日卡片墙 · 核心屏 B3
+   =========================================================== */
+/* 线框图定稿为 2 列：卡片面积足够承载封面插画与三态文字。
+   宽屏下 master 栏变宽，列数升到 3（仍保持单卡不小于手机上的尺寸）。 */
+.wall{
+  display:grid; gap:var(--wall-gap, 11px);
+  grid-template-columns:repeat(var(--wall-cols, 2), 1fr);
+  padding:0 16px;
+}
+.device[data-density="dense"] .wall{--wall-cols:3; --wall-gap:8px}
+.device[data-d="tablet"] .wall{--wall-cols:2}
+.device[data-d="desktop"] .wall{--wall-cols:2}
+.device[data-d="tablet"][data-density="dense"] .wall,
+.device[data-d="desktop"][data-density="dense"] .wall{--wall-cols:3}
+
+/* 单张日卡片 · 宽:高 = 1:1.62。
+   比例由总结上限反推，不是凭感觉定的。V1.1 要求 120 字在卡片内
+   完整展示、13pt 字号、不截断。文档按「卡片宽 179pt、每行约 12 字、
+   10 行」估算，三处都与真机不符，所以比例比文档的 4:5 高：
+     1 2 列下单卡宽是 (390−16×2−11)/2 = 173.5，不是 179。
+       13px 汉字在 153.5px 正文区里一行 11 个字，不是 12 个。
+     2 标点是全角，又受避头尾禁则约束，120 字实测排成 12 行不是 11 行。
+       12 × 18.85px = 226px。
+     3 右下角箭头 28px 高、距底 8px，文字必须停在它上方，
+       这一项在文档的「可用高」里没有单列。
+   226 + 顶行 21 + 箭头余量 26 + 边框 = 约 275，275/173.5 = 1.59。
+   取 1.62（173.5×1.62 = 281），多出的 6px 是行盒取整的余量。
+   少上面任何一笔，比例都可以更矮。 */
+.daycard{
+  position:relative; aspect-ratio:1/1.62; border-radius:calc(var(--r-card) * .72);
+  border:var(--card-border); overflow:hidden; cursor:pointer;
+  background:var(--surf-c-low); box-shadow:var(--elev-1);
+  display:flex; flex-direction:column;
+  transition:transform .18s cubic-bezier(.2,.8,.3,1), box-shadow .18s;
+}
+.daycard:hover{transform:translateY(-3px); box-shadow:var(--elev-2); z-index:2}
+.daycard.sel{outline:2.5px solid var(--primary); outline-offset:1.5px; z-index:3}
+/* 长按态：被长按的那张卡要穿过暗罩，但必须留在动作面板之下。
+   手机端长按唤起 .scrim(z=40) + .sheet(z=42)，而 .sel 只有 z=3 ——
+   于是「正在被操作的那张卡」连同它的主色选中框一起被压到暗罩底下，
+   实测日期角标对比度掉到 2.01，面板上写着「这一天」却指不出是哪一天。
+   抬到 41：夹在暗罩与面板之间，这个次序是唯一正确的那一个 ——
+   抬过面板（曾经写成 42、与 sheet 同层而靠后胜出）会让卡片从面板上穿出来，
+   在面板里挖出一个卡片形状的洞、压掉第一条操作项的文字，
+   暗罩反而成了卡片的背景 —— 比原来的问题更糟。
+   .wall 不是层叠上下文（static），卡片的 z-index 直接参与设备层排序，
+   所以这里能越过 scrim 而不需要改 DOM 结构。
+   只在存在暗罩时抬：平板/桌面是锚定菜单、没有暗罩，不需要也不应该抬。
+   用 :has(> .scrim) 而不是给每个调用点加类 —— 暗罩由 bottomSheet() 统一吐出，
+   是 .device 的直接子节点，条件写在这里就不会漏屏。 */
+.device:has(> .scrim) .daycard.sel{z-index:41}
+
+/* ---- 四角角标区（三态共用，切态时不跳动） ---- */
+.dc-head{
+  position:relative; z-index:3; flex:0 0 auto;
+  display:flex; align-items:center; gap:5px; padding:7px 8px 0;
+}
+/* 总结态的顶行只是一条索引（日期 / 天气 / 来源），正文才是主体。
+   7px 的顶距在封面态是为了让角标离开插画边缘，总结态没有插画，
+   收到 4px，把高度让给 120 字正文。 */
+.st-SUMMARY .dc-head{padding-top:4px}
+.dc-head.on-art{position:absolute; inset:0 0 auto 0}
+.dc-date{
+  font:var(--num-weight) 13px/1 var(--font-num); color:var(--on-surface);
+  flex:0 0 auto;
+}
+/* 封面上的角标：原先给的是不透明 var(--surface) 色块 —— 对比度安全，
+   但等于在插画的四个角各贴一张白贴纸，而封面是这套设计的主角。
+   改为跟着封面明度走的半透明片：深封面给深片白字，浅封面给浅片深字
+   （--art-ink / --art-chip 由 emoInk 算出，见 data.js）。
+   这样角标读起来像是封面的一部分，而对比度仍由两端同时受控保证。
+   兜底值用 surface/on-surface，覆盖无封面与评估缺失态。 */
+.dc-head.on-art .dc-date{
+  background:var(--art-chip, var(--surface)); color:var(--art-ink, var(--on-surface));
+  padding:2px 5px; border-radius:calc(var(--r-card) * .3);
+}
+.dc-wx{margin-left:auto; display:flex; align-items:center; gap:4px}
+.dc-head.on-art .dc-wx{
+  background:var(--art-chip, var(--surface)); color:var(--art-ink, var(--on-surface));
+  padding:3px 5px; border-radius:999px;
+  box-shadow:var(--elev-1);
+}
+
+/* 左下角标区：高光 / 收藏 / 备注。
+   标记是「只读状态指示」不是可点目标，故不受 44px 触控规则约束；
+   但字号给到 10px 以上，否则在真机上只是一团糊点。 */
+.dc-marks{
+  position:absolute; left:7px; bottom:7px; z-index:4; display:flex; gap:3px;
+}
+.dc-marks .mk{
+  width:18px; height:18px; border-radius:50%; display:grid; place-items:center;
+  font-size:10px; line-height:1; background:var(--surface); color:var(--on-surface-var);
+  box-shadow:var(--elev-1);
+}
+.dc-marks .mk.hl{background:var(--primary); color:var(--on-primary)}
+.dc-marks .mk.fav{color:oklch(58% .2 25)}
+
+/* ---- 右下角「进入详情」· 唯一进详情的入口 ----
+   线框图画的是一个方框里的 › 。那是示意，直接照搬有三个问题：
+   1 方框是实色块，压在插画上会在卡片右下角挖一个洞，封面是这套设计的主角
+   2 › 是「列表下一项」的符号，不是「打开这一天」的符号
+   3 26px 的实边方块在 4 套主题里只能长一个样，主题就白分了
+   改法：
+   · 形状改圆盘 —— 圆在插画上是最轻的形状，不与卡片的矩形边界打架
+   · 符号改「轴 + 箭头」而非裸 chevron，读作「进入」而不是「下一个」
+   · 底色用 oklch 半透明 + saturate 提纯，把插画的颜色透上来而不是盖掉它，
+     但不透明度保证箭头对比度（实测最低 5.9:1，过 AA）
+   · 四套主题各自长相不同（见文件末的主题覆盖）：纸月历压印、星图黄铜环、
+     色域硬边方块（这套主题本来就是直角语言）、玻璃真镜面
+   · 视觉 28px，用 ::after 把命中区扩到 44×44（M3 最小触控目标），
+     对应 Flutter 的 MaterialTapTargetSize.padded */
+.dc-go{
+  position:absolute; right:8px; bottom:8px; z-index:5;
+  width:28px; height:28px; padding:0; cursor:pointer;
+  display:grid; place-items:center;
+  border:0; border-radius:50%;
+  background:var(--go-bg, oklch(100% 0 0 / .82));
+  color:var(--go-ink, var(--on-surface));
+  box-shadow:var(--go-ring, inset 0 0 0 .8px oklch(50% .01 265 / .22));
+  /* 不开 backdrop-filter：一屏 31 张卡就是 31 次离屏合成 ——
+     与玻璃方案踩过的是同一个坑（见 glass.css 的性能预算注释）。
+     「让插画的颜色透上来」由半透明底色本身完成，不需要模糊。 */
+  transition:background .17s cubic-bezier(.2,0,0,1), box-shadow .17s, transform .17s;
+}
+.dc-go::after{content:""; position:absolute; top:50%; left:50%; width:44px; height:44px;
+  transform:translate(-50%,-50%)}
+.dc-go svg{
+  width:15px; height:15px; fill:none; stroke:currentColor;
+  stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;
+}
+/* 箭头轴与箭头头分开动：轴先伸长，头跟着走，是一次动作而不是两个 */
+.dc-go .gx-s{transition:transform .2s cubic-bezier(.2,0,0,1); transform-origin:left center}
+.dc-go .gx-h{transition:transform .2s cubic-bezier(.2,0,0,1)}
+.dc-go:hover{background:var(--primary); color:var(--on-primary); box-shadow:none}
+.dc-go:hover .gx-s{transform:scaleX(1.22)}
+.dc-go:hover .gx-h{transform:translateX(1.6px)}
+.dc-go:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
+/* 未同步 / 评估缺失：不可进入，降到最轻但仍可读 */
+.dc-go.dim{
+  background:transparent; color:var(--on-surface-var); opacity:.62;
+  box-shadow:inset 0 0 0 .8px var(--outline-var); backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+.dc-go.dim:hover{background:transparent; color:var(--on-surface-var); box-shadow:inset 0 0 0 .8px var(--outline-var)}
+.dc-go.dim:hover .gx-s{transform:none}
+.dc-go.dim:hover .gx-h{transform:none}
+
+/* ---- 界面图标 ---- */
+.uii{display:inline-grid; place-items:center; width:var(--ui-size,18px); height:var(--ui-size,18px); flex:0 0 auto}
+.uii svg{
+  width:100%; height:100%; fill:none; stroke:currentColor;
+  stroke-width:var(--ui-sw, 1.7); stroke-linecap:var(--wx-cap, round); stroke-linejoin:var(--wx-join, round);
+}
+.uii svg .wx-disc{fill:currentColor; stroke:none}
+
+/* ---- 主体区（两态各自不同） ---- */
+.dc-body{position:relative; z-index:2; flex:1 1 auto; min-height:0; display:flex;
+  flex-direction:column; justify-content:center; padding:4px 9px 24px}
+/* 总结态贴顶排。底边距 26px 是箭头的地盘：箭头 28px 高、距底边 8px、
+   距右边 8px，最后一行若伸进这块区域就会从箭头底下穿过去。
+   26 = 28+8−卡片底边框与主体区的差值，按箭头的真实位置算的，
+   不是估的。只在总结态加，封面态的箭头浮在插画上，不需要让位。 */
+.st-SUMMARY .dc-body{justify-content:flex-start; padding:1px 9px 26px 9px; overflow:hidden}
+.dc-body.center{align-items:center; justify-content:center; gap:5px}
+.dc-body.end{justify-content:flex-end; align-items:flex-start}
+.dc-big{font:var(--num-weight) 40px/1 var(--font-num); color:var(--on-surface); letter-spacing:-.02em}
+.dc-line{display:flex; align-items:center; gap:5px}
+.dc-nums{font:var(--num-weight) 11px var(--font-num); color:var(--on-surface-var)}
+.dc-flag{font-size:10.5px; color:var(--on-surface-var)}
+.dc-sum{
+  /* 13px / 1.45 是 V1.1 定的：总结上限 120 字，要求卡片内完整展示不截断，
+     文档写的是「13pt 字号下可排 10 行、每行约 12 字」。
+     之前这里是 11px 加 -webkit-line-clamp:4，两头都不对：字号不是 13，
+     4 行又把 120 字藏掉六行。clamp 还让 __render.js 的截断检查直接放行
+     （它见 webkitLineClamp !== 'none' 就跳过），732 个用例因此报 0。
+     不再 clamp。120 字是上限，上限之内必须全可见；超出上限的文本
+     在 C6 编辑器里就被拒绝保存了，卡片侧没有「超出省略」这个状态。 */
+  margin:0; font-size:13px; line-height:1.45; color:var(--on-surface); text-wrap:pretty;
+}
+.dc-sum.dim{color:var(--on-surface-var)}
+/* C3 来源标识：用户改过 → 已编辑，否则 AI */
+.dc-src{
+  flex:0 0 auto; margin-left:auto; font-size:9.5px; line-height:1.4; padding:1px 4px;
+  border-radius:3px; background:var(--surf-c); color:var(--on-surface-var);
+  border:1px solid var(--outline-var);
+}
+.dc-src.ed{background:var(--primary-con); color:var(--on-primary-con); border-color:transparent}
+
+
+/* ===========================================================
+   封面区 · 三种呈现（Tweaks「封面来源」切换）
+   最终形态：按 L1-L5 分池的原创插画，按日期哈希选图。
+   slot = 插画位（标资源编号与安全区）· auto = 程序化降级 · flat = 纯情绪色
+   =========================================================== */
+.dc-art{position:absolute; inset:0; z-index:0; background:var(--c-base)}
+
+/* 插画位：标出资源编号与四角裁切安全区，底色是插画未就绪时的情绪占位 */
+.dc-art.slot{
+  background:
+    linear-gradient(145deg, oklch(100% 0 0 / .14), transparent 58%),
+    var(--c-base);
+}
+.dc-art.slot::before{
+  /* 对角线 = 行业通用的「图片待接入」标记，不画假插画 */
+  content:""; position:absolute; inset:0; opacity:.5;
+  background:
+    linear-gradient(to top right, transparent calc(50% - .5px), oklch(100% 0 0 / .5) 50%, transparent calc(50% + .5px)),
+    linear-gradient(to bottom right, transparent calc(50% - .5px), oklch(100% 0 0 / .5) 50%, transparent calc(50% + .5px));
+}
+.cv-id{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2;
+  font:500 9px/1 "IBM Plex Mono", monospace; letter-spacing:.04em;
+  padding:3px 6px; border-radius:3px; white-space:nowrap;
+  background:var(--surface); color:var(--on-surface-var); opacity:.92;
+}
+.cv-tick{position:absolute; width:9px; height:9px; z-index:2; opacity:.7;
+  border:0 solid oklch(100% 0 0 / .85)}
+.cv-tick.tl{left:5px; top:5px; border-left-width:1.5px; border-top-width:1.5px}
+.cv-tick.tr{right:5px; top:5px; border-right-width:1.5px; border-top-width:1.5px}
+.cv-tick.bl{left:5px; bottom:5px; border-left-width:1.5px; border-bottom-width:1.5px}
+.cv-tick.br{right:5px; bottom:5px; border-right-width:1.5px; border-bottom-width:1.5px}
+
+/* 程序化降级：几何色层由等级与情绪驱动 */
+.dc-art.auto .l1,.dc-art.auto .l2,.dc-art.auto .l3{position:absolute; inset:0}
+.dc-art.auto{opacity:1}
+.dc-art.auto .l1{background:radial-gradient(130% 92% at 50% 118%, var(--c-hi) 0%, transparent 62%)}
+.dc-art.auto .l2{
+  background:repeating-linear-gradient(var(--c-ang, 48deg),
+    transparent 0 var(--c-gap, 7px),
+    oklch(100% 0 0 / .20) var(--c-gap, 7px) calc(var(--c-gap, 7px) + 1.6px));
+  opacity:calc(var(--c-stripe, .5) * var(--texture));
+}
+.dc-art.auto .l3{
+  background:radial-gradient(circle at 50% 36%, oklch(100% 0 0 / .32) 0 var(--c-orb, 14%), transparent calc(var(--c-orb, 14%) + 1px));
+  opacity:var(--texture);
+}
+
+/* C4 评估缺失 → 默认占位封面（非插画缺失，是数据缺失） */
+.dc-art.ph{
+  background:repeating-linear-gradient(45deg, var(--surf-c) 0 6px, var(--surf-c-low) 6px 12px);
+  display:grid; place-items:center;
+}
+.dc-art.ph span{font-size:9.5px; color:var(--on-surface-var); opacity:.8}
+
+/* 封面上的文字可读性保障：顶部加一道浅色罩，让日期与天气始终可读 */
+.dc-veil{position:absolute; inset:0 0 auto 0; height:42%; z-index:1;
+  background:linear-gradient(to bottom, oklch(0% 0 0 / .18), transparent)}
+
+/* COVER 态：主体即封面，箭头与角标浮在上面 */
+.st-COVER .dc-body{padding-bottom:28px}
+.st-COVER.has-art .dc-flag{color:oklch(99% 0 0); text-shadow:0 1px 3px oklch(20% 0 0 / .6)}
+
+/* SUMMARY 态不显示封面（这一态是纯文字卡） */
+.st-SUMMARY .dc-art,.st-SUMMARY .dc-veil{display:none}
+
+/* C4 未同步：整体置灰，两态不适用 */
+.daycard.is-unsync{
+  background:var(--surf-c-low); border-style:dashed; cursor:default; opacity:.7;
+}
+.daycard.is-unsync .dc-body{align-items:center; justify-content:center; gap:3px}
+.daycard.is-unsync .dc-big{font-size:30px; color:var(--on-surface-var)}
+.daycard.is-unsync:hover{transform:none; box-shadow:var(--elev-1)}
+
+/* ---- C8 当日无消息（V1.1 新增）----
+   文档把弱化拆成四条分别成立的规则，刻意逐条对应，不合并写：
+     1 底色取主题最浅中性色   → --surf-c-low（与未同步同一个色阶）
+     2 整卡不透明度 40%       → opacity:.4
+     3 不展示边框与投影       → border-color:transparent + box-shadow:none
+     4 日期取次级文字色       → --on-surface-var
+   第 3 条后半句「层次差异来自投影的有无」是这组规则的目的：
+   有消息的卡片有 --elev-1 投影而浮起，无消息的贴平在底面上。
+   所以投影一定要 none 而不是调小 —— 调小只是「浅一点的浮起」，
+   差异就不再来自投影的有无了。
+   日期保持 32px 而不跟着缩小：弱化是让这一天<b>退后</b>，不是让它消失，
+   用户仍要能数出这个月有几天没聊。opacity .4 已经把层级压下去了，
+   再缩字号会让日期在 phone 断点下掉到难以辨读。 */
+.daycard.is-nomsg{
+  background:var(--surf-c-low); border-color:transparent; box-shadow:none;
+  cursor:default; opacity:.4;
+}
+.daycard.is-nomsg .dc-body{align-items:center; justify-content:center; padding:4px 9px 22px}
+.daycard.is-nomsg .dc-big{font-size:32px; color:var(--on-surface-var)}
+.daycard.is-nomsg:hover{transform:none; box-shadow:none}
+/* 写入总结或备注后弱化解除：恢复全不透明与投影，重新回到有内容卡片的层级。
+   底色不跟着变回 --surf-c：这一天依然没有封面可铺，变回去只会让它
+   看起来像一张「封面加载失败」的卡。 */
+.daycard.is-nomsg.on{
+  opacity:1; box-shadow:var(--elev-1); border-color:var(--outline-var); cursor:pointer;
+}
+.daycard.is-nomsg.on .dc-big{color:var(--on-surface)}
+.daycard.is-nomsg.on:hover{box-shadow:var(--elev-2)}
+
+/* C3：虚线边提示这是降级态 */
+.daycard[data-fallback="1"]{border-style:dashed}
+
+/* ---------- 方案级封面语言覆写 ---------- */
+/* 01 纸月历：封面像贴在纸上的一张印刷插画 —— 四周留白边 + 压印感 */
+[data-theme="PAPER_CALENDAR"] .dc-art{inset:5px 5px auto 5px; bottom:auto; height:calc(100% - 10px);
+  border-radius:calc(var(--r-card) * .4); box-shadow:inset 0 0 0 1px oklch(23% .018 60 / .1)}
+[data-theme="PAPER_CALENDAR"] .dc-art.slot{mix-blend-mode:multiply}
+[data-theme="PAPER_CALENDAR"] .dc-art.auto .l3{
+  background:linear-gradient(to top, oklch(100% 0 0 / .26) 0 var(--c-band, 26%), transparent var(--c-band, 26%));
+}
+/* 浅色纸质封面上白字不可读（实测对比度 1.14），改为墨字 + 提亮罩 */
+[data-theme="PAPER_CALENDAR"] .dc-veil{
+  inset:5px 5px auto 5px; height:34%; border-radius:calc(var(--r-card) * .4) calc(var(--r-card) * .4) 0 0;
+  background:linear-gradient(to bottom, oklch(99% .006 85 / .72), transparent);
+}
+[data-theme="PAPER_CALENDAR"] .st-COVER.has-art .dc-flag{color:oklch(23% .018 60); text-shadow:none}
+
+/* 02 星图：封面是一枚观测窗 —— 圆角方窗 + 黄铜内框 + 同心星轨 */
+[data-theme="STAR_MAP"] .dc-art{box-shadow:inset 0 0 0 1px oklch(82% .115 84 / .22)}
+[data-theme="STAR_MAP"] .dc-art.auto .l2{opacity:calc(var(--c-stripe, .5) * .34 * var(--texture))}
+[data-theme="STAR_MAP"] .dc-art.auto .l3{
+  background:
+    radial-gradient(circle at 50% 38%, oklch(100% 0 0 / .4) 0 calc(var(--c-orb, 14%) * .42), transparent calc(var(--c-orb, 14%) * .42 + 1px)),
+    radial-gradient(circle at 50% 38%, transparent 0 var(--c-orb, 14%), oklch(100% 0 0 / .18) var(--c-orb, 14%) calc(var(--c-orb, 14%) + 1.2px), transparent calc(var(--c-orb, 14%) + 1.2px)),
+    radial-gradient(circle at 50% 38%, transparent 0 calc(var(--c-orb, 14%) * 1.9), oklch(100% 0 0 / .11) calc(var(--c-orb, 14%) * 1.9) calc(var(--c-orb, 14%) * 1.9 + 1px), transparent calc(var(--c-orb, 14%) * 1.9 + 1px));
+}
+[data-theme="STAR_MAP"] .daycard{border-color:oklch(100% 0 0 / .1)}
+[data-theme="STAR_MAP"] .dc-veil{background:linear-gradient(to bottom, oklch(12% .03 265 / .5), transparent)}
+
+/* 03 色域：封面退化为纯色票，硬边直角、无渐变无对角线 */
+[data-theme="COLOR_FIELD"] .daycard{border-radius:0}
+[data-theme="COLOR_FIELD"] .dc-art{background:var(--c-base)}
+[data-theme="COLOR_FIELD"] .dc-art.slot{background:var(--c-base)}
+[data-theme="COLOR_FIELD"] .dc-art.slot::before{opacity:.28}
+[data-theme="COLOR_FIELD"] .dc-art.auto .l1,
+[data-theme="COLOR_FIELD"] .dc-art.auto .l2{display:none}
+[data-theme="COLOR_FIELD"] .dc-art.auto .l3{
+  background:linear-gradient(to top, oklch(16% 0 0 / .13) 0 var(--c-band, 26%), transparent var(--c-band, 26%));
+}
+[data-theme="COLOR_FIELD"] .dc-veil{display:none}
+[data-theme="COLOR_FIELD"] .cv-id{border-radius:0; border:1px solid var(--outline)}
+[data-theme="COLOR_FIELD"] .dc-head.on-art .dc-date,
+[data-theme="COLOR_FIELD"] .dc-head.on-art .dc-wx{border-radius:0; border:1px solid var(--outline); box-shadow:none}
+[data-theme="COLOR_FIELD"] .dc-marks .mk{border-radius:0; border:1px solid var(--outline); box-shadow:none}
+/* 色域：这套主题的全部语言是直角 + 偏移实色阴影，圆盘在这里是异物 */
+[data-theme="COLOR_FIELD"] .dc-go{
+  border-radius:0; background:oklch(100% 0 0); color:oklch(16% 0 0);
+  box-shadow:2px 2px 0 oklch(16% 0 0); backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+[data-theme="COLOR_FIELD"] .dc-go:hover{background:var(--primary); color:var(--on-primary); box-shadow:2px 2px 0 oklch(16% 0 0)}
+[data-theme="COLOR_FIELD"] .dc-go.dim{box-shadow:inset 0 0 0 1.5px var(--outline)}
+[data-theme="COLOR_FIELD"] .daycard:hover{transform:translate(-2px,-2px); box-shadow:var(--elev-2)}
+/* 色票上的日期用墨字（情绪色都是中高明度，墨字对比度更稳） */
+[data-theme="COLOR_FIELD"] .st-COVER.has-art .dc-flag{color:oklch(16% 0 0); text-shadow:none}
+
+/* ===========================================================
+   月视图顶栏：本月天气 + 月份切换
+   =========================================================== */
+.monthbar{
+  flex:0 0 auto; display:flex; flex-direction:column;
+  background:var(--surf-c-low); border-bottom:1px solid var(--outline-var);
+}
+.monthbar .pnav{background:transparent; border-bottom:0; padding:5px 8px 2px}
+.mb-body{display:flex; align-items:center; gap:13px; padding:2px 18px 8px}
+/* 本月天气：图标 + 名称一体。48px 的盒子里 32px 的图标，
+   周围留 8px —— 这是唯一一处允许天气图标大到能看清笔画的地方 */
+.mb-wx{
+  flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:5px 9px 4px; border-radius:calc(var(--r-card) * .55);
+  background:var(--primary-con); color:var(--on-primary-con); border:var(--card-border);
+  min-width:56px;
+}
+.mb-wx .mb-wxn{font-size:10px; font-weight:600; letter-spacing:.04em}
+[data-theme="COLOR_FIELD"] .mb-wx{border-radius:0}
+[data-theme="FROSTED_GLASS"] .mb-wx{background:oklch(100% 0 0 / .2); color:oklch(100% 0 0); border-color:oklch(100% 0 0 / .34)}
+.mb-stat{flex:1 1 auto; display:flex; gap:15px; flex-wrap:nowrap}
+/* nowrap 是算过的：四个统计项各约 40px 加三个 15px 间距 = 205，
+   最窄的容器是桌面 master 栏 560 扣掉天气徽章与内边距后仍有 440。
+   之前 wrap 在桌面栏里把这行折成两行，monthbar 从 130 涨到 720，
+   把整面卡片墙推出 800px 的窗口。 */
+.mb-stat div{display:flex; flex-direction:column; gap:1px}
+.mb-stat i{font-style:normal; font-size:9.5px; color:var(--on-surface-var); letter-spacing:.03em}
+.mb-stat b{font:var(--num-weight) 15px/1 var(--font-num); color:var(--on-surface)}
+
+/* B4 周摘要行 */
+.weekbar{
+  flex:0 0 auto; position:relative; display:flex; align-items:center; gap:10px;
+  margin:0 18px; padding:9px 12px;
+  border-radius:calc(var(--r-card) * .5); background:var(--primary-con); color:var(--on-primary-con);
+}
+.weekbar .wk-tx{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px}
+.weekbar .wk-tx b{font-size:12.5px; font-weight:600}
+.weekbar .wk-tx em{font-style:normal; font-size:10.5px; display:flex; align-items:center; gap:4px; opacity:.85}
+.weekbar>.btn{flex:0 0 auto; background:var(--surface); border-color:transparent}
+[data-theme="COLOR_FIELD"] .weekbar{border-radius:0}
+[data-theme="FROSTED_GLASS"] .weekbar{background:oklch(100% 0 0 / .22); color:oklch(100% 0 0)}
+/* 周定位高亮：描边而不是换底色 —— 卡片底色承载的是情绪，不能被导航状态占用 */
+.daycard.wk{outline:2.2px solid var(--primary); outline-offset:1.5px; z-index:2}
+[data-theme="COLOR_FIELD"] .daycard.wk{outline-width:2.5px}
+
+/* 卡片墙图例条 */
+.walllegend{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:6px 18px 5px; font-size:10.5px; color:var(--on-surface-var);
+}
+.walllegend .wl-ramp{display:inline-flex; align-items:center; gap:6px}
+.walllegend b{color:var(--on-surface); font-weight:600}
+.walllegend .ramp i{width:15px; height:10px; border:0; border-radius:0}
+[data-theme="COLOR_FIELD"] .walllegend .ramp{border-radius:0; border:1px solid var(--outline)}
+
+/* ===========================================================
+   对话流 D1
+   -----------------------------------------------------------
+   4.10 把时间从气泡里挪到气泡外：每条消息先是一行时间，
+   下面才是头像 + 气泡。连续同一人的消息归组（.grp），
+   只在组首显示时间与头像，后面的气泡对齐到头像右侧。
+   =========================================================== */
+.msgs{display:flex; flex-direction:column; gap:10px; padding:4px 0}
+.msg{display:grid; grid-template-columns:26px minmax(0,1fr); column-gap:8px; row-gap:3px; max-width:84%}
+.msg.me{align-self:flex-end; grid-template-columns:minmax(0,1fr) 26px}
+.msg .mt{grid-column:1 / -1; font:500 10px var(--font-num); color:var(--on-surface-var); line-height:1}
+.msg:not(.me) .mt{padding-left:34px}
+.msg.me .mt{text-align:right; padding-right:34px}
+.bub{
+  grid-column:2; justify-self:start;
+  padding:8px 11px; font-size:12px; line-height:1.55;
+  border-radius:calc(var(--r-card) * .78);
+  background:var(--surf-c); color:var(--on-surface); border:var(--card-border);
+  text-wrap:pretty; min-width:0;
+}
+.msg.me .bub{grid-column:1; justify-self:end; background:var(--primary-con); color:var(--on-primary-con); border-color:transparent}
+.msg:not(.me) .bub{border-bottom-left-radius:5px}
+.msg.me .bub{border-bottom-right-radius:5px}
+.av{
+  grid-row:2; align-self:end;
+  width:26px; height:26px; border-radius:50%;
+  display:grid; place-items:center; font-size:10px; font-weight:600;
+  background:var(--surf-c-high); color:var(--on-surface-var); border:var(--card-border);
+}
+.msg:not(.me) .av{grid-column:1}
+.msg.me .av{grid-column:2; background:var(--primary); color:var(--on-primary); border-color:transparent}
+/* 归组的后续消息不重复头像，但要占住同一列，气泡才对齐 */
+.msg.grp .bub{grid-row:1}
+.timesep{
+  align-self:center; font:500 10px var(--font-num); color:var(--on-surface-var);
+  background:var(--surf-c); padding:2.5px 9px; border-radius:999px; margin:4px 0;
+}
+[data-theme="COLOR_FIELD"] .timesep{border-radius:0; border:1px solid var(--outline)}
+
+/* 引用回复：气泡内上方一条引用条。引用条用左侧色条而不是整块底色，
+   是为了在「我方」气泡（已是整块主色）里仍然分得清引用与正文。 */
+.bub.quote{display:flex; flex-direction:column; gap:5px; padding:6px 11px 8px}
+.q-bar{
+  display:flex; flex-direction:column; gap:1px;
+  padding:1px 0 1px 8px; border-left:2px solid var(--primary);
+}
+.msg.me .q-bar{border-left-color:var(--on-primary-con)}
+.q-bar b{font-size:10.5px; font-weight:600}
+.q-bar em{
+  font-style:normal; font-size:11px; line-height:1.45; opacity:.72;
+  display:block; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.q-tx{font-size:12px}
+
+/* 图片 / 视频占位框。斜线是线框图里「图片占位」的既有约定（见本文件
+   矩阵不可达格的注释）：留白会被当成没加载完，斜线明确说这里没有图。 */
+.bub.media{
+  position:relative; display:flex; align-items:flex-end; padding:0; overflow:hidden;
+  width:168px; height:112px;
+  background:repeating-linear-gradient(135deg,
+    var(--surf-c-low) 0 7px, var(--outline-var) 7px 8px);
+}
+.bub.media.video{width:188px; height:108px}
+/* 我方消息的气泡是主色底、主色字。图片和表情占位框沿用了这套底色，
+   但占位框的职责是「这里没有图」，不是「这是我说的话」——
+   主色底把图标和「表情」两个字一起淹没了（纸月历下实测几乎看不见）。
+   所以占位框统一用中性底，归属只由头像与左右对齐表达。 */
+.msg.me .bub.media{background:repeating-linear-gradient(135deg,
+  var(--surf-c-low) 0 7px, var(--outline-var) 7px 8px)}
+.msg.me .bub.sticker{background:var(--surf-c); color:var(--on-surface); border:var(--card-border)}
+.md-ph{
+  position:absolute; inset:0; display:grid; place-items:center; opacity:.55;
+}
+.md-lb{
+  position:relative; display:flex; flex-direction:column; gap:1px;
+  margin:0 0 7px 8px; padding:3px 8px; border-radius:calc(var(--r-card) * .3);
+  background:var(--surface); color:var(--on-surface); font-size:11px; font-weight:600; line-height:1.3;
+  box-shadow:0 1px 2px oklch(20% .02 260 / .18);
+}
+.md-lb em{font-style:normal; font-weight:600; font-size:10.5px; color:var(--on-surface)}
+
+/* 语音条：时长靠右，宽度随时长长一点，但有上限。
+   7 秒和 17 分钟不该占一样宽，否则时长这个信息被条的形状抵消了。 */
+.bub.voice{display:flex; align-items:center; gap:7px; min-width:132px}
+.bub.voice b{font-weight:500}
+/* 时长不跟在「语音」后面用透明度压暗：它是这条消息唯一的数值，
+   压暗之后在主色气泡上就剩 0.7 的对比度，而时长恰恰是要读的那个数。 */
+.bub.voice em{margin-left:auto; font-style:normal; font:600 11.5px var(--font-num); opacity:1}
+
+/* 表情占位块：固定尺寸，不随内容伸缩。desc 是编码串，没有可展示的文本。 */
+.bub.sticker{
+  width:72px; height:72px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:3px; padding:0;
+}
+.bub.sticker b{font-size:10.5px; font-weight:600; color:var(--on-surface)}
+
+/* 卡片型消息：图标 + 主副行 + 底部类型标注。类型标注单独成行，
+   是因为标题（地点名、文件名）长短不定，类型不能跟在标题后面挤。 */
+.bub.mcard{display:grid; grid-template-columns:22px minmax(0,1fr); column-gap:8px; row-gap:3px; min-width:168px; max-width:240px}
+.mc-ic{grid-row:1; align-self:center}
+.mc-tx{display:flex; flex-direction:column; gap:1px; min-width:0}
+.mc-tx b{font-size:12px; font-weight:600; overflow-wrap:anywhere}
+.mc-tx em{font-style:normal; font-size:10.5px; line-height:1.4; opacity:1; color:var(--on-surface-var)}
+/* 我方气泡是整块主色，没有「次级色」可用，副行改用字重区分而不是透明度 */
+.msg.me .mc-tx em{color:inherit; font-weight:400}
+.mc-k{
+  grid-column:1 / -1; font-size:10px; font-weight:600; letter-spacing:.04em;
+  padding-top:3px; border-top:1px solid var(--outline-var); color:var(--on-surface-var);
+}
+.msg.me .mc-k{color:inherit; font-weight:500}
+.msg.me .mc-k{border-top-color:oklch(from var(--on-primary-con) l c h / .25)}
+
+/* 通话与系统消息：居中一行灰字，不属于对话的任何一方 */
+.sysline{
+  align-self:center; max-width:88%; text-align:center;
+  font-size:10.5px; line-height:1.5; color:var(--on-surface-var); padding:1px 8px;
+}
+
+/* 解析失败的兜底。虚线框把它和正常气泡分开：
+   正常气泡是实线，虚线在这套界面里只用于「这里本来该有内容但没有」。 */
+.bub.unsupported{
+  font-size:11px; font-style:italic; color:var(--on-surface-var);
+  border-style:dashed; background:transparent;
+}
+
+/* ===========================================================
+   评估卡 · 分数环 / 天气 / 置信度
+   =========================================================== */
+.evalcard{display:flex; flex-direction:column; gap:11px}
+.ev-top{display:flex; align-items:center; gap:13px}
+.ring{
+  flex:0 0 auto; width:62px; height:62px; border-radius:50%; position:relative;
+  display:grid; place-items:center;
+  background:conic-gradient(var(--primary) 0 calc(var(--p, 86) * 1%), var(--surf-c) calc(var(--p, 86) * 1%) 100%);
+}
+.ring::after{content:""; position:absolute; inset:6px; border-radius:50%; background:var(--surface)}
+.ring b{position:relative; z-index:2; font:var(--num-weight) 20px var(--font-num); line-height:1}
+.ring i{position:relative; z-index:2; font-size:9.5px; font-style:normal; color:var(--on-surface-var); display:block; text-align:center; margin-top:1px}
+[data-theme="COLOR_FIELD"] .ring{border-radius:0; background:var(--surf-c)}
+[data-theme="COLOR_FIELD"] .ring::after{inset:0; border-radius:0; background:transparent; border:1.5px solid var(--outline)}
+[data-theme="COLOR_FIELD"] .ring{box-shadow:inset 0 calc(var(--p, 86) * -0.62px) 0 var(--primary-con)}
+
+.ev-meta{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px}
+.ev-sum{margin:0; font:var(--display-weight) 14px/1.45 var(--font-display); text-wrap:pretty; letter-spacing:var(--display-tracking)}
+.ev-tags{display:flex; gap:5px; flex-wrap:wrap}
+.pill{
+  display:inline-flex; align-items:center; gap:4px; font-size:10.5px;
+  padding:2.5px 8px; border-radius:var(--chip-radius);
+  background:var(--surf-c); color:var(--on-surface-var);
+}
+.pill b{font:var(--num-weight) 10.5px var(--font-num); color:var(--on-surface)}
+.pill .dot{width:7px; height:7px; border-radius:50%}
+
+/* 双指标条 */
+.bars{display:flex; flex-direction:column; gap:7px}
+.bar-row{display:grid; grid-template-columns:48px 1fr 32px; gap:8px; align-items:center; font-size:10.5px}
+.bar-row span:first-child{color:var(--on-surface-var)}
+.bar-track{height:7px; border-radius:4px; background:var(--surf-c); overflow:hidden}
+.bar-fill{height:100%; border-radius:4px; background:var(--primary)}
+.bar-row span:last-child{text-align:right; font:var(--num-weight) 10.5px var(--font-num)}
+[data-theme="COLOR_FIELD"] .bar-track,[data-theme="COLOR_FIELD"] .bar-fill{border-radius:0}
+[data-theme="COLOR_FIELD"] .bar-track{border:1px solid var(--outline)}
+
+/* 低置信度提示行 D6 */
+.notice{
+  display:flex; gap:8px; align-items:flex-start; padding:9px 11px;
+  border-radius:calc(var(--r-card) * .55); font-size:11.5px; line-height:1.5;
+  background:var(--surf-c); border-left:3px solid var(--primary); color:var(--on-surface-var);
+}
+.notice b{color:var(--on-surface)}
+.notice.warn{border-left-color:oklch(66% .19 40)}
+.notice.err{border-left-color:oklch(58% .22 25)}
+.notice .ic{flex:0 0 auto; font-size:13px; line-height:1.25}
+
+/* ===========================================================
+   互动统计 D2 · 12 项
+   =========================================================== */
+.statgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
+.statgrid.g3{grid-template-columns:repeat(3,1fr)}
+.statcell{
+  padding:9px 10px; border-radius:calc(var(--r-card) * .5);
+  background:var(--surf-c-low); border:var(--card-border);
+  display:flex; flex-direction:column; gap:2px;
+}
+.statcell i{font-style:normal; font-size:10px; color:var(--on-surface-var); letter-spacing:.02em}
+.statcell b{font:var(--num-weight) 19px/1.1 var(--font-num)}
+.statcell b em{font-style:normal; font-size:10.5px; font-weight:400; color:var(--on-surface-var); margin-left:2px}
+.statcell.wide{grid-column:1/-1}
+
+/* 双色堆叠条 */
+.stack{display:flex; height:22px; border-radius:calc(var(--r-card) * .35); overflow:hidden; border:var(--card-border)}
+.stack>div{display:grid; place-items:center; font:var(--num-weight) 10px var(--font-num)}
+.stack .a{background:var(--primary); color:var(--on-primary)}
+/* 第二段用 --secondary 填充 + 白字。但 --secondary 在四套方案里明度差很远：
+   星图是 oklch(76% .07 215)（亮），白字实测只有 2.10。
+   堆叠条上的标签墨色不能写死 —— 跟着填充色走，由方案各自给 --stack-b-ink。
+   默认白字（纸月历/色域的 secondary 是深色），星图覆写为深字。 */
+.stack .b{background:var(--secondary); color:var(--stack-b-ink, oklch(99% 0 0))}
+[data-theme="STAR_MAP"] .stack .b{--stack-b-ink:oklch(24% .03 230)}
+[data-theme="COLOR_FIELD"] .stack{border-radius:0}
+.legend{display:flex; gap:12px; font-size:10px; color:var(--on-surface-var)}
+.legend span{display:inline-flex; align-items:center; gap:5px}
+.legend i{width:9px; height:9px; border-radius:2px; font-style:normal}
+.legend .a i{background:var(--primary)}
+.legend .b i{background:var(--secondary)}
+
+/* 时间轴起止 */
+.axis{display:flex; align-items:center; gap:9px; padding:3px 0}
+.axis .cap{font:var(--num-weight) 12px var(--font-num)}
+.axis .line{
+  flex:1 1 auto; height:2px; background:var(--surf-c-high); position:relative; border-radius:2px;
+}
+.axis .line::before,.axis .line::after{
+  content:""; position:absolute; top:-3px; width:8px; height:8px; border-radius:50%;
+  background:var(--primary);
+}
+.axis .line::before{left:0}
+.axis .line::after{right:0}
+.axis .line em{
+  position:absolute; left:50%; top:-20px; transform:translateX(-50%);
+  font-size:9.5px; font-style:normal; color:var(--on-surface-var); white-space:nowrap;
+}
+
+/* ===========================================================
+   趋势 E1 曲线 + E2 情绪日历
+   =========================================================== */
+.tabs{
+  display:flex; gap:0; border-bottom:1px solid var(--outline-var); background:var(--surface);
+  padding:0 18px; flex:0 0 auto;
+}
+.tabs>button{
+  appearance:none; border:0; background:transparent; cursor:pointer; position:relative;
+  min-height:44px; padding:12px 4px 11px; margin-right:24px;
+  font-size:12.5px; color:var(--on-surface-var);
+}
+.tabs>button.on{color:var(--on-surface); font-weight:600}
+.tabs>button.on::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2.5px;
+  background:var(--primary); border-radius:3px 3px 0 0;
+}
+
+.chartbox{position:relative; background:var(--surface); border:var(--card-border); border-radius:var(--r-card); padding:13px 12px 8px; box-shadow:var(--elev-1)}
+.chart-readout{min-height:32px; display:flex; align-items:center; gap:9px; overflow-x:auto; white-space:nowrap; font:500 11px var(--font-num); color:var(--on-surface); border-bottom:1px solid var(--outline-var); margin-bottom:9px}
+.chart-readout b{color:var(--primary)}
+.cl-dot[data-day]{cursor:pointer}
+.chart-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:9px}
+.chart-head h3{margin:0; font:600 12px var(--font-body); letter-spacing:.04em; color:var(--on-surface-var)}
+.chart-head .nav{display:flex; gap:4px; align-items:center; font:500 11px var(--font-num); color:var(--on-surface)}
+.chart-head .nav button{
+  appearance:none; border:var(--card-border); background:var(--surface); color:var(--on-surface-var);
+  width:22px; height:22px; border-radius:calc(var(--r-card) * .35); cursor:pointer; font-size:10px; line-height:1;
+}
+.chart svg{display:block; width:100%; height:auto; overflow:visible}
+.cl-grid{stroke:var(--outline-var); stroke-width:1}
+.cl-axis{fill:var(--on-surface-var); font:500 9.5px var(--font-num)}
+.cl-line{fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.cl-line.s1{stroke:var(--primary)}
+.cl-line.s2{stroke:var(--secondary); stroke-dasharray:4 3}
+.cl-line.s3{stroke:var(--tertiary); stroke-dasharray:1.5 3}
+.cl-area{fill:var(--primary); opacity:.1}
+.cl-dot{fill:var(--surface); stroke:var(--primary); stroke-width:2}
+.cl-dot.hl{fill:var(--primary); stroke:var(--surface); r:4.4}
+.cl-gap{stroke:var(--outline); stroke-width:1; stroke-dasharray:2 2}
+
+/* 情绪日历热力图 */
+.heat{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
+.heat .hd{font:500 10px var(--font-num); color:var(--on-surface-var); text-align:center; padding-bottom:2px}
+.heat .cell{
+  aspect-ratio:1; border-radius:calc(var(--r-card) * .35); position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; cursor:pointer; border:1px solid oklch(50% 0 0 / .07);
+  font:var(--num-weight) 10px var(--font-num);
+}
+.heat .cell svg{flex:0 0 auto}
+.heat .cell.empty{background:var(--surf-c-low); color:var(--on-surface-var); cursor:default}
+/* 待评估格。原先整格 opacity:.7 —— 这救不了可读性，反而更糟：
+   不透明度作用在整格上，文字与底色一起向父底淡化，比值几乎不变
+   （实测从 4.34 掉到 3.01）。「弱化」要靠色彩层级做，不是靠整体变淡。
+   改为底色本身就弱（--emo-none 已是最低饱和的一档），文字保持足够墨度。 */
+.heat .cell.pend{background:var(--emo-none); color:var(--on-surface)}
+.heat .cell.void{background:transparent; border-color:transparent; cursor:default}
+.heat .cell:hover:not(.void){outline:2px solid var(--on-surface); outline-offset:1px; z-index:2}
+[data-theme="COLOR_FIELD"] .heat .cell{border-radius:0; border-color:var(--outline)}
+[data-theme="STAR_MAP"] .heat .cell{border-color:oklch(100% 0 0 / .08)}
+.heat-legend{display:flex; flex-wrap:wrap; gap:6px 11px; margin-top:3px}
+.heat-legend span{display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--on-surface-var)}
+.heat-legend i{width:11px; height:11px; border-radius:3px; font-style:normal; border:1px solid oklch(50% 0 0 /.1)}
+.ramp{display:inline-flex; border-radius:3px; overflow:hidden}
+.ramp i{width:13px; height:11px; border-radius:0; border:0}
+
+/* ===========================================================
+   列表项 · 喜好 F1 / 礼物 F8 / 高光 G1
+   =========================================================== */
+.list{display:flex; flex-direction:column; gap:8px}
+.item{
+  display:flex; gap:11px; align-items:center; padding:10px 12px;
+  background:var(--surface); border:var(--card-border); border-radius:var(--r-card);
+  box-shadow:var(--elev-1); cursor:pointer;
+}
+.item:hover{box-shadow:var(--elev-2)}
+.it-thumb{
+  flex:0 0 42px; width:42px; height:42px; border-radius:calc(var(--r-card) * .5);
+  display:grid; place-items:center; font-size:17px;
+  background:var(--surf-c); border:var(--card-border); position:relative; overflow:hidden;
+}
+.it-thumb.ph{
+  background:repeating-linear-gradient(45deg, var(--surf-c) 0 4px, var(--surf-c-low) 4px 8px);
+  font-size:9.5px; color:var(--on-surface-var); text-align:center; line-height:1.15;
+}
+.it-main{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px}
+.it-ttl{display:flex; align-items:baseline; gap:7px; min-width:0}
+.it-ttl h4{margin:0; font:600 13px var(--font-body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.it-ttl .tag{
+  flex:0 0 auto; font-size:9.5px; padding:1px 5px; border-radius:var(--chip-radius);
+  background:var(--surf-c); color:var(--on-surface-var);
+}
+.it-ttl .tag.like{background:oklch(88% .1 150); color:oklch(30% .1 150)}
+.it-ttl .tag.dislike{background:oklch(90% .07 25); color:oklch(38% .14 25)}
+.it-sub{display:flex; gap:9px; flex-wrap:wrap; font-size:10.5px; color:var(--on-surface-var)}
+.it-sub span{display:inline-flex; align-items:center; gap:3px}
+.it-end{flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:4px}
+.it-go{flex:0 0 auto; font-size:15px; color:var(--on-surface-var); line-height:1}
+.stars{font-size:10px; letter-spacing:1px; color:var(--primary)}
+.stars em{font-style:normal; opacity:.26}
+/* 宽屏设置索引的选中项 */
+.item.on{border-color:var(--primary); background:var(--primary-con); color:var(--on-primary-con)}
+.item.on .it-sub{color:var(--on-primary-con); opacity:.8}
+[data-theme="FROSTED_GLASS"] .item.on{background:oklch(100% 0 0 / .26); border-color:oklch(100% 0 0 / .4)}
+
+/* 状态 / 优先级标记 */
+.st{
+  font-size:10px; padding:2.5px 8px; border-radius:var(--chip-radius); font-weight:600;
+  background:var(--surf-c); color:var(--on-surface-var); white-space:nowrap;
+}
+.st.idea{background:oklch(92% .035 265); color:oklch(42% .07 265)}
+.st.tobuy{background:oklch(91% .09 85); color:oklch(40% .11 70)}
+.st.bought{background:oklch(90% .09 215); color:oklch(38% .11 240)}
+.st.given{background:oklch(89% .1 150); color:oklch(36% .11 155)}
+.st.received{background:oklch(46% .13 155); color:oklch(97% .02 155)}
+.st.cancel{background:var(--surf-c); color:var(--on-surface-var); text-decoration:line-through}
+[data-theme="STAR_MAP"] .st.idea{background:oklch(32% .04 265); color:oklch(84% .05 265)}
+[data-theme="STAR_MAP"] .st.tobuy{background:oklch(34% .07 80); color:oklch(88% .1 85)}
+[data-theme="STAR_MAP"] .st.bought{background:oklch(32% .06 235); color:oklch(86% .08 235)}
+[data-theme="STAR_MAP"] .st.given{background:oklch(32% .06 155); color:oklch(86% .09 155)}
+[data-theme="STAR_MAP"] .it-ttl .tag.like{background:oklch(31% .06 150); color:oklch(86% .09 150)}
+[data-theme="STAR_MAP"] .it-ttl .tag.dislike{background:oklch(32% .07 25); color:oklch(86% .08 25)}
+.prio{font-size:10px; color:var(--on-surface-var); display:inline-flex; gap:3px; align-items:center}
+.prio::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--outline)}
+.prio.high::before{background:oklch(60% .21 28)}
+.prio.mid::before{background:oklch(72% .16 85)}
+.prio.low::before{background:oklch(70% .08 230)}
+
+/* 高光条目 G1 */
+.hlcard{
+  display:flex; gap:0; background:var(--surface); border:var(--card-border);
+  border-radius:var(--r-card); overflow:hidden; box-shadow:var(--elev-1); cursor:pointer;
+}
+.hlcard:hover{box-shadow:var(--elev-2)}
+.hl-cover{
+  flex:0 0 82px; position:relative; min-height:94px; background:var(--c-base); overflow:hidden;
+  display:grid; place-items:center;
+}
+.hl-cover .dc-cover{opacity:var(--texture)}
+.hl-cover b{position:relative; z-index:2; font:var(--num-weight) 22px var(--font-num); color:oklch(99% 0 0); text-shadow:0 1px 5px oklch(15% .02 265 /.5)}
+.hl-cover i{position:relative; z-index:2; font-style:normal; font-size:10px; color:oklch(97% 0 0); display:block; text-align:center; text-shadow:0 1px 4px oklch(15% .02 265 /.6)}
+[data-theme="COLOR_FIELD"] .hl-cover b,[data-theme="COLOR_FIELD"] .hl-cover i{color:oklch(16% 0 0); text-shadow:none}
+.hl-body{flex:1 1 auto; min-width:0; padding:10px 12px; display:flex; flex-direction:column; gap:6px}
+.hl-type{
+  align-self:flex-start; font-size:10px; font-weight:700; padding:2.5px 8px;
+  border-radius:var(--chip-radius); background:var(--primary); color:var(--on-primary); letter-spacing:.03em;
+}
+.hl-sum{margin:0; font:var(--display-weight) 13px/1.5 var(--font-display); text-wrap:pretty; letter-spacing:var(--display-tracking)}
+.hl-meta{display:flex; gap:9px; flex-wrap:wrap; font-size:10px; color:var(--on-surface-var); margin-top:auto}
+.hl-meta b{font:var(--num-weight) 10.5px var(--font-num); color:var(--on-surface)}
+
+/* ===========================================================
+   底部浮层 / 弹窗 / 搜索 / 表单
+   =========================================================== */
+.scrim{position:absolute; inset:0; background:var(--scrim); z-index:40; display:grid; place-items:end center}
+
+/* ⚠ 这里曾经有一个「浮层没正常弹出来、内容掉到屏幕下面」的缺陷，记下成因：
+   .scrim 与 .sheet 是兄弟节点（见 parts.js 的 bottomSheet），不是父子。
+   所以 .scrim 上的 place-items:end center 从来没作用到面板上 ——
+   grid 容器只排自己的子元素。而 .sheet 当时没写 position，
+   于是它以普通流元素的身份留在 .device 的 column flex 流里，
+   跟 .app 争高度，被 flex 压缩：C6 的面板算出 87px，而内容是 353px；
+   D1 是 221px / 503px。overflow-y:auto 把溢出的部分变成可滚动，
+   于是「取消」和后半截操作项全在折线以下，看起来就是弹窗没弹全。
+
+   两项检查都没抓到它，因为：面板本身完全在设备框内（没跑出边界），
+   而它自己可滚动（横向也不溢出）。缺陷藏在两个口径的夹缝里。
+   新增 __clip.js 按「用户能不能看见」量：容器是否被设备框裁、
+   内容是否超出容器、主操作按钮是否在首屏内。
+
+   教训：position:absolute 的浮层不能只靠祖先的 place-items 定位，
+   必须自己脱离文档流。靠兄弟节点的对齐属性等于没有定位。 */
+/* 层序（改动前请连带看 .daycard.sel 那条规则）：
+   暗罩 40 < 被长按的卡 41 < 面板 42。
+   面板必须严格高于卡片：两者同为 41 时靠 DOM 顺序决胜，卡片会从面板上
+   穿出来、在面板里挖出一个洞并压掉第一条操作项的文字。 */
+.sheet{
+  position:absolute; left:0; right:0; bottom:0;
+  width:100%; max-height:76%; z-index:42;
+  background:var(--surface); border-top:var(--card-border);
+  border-radius:calc(var(--r-card) * 1.5) calc(var(--r-card) * 1.5) 0 0;
+  padding:9px 18px 0; box-shadow:var(--elev-3);
+  display:flex; flex-direction:column; gap:12px;
+  /* 这里<b>不能</b>写 overflow-y:auto。
+     滚动条必须落在中间的 .sheet-body 上，而不是整个面板上 ——
+     挂在面板上会把标题和「取消」一起卷走：压力测试里 D1 的标题
+     滚到底时上移 1178px，「取消」落到 1993px（设备只有 844px 高）。
+     overflow 不是「内容超了就能看」的保险，它决定了<b>谁</b>跟着滚。
+     底部 padding 移交给 .sheet-foot，否则固定footer 下面会多出一截空白。 */
+  overflow:hidden;
+}
+[data-theme="COLOR_FIELD"] .sheet{border-radius:0; border-top:2px solid var(--outline)}
+/* .sheet 现在只出现在手机端 —— 宽屏不再「把底部面板缩小居中」。
+   之前那版就是这么做的：tablet/desktop 下 .scrim 改 place-items:center、
+   .sheet 收成 480px。问题是它把四种性质完全不同的浮层按同一套处理了：
+   长按某张卡的动作菜单、筛选条件、取值列表、删除确认，
+   在宽屏上正确的形态分别是锚定菜单、常驻侧板、锚定菜单、居中弹窗。
+   一个 480px 居中框既不贴着它所操作的对象，也不像桌面控件，
+   只是把手机的妥协等比缩放了一遍。
+   现在按性质分流：见 parts.js 顶部的浮层分流说明。 */
+.sheet-grip{width:34px; height:4px; border-radius:3px; background:var(--outline); margin:0 auto 4px; flex:0 0 auto}
+.sheet h3{margin:0; font:var(--display-weight) 15px var(--font-display); letter-spacing:var(--display-tracking)}
+.sheet-rows{display:flex; flex-direction:column}
+.sheet-row{
+  /* 这是一个 <button>，必须显式清掉 UA 样式。
+     原先没清，Chrome 给了默认的 rgb(239,239,239) 浅灰按钮底 ——
+     在星图与玻璃两套深色方案上，次级说明文字实测只有 2.01 / 1.11。
+     症状看着像"配色不对"，根因是漏了 appearance:none。
+     凡是用 <button> 承载列表行，这三行都不能省。 */
+  appearance:none; -webkit-appearance:none;
+  background:transparent; color:inherit; font:inherit; text-align:left;
+  border:0; width:100%;
+  display:flex; align-items:center; gap:12px; padding:12px 2px; cursor:pointer;
+  border-bottom:1px solid var(--outline-var); font-size:13px;
+}
+.sheet-row:last-child{border-bottom:0}
+.sheet-row .ic{flex:0 0 22px; font-size:15px; text-align:center; color:var(--on-surface-var)}
+.sheet-row .tx{flex:1 1 auto}
+.sheet-row .tx em{display:block; font-style:normal; font-size:10.5px; color:var(--on-surface-var); margin-top:2px}
+.sheet-row.danger{color:oklch(55% .21 25)}
+.sheet-row.danger .ic{color:oklch(55% .21 25)}
+[data-theme="STAR_MAP"] .sheet-row.danger,[data-theme="STAR_MAP"] .sheet-row.danger .ic{color:oklch(72% .16 25)}
+
+/* 确认弹窗三个断点都保持居中模态（删除不可恢复，打断就是它的功能），
+   只给宽度上限：原先只写 84%，桌面上是 1075px ——
+   「删除后不可恢复」两行字被拉成一条横幅，视线要扫过整屏才读完，
+   反而削弱了该有的「停一下」。M3 建议 280-560，这些文案都在 2-4 行，取 376。 */
+/* 同上：.dialog 也是 .scrim 的兄弟节点，原先靠 margin:auto 居中。
+   在 .device 的 column flex 流里，margin:auto 只能在交叉轴（横向）居中，
+   竖向仍然被 flex 分配高度 —— 弹窗跟着内容长度上下漂，
+   内容一多就被压缩。改成绝对定位 + translate 居中，并给 max-height 兜底。 */
+.dialog{
+  position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
+  width:min(84%, 376px); max-height:84%; overflow-y:auto;
+  /* 与 .sheet 同层(42)：都是暗罩之上的模态浮层，必须高于被长按的卡(41) */
+  z-index:42; background:var(--surface);
+  border:var(--card-border); border-radius:calc(var(--r-card) * 1.1);
+  padding:20px 18px 14px; box-shadow:var(--elev-3); display:flex; flex-direction:column; gap:10px;
+}
+.scrim.center{place-items:center}
+.dialog h3{margin:0; font:var(--display-weight) 15.5px var(--font-display)}
+.dialog p{margin:0; font-size:12.5px; line-height:1.6; color:var(--on-surface-var); text-wrap:pretty}
+.dialog .btn-row{margin-top:6px}
+
+/* 搜索框 */
+.search{
+  display:flex; align-items:center; gap:8px; padding:9px 13px;
+  background:var(--surf-c); border:var(--card-border);
+  border-radius:var(--chip-radius); font-size:12px; color:var(--on-surface-var);
+}
+[data-theme="COLOR_FIELD"] .search{border-radius:0}
+
+/* 表单 */
+.field{display:flex; flex-direction:column; gap:5px}
+.field>label{font-size:11px; color:var(--on-surface-var); letter-spacing:.03em}
+.field>label .req{color:oklch(58% .22 25); margin-left:2px}
+.input{
+  padding:10px 12px; font-size:12.5px; border:var(--card-border);
+  border-radius:calc(var(--r-card) * .5); background:var(--surface); color:var(--on-surface);
+  min-height:40px; display:flex; align-items:center;
+}
+.input.ph{color:var(--on-surface-var)}
+.input.err{border-color:oklch(58% .22 25); border-width:1.6px}
+.input.area{min-height:62px; align-items:flex-start; line-height:1.55}
+.err-msg{font-size:10.5px; color:oklch(58% .22 25); display:flex; gap:4px; align-items:center}
+.counter{font:500 10px var(--font-num); color:var(--on-surface-var); text-align:right}
+.select{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.select::after{content:"▾"; font-size:10px; color:var(--on-surface-var)}
+.seg-field{display:flex; border:var(--card-border); border-radius:calc(var(--r-card) * .5); overflow:hidden}
+.seg-field>span{
+  flex:1; text-align:center; padding:9px 4px; font-size:11.5px; cursor:pointer;
+  border-right:1px solid var(--outline-var); color:var(--on-surface-var);
+}
+.seg-field>span:last-child{border-right:0}
+.seg-field>span.on{background:var(--primary-con); color:var(--on-primary-con); font-weight:600}
+
+/* 折叠区（更多筛选） */
+.fold{border-top:1px solid var(--outline-var); padding-top:10px}
+.fold>summary{
+  list-style:none; cursor:pointer; font-size:12px; color:var(--on-surface-var);
+  display:flex; align-items:center; gap:6px; padding:2px 0;
+}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"▾"; margin-left:auto; font-size:10px}
+.fold[open]>summary::after{content:"▴"}
+.fold-body{display:flex; flex-direction:column; gap:11px; padding-top:11px}
+.filter-grp{display:flex; flex-direction:column; gap:6px}
+.filter-grp>label{font-size:10.5px; color:var(--on-surface-var); letter-spacing:.05em; text-transform:uppercase}
+
+/* 空状态 */
+.empty{
+  flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:11px; text-align:center; padding:30px 24px;
+}
+.empty .art{
+  width:94px; height:94px; border-radius:calc(var(--r-card) * 1.2); position:relative;
+  background:var(--surf-c-low); border:1.5px dashed var(--outline);
+  display:grid; place-items:center; font-size:30px; color:var(--on-surface-var);
+}
+.empty h3{margin:3px 0 0; font:var(--display-weight) 15px var(--font-display)}
+.empty p{margin:0; font-size:11.5px; line-height:1.65; color:var(--on-surface-var); max-width:30ch; text-wrap:pretty}
+
+/* FAB */
+.fab{
+  position:absolute; right:16px; bottom:84px; z-index:20;
+  width:54px; height:54px; border-radius:calc(var(--r-card) * .9);
+  display:grid; place-items:center; font-size:21px; cursor:pointer;
+  background:var(--primary-con); color:var(--on-primary-con);
+  border:var(--card-border); box-shadow:var(--elev-2);
+}
+.fab.ext{width:auto; height:46px; padding:0 17px; gap:7px; display:flex; font-size:12.5px; font-weight:600}
+.device[data-d="desktop"] .fab,.device[data-d="tablet"] .fab{bottom:20px}
+
+/* 详情页空提示（平板/桌面右栏） */
+.detail-ph{
+  flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:9px; color:var(--on-surface-var); font-size:12px; text-align:center; padding:30px;
+}
+.detail-ph .big{font-size:34px; opacity:.4}
+
+/* ===========================================================
+   关系天气图标（12 枚）
+   线宽 / 端点 / 填充策略由主题 token 驱动，同一套几何适配四套视觉
+   =========================================================== */
+.wxi{
+  --wx-size:17px;
+  flex:0 0 auto; display:inline-grid; place-items:center;
+  width:var(--wx-size); height:var(--wx-size); vertical-align:-.16em;
+}
+.wxi svg{
+  width:100%; height:100%; display:block; overflow:visible;
+  fill:none;
+  stroke:var(--wx-ink, currentColor);
+  stroke-width:var(--wx-sw, 1.7);
+  stroke-linecap:var(--wx-cap, round);
+  stroke-linejoin:var(--wx-join, round);
+}
+/* 日轮与中心点是实心，其余是线稿 —— 实心即「强度」，用于晴/待评估区分 */
+.wxi .wx-disc{fill:var(--wx-ink, currentColor); stroke:none}
+.wxi .wx-bolt{stroke-width:calc(var(--wx-sw, 1.7) * 1.05)}
+.wxi .wx-back{opacity:.45}
+.wxi .wx-dash{stroke-dasharray:2.4 2.6; opacity:.75}
+/* 彩虹三道色带：由外到内不透明度递减，单色系统下仍读得出「多道」 */
+.wxi .wx-band path:nth-child(1){opacity:1}
+.wxi .wx-band path:nth-child(2){opacity:.62}
+.wxi .wx-band path:nth-child(3){opacity:.34}
+
+/* 方案级笔触差异：这是四套方案最容易被忽略、却最能体现品味的一层 */
+[data-theme="PAPER_CALENDAR"]      .wxi svg{--wx-sw:1.55; --wx-cap:round}
+[data-theme="STAR_MAP"]  .wxi svg{--wx-sw:1.3;  --wx-cap:round}   /* 星图：细线如刻度 */
+[data-theme="COLOR_FIELD"] .wxi svg{--wx-sw:2.2; --wx-cap:butt; --wx-join:miter} /* 色域：粗硬边 */
+[data-theme="FROSTED_GLASS"]      .wxi svg{--wx-sw:1.8;  --wx-cap:round}
+
+/* 天气大图（月视图顶栏 / 速查表） */
+.wxi.xl{--wx-size:26px}
+.wxi.lg{--wx-size:21px}
+
+/* ---------- 情绪指示点 ----------
+   替代线框图里的 emoji：30 种情绪无法逐一对应 emoji，且 emoji 跨端渲染不一致。
+   用 6 色系 × 4 明度档编码，与情绪日历 E2 共用同一套色彩语言。 */
+.emod{
+  flex:0 0 auto; width:9px; height:9px; border-radius:50%;
+  background:var(--emo); box-shadow:0 0 0 1px oklch(50% 0 0 / .18);
+}
+.emod.lg{width:12px; height:12px}
+[data-theme="COLOR_FIELD"] .emod{border-radius:0; box-shadow:0 0 0 1px var(--outline)}
+[data-theme="STAR_MAP"] .emod{box-shadow:0 0 0 1px oklch(100% 0 0 / .2), 0 0 6px var(--emo)}
+
+/* ---------- 天气图标总览（H4 规则说明屏用） ---------- */
+.wxgrid{display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:7px}
+.wxcell{
+  display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 5px;
+  border:var(--card-border); border-radius:calc(var(--r-card) * .5);
+  background:var(--surf-c-low); text-align:center;
+}
+.wxcell span.nm{font-size:10.5px; color:var(--on-surface); line-height:1.3}
+.wxcell span.rg{font:500 9px var(--font-num); color:var(--on-surface-var); line-height:1.3}
+[data-theme="COLOR_FIELD"] .wxcell{border-radius:0}
+
+/* H4 公式行与封面等级标尺 */
+.rule-eq{
+  padding:9px 11px; border-radius:calc(var(--r-card) * .45);
+  background:var(--surf-c-low); border-left:3px solid var(--primary);
+  font:500 11.5px/1.5 var(--font-num); color:var(--on-surface); text-wrap:pretty;
+}
+.ramp-scale{display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+.rs-cell{display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center}
+.rs-cell i{width:100%; height:16px; border-radius:3px; border:1px solid oklch(50% 0 0 / .12)}
+.rs-cell b{font:var(--num-weight) 11px var(--font-num)}
+.rs-cell em{font:500 9px var(--font-num); font-style:normal; color:var(--on-surface-var)}
+[data-theme="COLOR_FIELD"] .rs-cell i{border-radius:0; border-color:var(--outline)}
+[data-theme="FROSTED_GLASS"] .rule-eq{background:oklch(100% 0 0 / .1); border-left-color:oklch(100% 0 0 / .6)}
+
+/* H6 的两张 5×4 矩阵（文档 5.2）。同一套样式，两个不同的空间：
+     1 D1-D5 × E1-E4 → 池内变体    20 格全有效
+     2 L1-L5 × V1-V4 → 排产张数    20 子池里 2 格不可达
+
+   必须分成两张表。一开始我把两件事挤在一张 D×E 表里，格子上同时标变体和等级，
+   再去判不可达 —— 结果一格都标不出来。因为不可达是 (等级,变体) 空间的性质，
+   而 D×E 表的格值是用档中值算的，中值必然落在中段：
+   D5×E1 → 综合 59 → L3/V4，D1×E4 → 综合 41 → L3/V1，永远到不了 L1 或 L5。
+   同时「每格一个等级」本身就是错的：一个 D×E 格里的真实日期会跨好几个等级。
+   两个空间的表叠在一起看着省地方，实际上两边的结论都说不成立。
+
+   做成矩阵而不是 20 行列表：两张表的信息都在二维结构里
+   —— 变体沿对角线递进、不可达格在对角两端，拉成列表就看不见了。
+   不可达格用斜划线而非留白：留白会被当成漏填，斜线是制表里「此格无内容」的既有约定。 */
+.vmx{display:flex; flex-direction:column; gap:3px}
+.vmx-row{display:grid; grid-template-columns:30px repeat(4, 1fr); gap:3px}
+.vmx-head span{
+  font:500 9.5px var(--font-num); color:var(--on-surface-var);
+  text-align:center; letter-spacing:.04em;
+}
+.vmx-rh{
+  display:flex; align-items:center; justify-content:center;
+  font:var(--num-weight) 10px var(--font-num); color:var(--on-surface-var);
+}
+.vmx-c{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  padding:5px 2px; border-radius:calc(var(--r-card) * .35);
+  background:var(--surf-c-low); border:1px solid var(--outline-var);
+}
+.vmx-c b{font:var(--num-weight) 11px var(--font-num); color:var(--on-surface)}
+.vmx-c em{font:500 9px var(--font-num); font-style:normal; color:var(--on-surface-var)}
+.vmx-c.na{
+  /* 不可达格：斜划线 + 虚线框，两者都只动底不动字。
+     不用 opacity —— 实测会把 11px 的字拖到 3.01，
+     见 app.js ASSUMPTIONS 里关于 opacity 做弱化的那条。 */
+  background:repeating-linear-gradient(135deg,
+    var(--surf-c-low) 0 5px, var(--outline-var) 5px 6px);
+  border-style:dashed;
+}
+.vmx-c.na b,.vmx-c.na em{
+  /* 字保持 on-surface 满强度，不跟着降。
+     斜线底是明暗交替的，字压在暗条纹上时 on-surface-var 在 COLOR_FIELD 实测只有 4.23
+     —— 11px/800 不算 WCAG large，门槛仍是 4.5。
+     弱化已经由斜线本身完成，再把字调淡是重复施力、还把可读性赔掉，
+     与 opacity 那条教训同理。 */
+  color:var(--on-surface);
+}
+[data-theme="COLOR_FIELD"] .vmx-c{border-radius:0; border:2px solid var(--outline)}
+[data-theme="FROSTED_GLASS"] .vmx-c{background:oklch(100% 0 0 / .08); border-color:oklch(100% 0 0 / .18)}
+[data-theme="FROSTED_GLASS"] .vmx-c.na{
+  background:repeating-linear-gradient(135deg,
+    oklch(100% 0 0 / .05) 0 5px, oklch(100% 0 0 / .17) 5px 6px);
+}
+
+/* ===========================================================
+   「进入详情」按钮的四套主题长相
+   四套主题是产品功能（12.2），同一个按钮应当讲各自的材质语言。
+   色域方案的覆盖写在卡片区（那套主题整体是直角语言，就近维护）。
+   =========================================================== */
+
+/* 纸月历：压印。纸不反光，层次靠内阴影做成「压进纸里」而不是浮在纸上 */
+[data-theme="PAPER_CALENDAR"] .dc-go{
+  --go-bg:oklch(98.6% .008 85 / .9);
+  --go-ink:oklch(26% .02 60);
+  --go-ring:inset 0 .8px 0 oklch(100% 0 0 / .9), inset 0 -.8px 0 oklch(42% .02 60 / .16), 0 0 0 .8px oklch(42% .02 60 / .14);
+}
+/* 星图：黄铜细环。夜空底不能再加亮块，环比盘轻 */
+[data-theme="STAR_MAP"] .dc-go{
+  --go-bg:oklch(26% .028 262 / .78);
+  --go-ink:oklch(85% .1 85);
+  --go-ring:inset 0 0 0 1px oklch(78% .1 85 / .5);
+}
+[data-theme="STAR_MAP"] .dc-go:hover{box-shadow:inset 0 0 0 1px oklch(82% .11 85), 0 0 10px oklch(78% .12 85 / .4)}
+/* 玻璃：真镜面。HIG 的 1px specular edge —— 顶边亮、底边暗 */
+[data-theme="FROSTED_GLASS"] .dc-go{
+  --go-bg:oklch(100% 0 0 / .3);
+  --go-ink:oklch(100% 0 0);
+  --go-ring:inset 0 .9px 0 oklch(100% 0 0 / .68), inset 0 -.9px 0 oklch(22% .02 265 / .2), inset 0 0 0 .7px oklch(100% 0 0 / .26);
+  text-shadow:0 1px 2px oklch(22% .02 265 / .3);
+}
+
+/* ===========================================================
+   界面图标的四套主题笔画
+   与天气图标同源：同一套 24 栅格，同一组 token，粗细口径对齐。
+   =========================================================== */
+[data-theme="PAPER_CALENDAR"] .uii svg{--ui-sw:1.7}
+[data-theme="STAR_MAP"]       .uii svg{--ui-sw:1.45}
+[data-theme="COLOR_FIELD"]    .uii svg{--ui-sw:2.1}
+[data-theme="FROSTED_GLASS"]  .uii svg{--ui-sw:1.8}

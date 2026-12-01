@@ -19,6 +19,6 @@ void main() {
   // then: 送出日期可手动修改，并在条目详情与列表项上展示
   testWidgets('状态流转与送出日期', (tester) async {
     // 实现 SYS-F-022 的断言
-  }, skip: 'SYS-F-022 待实现');
+  }, skip: true);
 
 }

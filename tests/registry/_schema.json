@@ -1,7 +1,7 @@
 {
   "$comment": "LingLing 系统测试用例清单的字段约定。validate.py 按本文件校验 registry/ 下全部用例文件。",
   "caseFields": {
-    "id": "必填。格式 SYS-<区>-<三位序号>，区取 A-H 屏幕组或 RULE、BACKEND、PERF。全局唯一，一经分配不再复用。",
+    "id": "必填。格式 SYS-<区>-<三位序号>，区取 A-H 屏幕组或 RULE、BACKEND、PERF、COVER、MIGRATE。全局唯一，一经分配不再复用。",
     "title": "必填。一句话描述被验证的行为，不写「验证」「测试」等冗余前缀。",
     "req": "必填。覆盖的需求验收标准编号数组，取值为需求文档 16 章的 REQ-16-nn。规则类用例可为空数组，但须填 reqSection。",
     "reqSection": "必填。对应的需求章节号数组，如 [\"7.2\"]。用于需求变更时反查受影响用例。",
@@ -16,8 +16,7 @@
   },
   "oracleFields": {
     "fn": "rules.py 中的函数名。",
-    "cases": "输入输出对数组，每项为 {\"args\": [...], \"kwargs\": {...}, \"expect\": <值>}。",
-    "exhaustive": "选填。取值 cover_reachability 时执行穷举断言而非逐例断言。"
+    "cases": "输入输出对数组，每项为 {\"args\": [...], \"kwargs\": {...}, \"expect\": <值>}。"
   },
   "layers": {
     "rule": "ling_core 纯函数单测，位于 packages/ling_core/test/。期望值取自 oracle_fixtures.json，与参考实现同源。",

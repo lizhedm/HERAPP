@@ -15,7 +15,7 @@ void main() {
   // then: 点击条目进入该日的日详情
   testWidgets('高光列表排序', (tester) async {
     // 实现 SYS-G-001 的断言
-  }, skip: 'SYS-G-001 待实现');
+  }, skip: true);
 
   // SYS-G-002 [P1] 高光列表按类型筛选后仅保留命中类型
   // 需求 REQ-16-17 / 章节 8.2
@@ -27,7 +27,7 @@ void main() {
   // then: 清除筛选后恢复全量列表
   testWidgets('高光类型筛选', (tester) async {
     // 实现 SYS-G-002 的断言
-  }, skip: 'SYS-G-002 待实现');
+  }, skip: true);
 
   // SYS-G-004 [P1] 长按删除高光有二次确认，取消后记录保留
   // 需求 REQ-16-17 / 章节 8.2
@@ -39,7 +39,7 @@ void main() {
   // then: 删除高光不影响该日的评估结果与日卡片
   testWidgets('删除高光二次确认', (tester) async {
     // 实现 SYS-G-004 的断言
-  }, skip: 'SYS-G-004 待实现');
+  }, skip: true);
 
   // SYS-G-005 [P2] 无高光时展示空状态并说明触发条件
   // 需求 REQ-16-17 / 章节 8.2
@@ -51,6 +51,6 @@ void main() {
   // then: 筛选条件过滤后结果为空时展示无匹配结果文案而非空状态插图
   testWidgets('高光空状态', (tester) async {
     // 实现 SYS-G-005 的断言
-  }, skip: 'SYS-G-005 待实现');
+  }, skip: true);
 
 }

@@ -15,6 +15,6 @@ void main() {
   // then: 完成后静默刷新当前页面数据
   testWidgets('后台同步轻提示', (tester) async {
     // 实现 SYS-A-010 的断言
-  }, skip: 'SYS-A-010 待实现');
+  }, skip: true);
 
 }

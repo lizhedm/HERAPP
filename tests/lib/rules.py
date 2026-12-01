@@ -116,18 +116,11 @@ def period_weather(scores: list) -> dict:
     return {"weather": weather_by_band(avg), "avgScore": avg}
 
 
-# ── 需求 5.1 / 5.2：封面等级、辅助档位、池内变体 ─────────────────────
+# ── 需求 5.1：封面等级与辅助档位 ─────────────────────────────────
 
 COVER_LEVEL_BANDS = [(0, 20, "L1"), (21, 40, "L2"), (41, 60, "L3"), (61, 80, "L4"), (81, 100, "L5")]
 INTIMACY_TIER_BANDS = [(0, 20, "D1"), (21, 40, "D2"), (41, 60, "D3"), (61, 80, "D4"), (81, 100, "D5")]
 EMOTION_TIER_BANDS = [(0, 25, "E1"), (26, 50, "E2"), (51, 75, "E3"), (76, 100, "E4")]
-
-INTIMACY_TIER_MID = {"D1": 10, "D2": 30, "D3": 50, "D4": 70, "D5": 90}
-EMOTION_TIER_MID = {"E1": 13, "E2": 38, "E3": 63, "E4": 88}
-
-# 需求 5.2：综合关系分由亲密度与情绪分推导，这两个子池在算术上无法成立
-UNREACHABLE_SUBPOOLS = {("L1", "V4"), ("L5", "V1")}
-IMAGES_PER_SUBPOOL = 5
 
 
 def _band(bands: list, value: int) -> str:
@@ -150,57 +143,6 @@ def intimacy_tier(intimacy: int) -> str:
 def emotion_tier(emotion: int) -> str:
     """情绪档 E1-E4。需求 5.1。"""
     return _band(EMOTION_TIER_BANDS, emotion)
-
-
-def cover_variant(d_tier: str, e_tier: str) -> str:
-    """池内变体 V1-V4。需求 5.2，按档位中值差判定。"""
-    gap = INTIMACY_TIER_MID[d_tier] - EMOTION_TIER_MID[e_tier]
-    if gap <= -25:
-        return "V1"
-    if gap < 0:
-        return "V2"
-    if gap < 25:
-        return "V3"
-    return "V4"
-
-
-def stable_hash(text: str) -> int:
-    """FNV-1a 32 位哈希。
-
-    需求 5.2 要求同一日期稳定取到同一张图。语言内置哈希不保证跨运行实例稳定，
-    因此固定算法，使 Python 与 Dart 对同一日期得出同一索引。
-    """
-    h = 0x811C9DC5
-    for byte in text.encode("utf-8"):
-        h ^= byte
-        h = (h * 0x01000193) & 0xFFFFFFFF
-    return h
-
-
-def select_cover(intimacy: int, emotion: int, date: str, pool_size: int = IMAGES_PER_SUBPOOL) -> dict:
-    """封面选图。需求 5.2，pool[等级][变体][日期哈希 % 子池张数]。"""
-    level = cover_level(intimacy, emotion)
-    variant = cover_variant(intimacy_tier(intimacy), emotion_tier(emotion))
-    if (level, variant) in UNREACHABLE_SUBPOOLS:
-        return {"level": level, "variant": variant, "assetKey": "cover/placeholder", "reachable": False}
-    index = stable_hash(date) % pool_size
-    return {
-        "level": level,
-        "variant": variant,
-        "assetKey": f"cover/{level}/{variant}/{index}",
-        "reachable": True,
-    }
-
-
-def reachable_subpools() -> set:
-    """穷举全部整数输入，返回实际可达的 (等级, 变体) 集合。需求 5.2。"""
-    found = set()
-    for intimacy in range(101):
-        for emotion in range(101):
-            found.add(
-                (cover_level(intimacy, emotion), cover_variant(intimacy_tier(intimacy), emotion_tier(emotion)))
-            )
-    return found
 
 
 # ── 需求 8.1：高光触发与类型判定 ──────────────────────────────────

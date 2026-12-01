@@ -33,3 +33,20 @@ config.local.*
 *.log
 *.tmp
 ~$*
+
+# --- 后端真实数据（聊天记录与日志不入库）---
+backend/chatfiles/
+backend/logs/*
+!backend/logs/.gitignore
+# 运行期数据：SQLite 与派生封面，启动时按原图重新生成（技术方案 3.11）。
+backend/data/
+
+# --- Flutter/Dart 本机构建缓存 ---
+packages/ling_core/.dart_tool/
+packages/ling_core/build/
+
+# --- 本机导出配置与预览调试产物 ---
+backend/profiles/wechat_export_targets.json
+wechat_ent.plist
+LingLing-design-preview/__*.html
+LingLing-design-preview/__*.js

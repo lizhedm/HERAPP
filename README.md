@@ -14,7 +14,7 @@ AI 评估调用 DeepSeek 在线 API。
 | --- | --- |
 | `需求文档V1.1.md` | 功能、实现逻辑、数据模型、验收标准 |
 | `技术方案V1.0.md` | 架构、数据方案、接口、测试与上线方案 |
-| `低保真线框图-LingLing-V1.1.html` | 64 个屏幕的低保真原型，手机壳内只放界面呈现内容 |
+| `低保真线框图-LingLing-V1.1.html` | 74 个屏幕的低保真原型，手机壳内只放界面呈现内容 |
 | `docs/config-reference.md` | 全部可配置项的键名、默认值、取值范围、生效时机 |
 | `docs/traceability.md` | 需求、屏幕、测试用例的追溯矩阵 |
 
@@ -59,8 +59,9 @@ python3 tests/generate.py   # 由用例清单生成测试骨架与追溯矩阵
 | `backend/` | 后端服务 |
 | `tests/` | 用例清单、校验脚本、oracle 固定数据、测试骨架 |
 | `docs/` | 配置项清单与追溯矩阵 |
-| `assets/` | 线框图样式表；封面资源池按 `coverPools.manifestPath` 落于 `assets/cover/` |
+| `assets/` | 线框图样式表 |
+| `backend/images/` | 封面原图，Git LFS 管理（克隆后 `git lfs pull`），后端按日期分配并派生 WebP 下发；本期全部日期使用 `default.png` |
 | `.github/workflows/` | 客户端、后端、一致性、集成、安全五条流水线 |
 
-`ops/set_password.py` 由技术方案规定用于写入访问密码的哈希与盐值，与封面资源池
-同属尚未落地的部分，路径以 `docs/config-reference.md` 的记录为准。
+`ops/set_password.py` 由技术方案规定用于写入访问密码的哈希与盐值，尚未落地，
+路径以 `docs/config-reference.md` 的记录为准。

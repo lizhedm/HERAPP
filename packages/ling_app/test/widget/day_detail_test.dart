@@ -16,7 +16,7 @@ void main() {
   // then: 重新评估不改变沟通比，沟通比由客户端从互动统计计算
   testWidgets('单向对话提示', (tester) async {
     // 实现 SYS-BACKEND-013 的断言
-  }, skip: 'SYS-BACKEND-013 待实现');
+  }, skip: true);
 
   // SYS-D-005 [P0] 互动统计区展示沟通比总值与四个分项，缺失时显示占位符
   // 需求 REQ-16-13 / 章节 6.4, 4.10
@@ -29,7 +29,7 @@ void main() {
   // then: 进行中日期的沟通比随当前已同步消息实时刷新
   testWidgets('沟通比分项呈现', (tester) async {
     // 实现 SYS-D-005 的断言
-  }, skip: 'SYS-D-005 待实现');
+  }, skip: true);
 
   // SYS-D-010 [P0] 日详情对话流以气泡呈现并左右区分双方
   // 需求 REQ-16-12 / 章节 4.10
@@ -42,7 +42,7 @@ void main() {
   // then: 页面提供互动统计折叠区与只读的亮点、有趣内容展示区
   testWidgets('对话流呈现', (tester) async {
     // 实现 SYS-D-010 的断言
-  }, skip: 'SYS-D-010 待实现');
+  }, skip: true);
 
   // SYS-D-012 [P1] 评估中展示加载态且对话流保持可读
   // 需求 REQ-16-08 / 章节 4.10
@@ -54,7 +54,7 @@ void main() {
   // then: 重新评估入口在评估中期间为禁用态
   testWidgets('评估中加载态', (tester) async {
     // 实现 SYS-D-012 的断言
-  }, skip: 'SYS-D-012 待实现');
+  }, skip: true);
 
   // SYS-D-013 [P0] 评估失败展示失败状态与重试入口
   // 需求 REQ-16-08 / 章节 4.10
@@ -66,7 +66,7 @@ void main() {
   // then: 重试触发该日单日评估并进入评估中状态
   testWidgets('评估失败重试', (tester) async {
     // 实现 SYS-D-013 的断言
-  }, skip: 'SYS-D-013 待实现');
+  }, skip: true);
 
   // SYS-D-014 [P1] 待重评展示状态提示并沿用上次成功结果
   // 需求 REQ-16-15 / 章节 4.10
@@ -78,7 +78,7 @@ void main() {
   // then: 提供重新评估入口
   testWidgets('待重评状态提示', (tester) async {
     // 实现 SYS-D-014 的断言
-  }, skip: 'SYS-D-014 待实现');
+  }, skip: true);
 
   // SYS-D-015 [P0] 当日无消息与该日未同步为两种独立空状态
   // 需求 REQ-16-12 / 章节 4.11
@@ -90,7 +90,7 @@ void main() {
   // then: 两种空状态的文案与可用操作各自独立
   testWidgets('两种空状态区分', (tester) async {
     // 实现 SYS-D-015 的断言
-  }, skip: 'SYS-D-015 待实现');
+  }, skip: true);
 
   // SYS-D-017 [P0] 当天进行中展示状态提示且统计实时计算
   // 需求 REQ-16-38 / 章节 6.3
@@ -103,6 +103,6 @@ void main() {
   // then: 重新评估入口在该日为禁用态
   testWidgets('当天进行中提示', (tester) async {
     // 实现 SYS-D-017 的断言
-  }, skip: 'SYS-D-017 待实现');
+  }, skip: true);
 
 }

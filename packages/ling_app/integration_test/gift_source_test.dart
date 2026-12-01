@@ -19,6 +19,6 @@ void main() {
   // then: 来源喜好已删除时该行显示为纯文本「来源喜好已删除」且不可点击
   testWidgets('来源追溯三种情形', (tester) async {
     // 实现 SYS-F-024 的断言
-  }, skip: 'SYS-F-024 待实现');
+  }, skip: true);
 
 }

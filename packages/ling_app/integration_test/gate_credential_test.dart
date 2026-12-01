@@ -19,6 +19,6 @@ void main() {
   // then: 断网状态下门禁照常校验，不发起网络请求
   testWidgets('哈希下发与刷新', (tester) async {
     // 实现 SYS-A-016 的断言
-  }, skip: 'SYS-A-016 待实现');
+  }, skip: true);
 
 }

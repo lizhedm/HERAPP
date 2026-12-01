@@ -1,0 +1,898 @@
+import '../api/ling_client.dart';
+import '../storage/local_store.dart';
+
+import 'package:intl/intl.dart';
+import 'package:ling_core/ling_core.dart' as core;
+import 'package:material_ui/material_ui.dart';
+
+import '../design/design_components.dart';
+import '../design/design_page.dart';
+import '../design/design_surface.dart';
+import '../theme/ling_theme.dart';
+import '../timewall/marks.dart';
+import '../trend/trend_data.dart';
+import '../widgets/parts/ling_parts.dart';
+import 'display_preferences.dart';
+import 'visibility.dart';
+
+enum _SettingsSection {
+  home,
+  theme,
+  display,
+  privacy,
+  rules,
+  about,
+  failures,
+  visibility,
+}
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({
+    super.key,
+    required this.theme,
+    required this.onTheme,
+    required this.syncedDays,
+    this.preferences,
+    this.visibility,
+    this.onLock,
+    this.syncStatus = core.SyncStatus.IDLE,
+    this.lastSync,
+    this.failedDates = const [],
+    this.onSync,
+    this.onRetryDates,
+    this.coverVersion,
+    this.promptVersion,
+    this.pendingWrites = 0,
+    this.usingCache = false,
+    this.onRetryWrites,
+    this.onConfigure,
+    this.onCheckRelease,
+  });
+
+  final core.Theme theme;
+  final ValueChanged<core.Theme> onTheme;
+  final int syncedDays;
+  final DisplayPreferences? preferences;
+  final ContentVisibility? visibility;
+  final VoidCallback? onLock;
+  final core.SyncStatus syncStatus;
+  final DateTime? lastSync;
+  final List<LingFailedDate> failedDates;
+  final VoidCallback? onSync;
+  final ValueChanged<Set<String>>? onRetryDates;
+  final String? coverVersion;
+  final String? promptVersion;
+  final int pendingWrites;
+  final bool usingCache;
+  final VoidCallback? onRetryWrites;
+  final VoidCallback? onConfigure;
+  final Future<AppRelease?> Function()? onCheckRelease;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  String? _installedVersion;
+  String? _releaseStatus;
+  AppRelease? _release;
+  bool _checkingRelease = false;
+  String get _displayVersion =>
+      _installedVersion ?? (widget.onCheckRelease == null ? _appVersion : '--');
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.onCheckRelease != null) _readInstalledVersion();
+  }
+
+  Future<String?> _readInstalledVersion() async {
+    try {
+      final version = await DeviceStorage.channel.invokeMethod<String>(
+        'getAppVersion',
+      );
+      if (mounted && version != null)
+        setState(() => _installedVersion = version);
+      return version;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _checkRelease() async {
+    setState(() {
+      _checkingRelease = true;
+      _release = null;
+      _releaseStatus = null;
+    });
+    try {
+      final installed = _installedVersion ?? await _readInstalledVersion();
+      if (!mounted) return;
+      if (installed == null) throw StateError('Installed version unavailable');
+      final release = await widget.onCheckRelease!();
+      if (!mounted) return;
+      setState(() {
+        _release = release?.newerThan(installed) == true ? release : null;
+        _releaseStatus = release == null
+            ? '暂无发布版本'
+            : _release == null
+            ? '当前已是最新版本'
+            : '发现新版本 ${release.version}';
+      });
+    } catch (_) {
+      if (mounted) setState(() => _releaseStatus = '检查更新失败，请稍后重试');
+    } finally {
+      if (mounted) setState(() => _checkingRelease = false);
+    }
+  }
+
+  Future<void> _downloadRelease() async {
+    try {
+      await DeviceStorage.channel.invokeMethod<void>('openUrl', {
+        'url': _release!.downloadUrl,
+      });
+    } catch (_) {
+      if (mounted) setState(() => _releaseStatus = '无法打开下载链接，请稍后重试');
+    }
+  }
+
+  final _localPreferences = DisplayPreferences();
+  _SettingsSection _section = _SettingsSection.home;
+  late core.Theme _theme = widget.theme;
+
+  bool get _syncing => widget.syncStatus == core.SyncStatus.SYNCING;
+  String? get _lastSync => widget.lastSync == null
+      ? null
+      : DateFormat('yyyy-MM-dd HH:mm').format(widget.lastSync!.toLocal());
+
+  @override
+  void didUpdateWidget(covariant SettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.theme != widget.theme) _theme = widget.theme;
+  }
+
+  @override
+  void dispose() {
+    _localPreferences.dispose();
+    super.dispose();
+  }
+
+  void _open(_SettingsSection section) => setState(() => _section = section);
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LingTheme.of(context).palette;
+    if (useDesignSurface) return _design();
+    final (title, key, children) = switch (_section) {
+      _SettingsSection.home => ('设置', 'settings-page', _home(context, palette)),
+      _SettingsSection.theme => (
+        '主题',
+        'settings-theme-page',
+        [_themeGrid(palette)],
+      ),
+      _SettingsSection.display => (
+        '显示偏好',
+        'display-preferences-page',
+        [
+          _DisplayControls(
+            preferences: widget.preferences ?? _localPreferences,
+          ),
+        ],
+      ),
+      _SettingsSection.privacy => (
+        '隐私说明',
+        'settings-privacy-page',
+        [const LingDocSections(sections: _privacy)],
+      ),
+      _SettingsSection.rules => (
+        '规则说明',
+        'settings-rules-page',
+        [_rules(palette)],
+      ),
+      _SettingsSection.about => ('关于', 'settings-about-page', [_about()]),
+      _SettingsSection.failures => (
+        '失败日期',
+        'settings-failures-page',
+        [_failures()],
+      ),
+      _SettingsSection.visibility => (
+        '聊天记录可见性',
+        'visibility-switch',
+        [
+          VisibilitySwitch(
+            visibility: widget.visibility!,
+            onDone: () => _open(_SettingsSection.home),
+          ),
+        ],
+      ),
+    };
+    final home = _section == _SettingsSection.home;
+    return PopScope(
+      canPop: home,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !home) _open(_SettingsSection.home);
+      },
+      child: Material(
+        color: palette.isFrostedGlass
+            ? const Color(0xFF1E2433)
+            : palette.pageBackground,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: palette.space(90)),
+            child: ListView(
+              key: ValueKey(key),
+              padding: EdgeInsets.only(bottom: palette.space(3)),
+              children: [
+                LingAppBarLarge(
+                  title: title,
+                  leading: home
+                      ? null
+                      : BackButton(
+                          onPressed: () => _open(_SettingsSection.home),
+                        ),
+                ),
+                if (home)
+                  ...children
+                else
+                  Padding(
+                    padding: EdgeInsets.all(palette.space(2)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: children,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _design() {
+    final page = DesignPage('settings-${_section.name}');
+    final (title, body) = switch (_section) {
+      _SettingsSection.home => ('设置', _homeMarkup(page)),
+      _SettingsSection.theme => ('主题', _themeMarkup(page)),
+      _SettingsSection.display => ('显示偏好', _displayMarkup(page)),
+      _SettingsSection.privacy => ('隐私说明', _docsMarkup(_privacy)),
+      _SettingsSection.rules => ('规则说明', _rulesMarkup()),
+      _SettingsSection.about => ('关于', _aboutMarkup()),
+      _SettingsSection.failures => ('失败日期', _failuresMarkup(page)),
+      _SettingsSection.visibility => (
+        '聊天记录可见性',
+        '<div class="card">${_switchMarkup(page, '显示聊天记录', !widget.visibility!.hidden, () {
+              widget.visibility!.setHidden(!widget.visibility!.hidden);
+              _open(_SettingsSection.home);
+            })}</div><div class="card flat"><h3 class="sec-ttl">关闭后仍然显示</h3>'
+            '<div class="chips">${['日期', '天气', '情绪', '总分', '亲密度', '沟通比', '互动统计', '趋势', '月视图'].map((label) => '<span class="chip">$label</span>').join()}</div></div>',
+      ),
+    };
+    final home = _section == _SettingsSection.home;
+    final header = designHeader(
+      title,
+      leading: home
+          ? ''
+          : page.iconButton(
+              designIcon('back'),
+              '返回',
+              () => _open(_SettingsSection.home),
+            ),
+      subtitle: switch (_section) {
+        _SettingsSection.theme => '4 套 · 点击立即应用',
+        _SettingsSection.display => '5 项配置',
+        _SettingsSection.visibility => '仅本机生效',
+        _ => null,
+      },
+    );
+    page.html =
+        '$header<div class="content readable${home ? ' tight' : ''}">$body</div>';
+    return PopScope(
+      canPop: home,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !home) _open(_SettingsSection.home);
+      },
+      child: DesignSurface(page: page, theme: _theme),
+    );
+  }
+
+  String _homeMarkup(DesignPage page) {
+    final statusStyle = switch (widget.syncStatus) {
+      core.SyncStatus.SUCCESS => 'sent',
+      core.SyncStatus.PARTIAL_SUCCESS || core.SyncStatus.SYNCING => 'tobuy',
+      core.SyncStatus.FAILED || core.SyncStatus.AUTH_FAILED => 'cancel',
+      _ => '',
+    };
+    return '<h3 class="sec-ttl">同步</h3><div class="card"><div class="syncstat">'
+        '<div class="ss-tx"><b>同步状态</b><span>上次同步 ${designText(_lastSync ?? '暂无')}</span></div>'
+        '<span class="st $statusStyle">${designText(lingSyncTitle(widget.syncStatus))}</span></div>'
+        '<div class="sumrow"><div><i>已同步</i><b class="num">${widget.syncedDays}<em>天</em></b></div>'
+        '<div><i>失败</i><b class="num${widget.failedDates.isEmpty ? '' : ' bad'}">${widget.failedDates.length}<em>天</em></b></div></div>'
+        '<div class="btn-row">'
+        '${widget.failedDates.isEmpty ? '' : page.button('查看失败日期', () => _open(_SettingsSection.failures))}'
+        '<button type="button" class="btn fill" ${page.action(_syncing ? null : widget.onSync)}${_syncing || widget.onSync == null ? ' disabled' : ''}>${designIcon('sync', size: 15)} 立即同步</button>'
+        '</div></div>'
+        '<h3 class="sec-ttl">偏好</h3><div class="list">'
+        '${_rowMarkup(page, '主题', 'theme', () => _open(_SettingsSection.theme), value: _themeNames[_theme])}'
+        '${_rowMarkup(page, '显示偏好', 'slider', () => _open(_SettingsSection.display), value: '5 项')}'
+        '${_rowMarkup(page, '聊天记录可见性', 'eye', widget.visibility == null ? null : _checkVisibility, value: widget.visibility?.hidden == true ? '不可见' : '可见')}'
+        '</div><p class="hint">仅本机生效，更改需要内容密码。</p>'
+        '<h3 class="sec-ttl">说明</h3><div class="list">'
+        '${_rowMarkup(page, '隐私说明', 'lock', () => _open(_SettingsSection.privacy))}'
+        '${_rowMarkup(page, '封面与天气规则说明', 'doc', () => _open(_SettingsSection.rules))}</div>'
+        '<h3 class="sec-ttl">其他</h3><div class="list">'
+        '${_rowMarkup(page, '关于', 'info', () => _open(_SettingsSection.about), value: _appVersion)}'
+        '${widget.onLock == null ? '' : _rowMarkup(page, '锁定', 'lock', widget.onLock, value: '清除免输入有效期')}</div>';
+  }
+
+  String _rowMarkup(
+    DesignPage page,
+    String label,
+    String icon,
+    VoidCallback? open, {
+    String? value,
+  }) =>
+      '<button type="button" class="item" ${page.action(open)}${open == null ? ' disabled' : ''}>'
+      '<span class="it-ico">${designIcon(icon)}</span>'
+      '<span class="it-main"><span class="it-ttl"><b>${designText(label)}</b></span></span>'
+      '<span class="it-end">${value == null ? '' : '<span class="rowval">${designText(value)}</span>'}'
+      '${designIcon('chevR', size: 16)}</span></button>';
+
+  String _themeMarkup(DesignPage page) {
+    const samples = [
+      core.WeatherType.SUNNY,
+      core.WeatherType.CLOUDY,
+      core.WeatherType.PARTLY_CLOUDY,
+      core.WeatherType.LIGHT_RAIN,
+    ];
+    const colors = ['warm', 'ash', 'pink', 'blue'];
+    return '<div class="tgrid">${_themeNames.entries.map((entry) {
+      final selected = entry.key == _theme;
+      return '<button type="button" class="ttile${selected ? ' on' : ''}" data-theme="${entry.key.name}"'
+          ' aria-pressed="$selected" ${page.action(() {
+            setState(() {
+              _theme = entry.key;
+              _section = _SettingsSection.home;
+            });
+            widget.onTheme(entry.key);
+          })}><div class="tt-prev"><div class="tt-wall">'
+          '${[for (final (index, weather) in samples.indexed) '<div class="tt-card" style="--c-base:var(--emo-${colors[index]});--c-deep:var(--surf-c-high);--c-light:var(--surf-c-low)"><span class="tt-veil"></span><span class="tt-date num">${11 + index}</span><span class="tt-wx">${designWeather(weather, size: 11)}</span></div>'].join()}'
+          '</div><div class="tt-chrome"><span class="tt-bar"></span><span class="tt-bar sm"></span></div></div>'
+          '<div class="tt-meta"><b>${entry.value}</b>${selected ? '<span class="tt-ck">${designIcon('check', size: 13)}</span>' : ''}</div></button>';
+    }).join()}</div>';
+  }
+
+  String _displayMarkup(DesignPage page) {
+    final prefs = widget.preferences ?? _localPreferences;
+    String section<T>(
+      String label,
+      List<T> values,
+      T current,
+      List<String> labels,
+      ValueChanged<T> update,
+    ) =>
+        '<h3 class="sec-ttl">$label</h3><div class="seg-field">'
+        '${[for (final (index, value) in values.indexed) page.button(labels[index], () => setState(() => update(value)), css: '', selected: value == current)].join()}</div>';
+    return '<div class="card"><h3 class="sec-ttl">默认卡片状态</h3><div class="radios">'
+        '${[for (final (index, value) in core.CardState.values.indexed) '<button type="button" class="radio${value == prefs.card ? ' on' : ''}" aria-pressed="${value == prefs.card}" ${page.action(() => setState(() => prefs.setCard(value)))}>'
+              '<span class="rd"></span><span class="rd-tx"><b>${index == 0 ? '封面' : '一句话总结'}</b></span></button>'].join()}</div></div>'
+        '<div class="card">'
+        '${section('趋势默认指标', [for (final metric in TrendSeries.metrics) metric.$1], prefs.metric, [for (final metric in TrendSeries.metrics) metric.$2], prefs.setMetric)}'
+        '${section('趋势默认粒度', core.TrendGranularity.values, prefs.granularity, ['周', '月', '年'], prefs.setGranularity)}</div>'
+        '<div class="card">${_switchMarkup(page, '曲线叠加显示', prefs.overlay, () => setState(() => prefs.setOverlay(!prefs.overlay)))}'
+        '<div class="divider"></div>${_switchMarkup(page, '日详情互动统计默认展开', prefs.statsExpanded, () => setState(() => prefs.setStatsExpanded(!prefs.statsExpanded)))}</div>';
+  }
+
+  String _switchMarkup(
+    DesignPage page,
+    String label,
+    bool enabled,
+    VoidCallback toggle,
+  ) =>
+      '<button type="button" class="swrow" role="switch" aria-checked="$enabled" ${page.action(toggle)}>'
+      '<span class="sw-tx"><b>$label</b></span><span class="sw${enabled ? ' on' : ''}"><i></i></span></button>';
+
+  String _failuresMarkup(DesignPage page) {
+    if (widget.failedDates.isEmpty) return '<p class="hint">没有待重试的日期</p>';
+    final retry = _syncing ? null : widget.onRetryDates;
+    return '<div class="list">${widget.failedDates.map((item) => '<div class="item"><div class="it-main"><b class="num">${designText(item.date)}</b>'
+            '<div class="hint">${designText(item.reason)}</div></div>'
+            '${page.button('重试', retry == null ? null : () => retry({item.date}), css: 'btn sm')}</div>').join()}</div>'
+        '${page.button('重试全部', retry == null ? null : () => retry({for (final item in widget.failedDates) item.date}), css: 'btn fill')}';
+  }
+
+  String _aboutMarkup() =>
+      '<div class="aboutcard"><b>LingLing</b><div class="ab-vers">${[('应用版本', _appVersion), ('数据库结构版本', '--'), ('规则版本', '${core.kRuleVersion}'), ('AI 提示词版本', widget.promptVersion ?? '--'), ('封面资源版本', widget.coverVersion ?? '--')].map((row) => '<div><i>${row.$1}</i><b class="num">${designText(row.$2)}</b></div>').join()}</div></div>'
+      '${_docsMarkup(_aboutSections)}';
+
+  String _rulesMarkup() =>
+      '${_docsMarkup(_ruleSections)}<div class="wxgrid">${_weatherRules.indexed.map((entry) {
+        final (index, (weather, rule)) = entry;
+        return '<div class="wxcell"><span class="wx-p num">${index + 1}</span>${designWeather(weather, size: 24)}'
+            '<span class="nm">${weatherLabel(weather)}</span><span class="rg">${designText(rule)}</span></div>';
+      }).join()}</div>${_docsMarkup(_additionalRuleSections)}';
+
+  Widget _nativeSyncCard(LingPalette palette) {
+    Widget count(String label, int days, {Key? key, bool failed = false}) =>
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(fontSize: 11, color: palette.onSurfaceVariant),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                '$days 天',
+                key: key,
+                style: TextStyle(
+                  fontFamily: palette.numberFont,
+                  fontSize: 20,
+                  fontWeight: palette.numberWeight,
+                  color: failed && days > 0
+                      ? Theme.of(context).colorScheme.error
+                      : palette.onSurface,
+                ),
+              ),
+            ],
+          ),
+        );
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: palette.space(2)),
+      child: Container(
+        key: const ValueKey('settings-sync-card'),
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          border: Border.all(color: palette.outlineVariant),
+          borderRadius: BorderRadius.circular(palette.cardRadius),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '同步状态',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Wrap(
+                        spacing: 4,
+                        children: [
+                          Text(
+                            '上次同步',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: palette.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(
+                            _lastSync ?? '暂无',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: palette.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  lingSyncTitle(widget.syncStatus),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: palette.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+              decoration: BoxDecoration(
+                color: palette.surfaceContainerLow,
+                border: Border.all(color: palette.outlineVariant),
+                borderRadius: BorderRadius.circular(palette.cardRadius * .55),
+              ),
+              child: Row(
+                children: [
+                  count(
+                    '已同步',
+                    widget.syncedDays,
+                    key: const ValueKey('settings-synced-count'),
+                  ),
+                  count(
+                    '失败天数',
+                    widget.failedDates.length,
+                    key: const ValueKey('settings-failed-count'),
+                    failed: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (_syncing) const LinearProgressIndicator(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (widget.failedDates.isNotEmpty)
+                  TextButton(
+                    onPressed: () => _open(_SettingsSection.failures),
+                    child: const Text('查看失败日期'),
+                  ),
+                const Spacer(),
+                FilledButton.icon(
+                  onPressed: _syncing ? null : widget.onSync,
+                  icon: const Icon(Icons.sync, size: 15),
+                  label: const Text('立即同步'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _home(BuildContext context, LingPalette palette) => [
+    _heading(context, '同步'),
+    _nativeSyncCard(palette),
+    if (widget.usingCache)
+      const Padding(
+        padding: EdgeInsets.all(16),
+        child: Text('当前显示本机缓存，联网后可重新同步'),
+      ),
+    if (widget.pendingWrites > 0)
+      LingSetRow(
+        label: '待回写',
+        value: '${widget.pendingWrites} 条',
+        key: const ValueKey('pending-writes'),
+      ),
+    if (widget.pendingWrites > 0)
+      TextButton(onPressed: widget.onRetryWrites, child: const Text('立即重试回写')),
+    _heading(context, '偏好'),
+    _link(
+      '主题',
+      _SettingsSection.theme,
+      Icons.palette_outlined,
+      key: const ValueKey('settings-theme'),
+      value: _themeNames[_theme],
+    ),
+    _link('显示偏好', _SettingsSection.display, Icons.tune, value: '5 项'),
+    LingSetRow(
+      key: const ValueKey('settings-visibility'),
+      label: '聊天记录可见性',
+      value: widget.visibility?.hidden == true ? '不可见' : '可见',
+      icon: widget.visibility?.hidden == true
+          ? Icons.visibility_off_outlined
+          : Icons.visibility_outlined,
+      onTap: widget.visibility == null ? null : _checkVisibility,
+    ),
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: palette.space(2)),
+      child: Text(
+        '仅本机生效，更改需要内容密码。',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ),
+    _heading(context, '说明'),
+    _link('隐私说明', _SettingsSection.privacy, Icons.lock_outline),
+    _link(
+      '封面与天气规则说明',
+      _SettingsSection.rules,
+      Icons.description_outlined,
+      key: const ValueKey('settings-封面与天气规则'),
+    ),
+    _heading(context, '其他'),
+    if (widget.onConfigure != null)
+      LingSetRow(
+        label: '后端配置',
+        onTap: widget.onConfigure,
+        icon: Icons.settings_ethernet,
+      ),
+    _link(
+      '关于',
+      _SettingsSection.about,
+      Icons.info_outline,
+      value: _displayVersion,
+    ),
+    if (widget.onLock != null)
+      LingSetRow(
+        key: const ValueKey('settings-lock'),
+        label: '锁定',
+        value: '清除免输入有效期',
+        icon: Icons.lock_outline,
+        onTap: widget.onLock,
+      ),
+  ];
+
+  Future<void> _checkVisibility() async {
+    final verified = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => VisibilityCheckPage(
+          visibility: widget.visibility!,
+          returnOnSuccess: true,
+        ),
+      ),
+    );
+    if (mounted && verified == true) _open(_SettingsSection.visibility);
+  }
+
+  Widget _heading(BuildContext context, String label) {
+    final palette = LingTheme.of(context).palette;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        palette.space(2),
+        palette.space(2),
+        palette.space(2),
+        palette.space(.5),
+      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+    );
+  }
+
+  Widget _link(
+    String label,
+    _SettingsSection section,
+    IconData icon, {
+    Key? key,
+    String? value,
+  }) {
+    return LingSetRow(
+      key: key ?? ValueKey('settings-$label'),
+      label: label,
+      value: value,
+      icon: icon,
+      onTap: () => _open(section),
+    );
+  }
+
+  Widget _themeGrid(LingPalette palette) {
+    return GridView.count(
+      crossAxisCount: 2,
+      mainAxisSpacing: palette.space(1.5),
+      crossAxisSpacing: palette.space(1.5),
+      mainAxisExtent: palette.space(22),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        for (final entry in _themeNames.entries)
+          LingThemeTile(
+            key: ValueKey('theme-${entry.key.name}'),
+            theme: entry.key,
+            title: entry.value,
+            selected: _theme == entry.key,
+            onTap: () {
+              setState(() {
+                _theme = entry.key;
+                _section = _SettingsSection.home;
+              });
+              widget.onTheme(entry.key);
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _failures() {
+    if (widget.failedDates.isEmpty) return const Text('没有待重试的日期');
+    final retry = _syncing ? null : widget.onRetryDates;
+    return LingFailedList(
+      items: widget.failedDates,
+      lastTry: _lastSync,
+      busy: _syncing,
+      onRetry: retry == null ? null : (item) => retry({item.date}),
+      onRetryAll: retry == null
+          ? null
+          : () => retry({for (final item in widget.failedDates) item.date}),
+    );
+  }
+
+  Widget _about() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const LingSetRow(label: 'LingLing', icon: Icons.favorite_border),
+      LingSetRow(label: '应用版本', value: _displayVersion),
+      if (widget.onCheckRelease != null)
+        TextButton(
+          onPressed: _checkingRelease ? null : _checkRelease,
+          child: Text(_checkingRelease ? '正在检查…' : '检查更新'),
+        ),
+      if (_releaseStatus != null) Text(_releaseStatus!),
+      if (_release != null)
+        TextButton(onPressed: _downloadRelease, child: const Text('下载新版本')),
+      const LingSetRow(label: '数据库结构版本', value: '--'),
+      const LingSetRow(label: '规则版本', value: '${core.kRuleVersion}'),
+      LingSetRow(label: 'AI 提示词版本', value: widget.promptVersion ?? '--'),
+      LingSetRow(label: '封面资源版本', value: widget.coverVersion ?? '--'),
+      const LingDocSections(sections: _aboutSections),
+    ],
+  );
+}
+
+const _appVersion = '0.1.0';
+const _aboutSections = [
+  LingDocSection(
+    title: '数据来源',
+    paragraphs: ['聊天记录和每日评估来自配置的后端。重新登录并同步，可恢复已回写的数据。'],
+  ),
+  LingDocSection(
+    title: '本地存储位置',
+    paragraphs: ['Android 的聊天缓存、待回写编辑与凭据保存在本机加密存储；Web 的显示偏好保存在当前浏览器站点存储。'],
+  ),
+];
+const _themeNames = {
+  core.Theme.PAPER_CALENDAR: '纸月历',
+  core.Theme.STAR_MAP: '星图',
+  core.Theme.COLOR_FIELD: '色域',
+  core.Theme.FROSTED_GLASS: '磨砂玻璃',
+};
+
+class _DisplayControls extends StatelessWidget {
+  const _DisplayControls({required this.preferences});
+  final DisplayPreferences preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LingTheme.of(context).palette;
+    final heading = Theme.of(context).textTheme.titleSmall;
+    return ListenableBuilder(
+      listenable: preferences,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('默认卡片状态', style: heading),
+          LingRadioRows(
+            values: core.CardState.values,
+            selected: preferences.card,
+            onChanged: preferences.setCard,
+            labels: const ['封面', '一句话总结'],
+          ),
+          const Divider(),
+          SizedBox(height: palette.space(1)),
+          Text('趋势默认指标', style: heading),
+          LingRadioRows(
+            values: [for (final metric in TrendSeries.metrics) metric.$1],
+            labels: [for (final metric in TrendSeries.metrics) metric.$2],
+            selected: preferences.metric,
+            onChanged: preferences.setMetric,
+          ),
+          Text('趋势默认粒度', style: heading),
+          SizedBox(height: palette.space(1)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: LingSegmented(
+              values: core.TrendGranularity.values,
+              selected: preferences.granularity,
+              onChanged: preferences.setGranularity,
+              labels: const ['周', '月', '年'],
+            ),
+          ),
+          SizedBox(height: palette.space(2)),
+          LingSwitchRow(
+            label: '曲线叠加显示',
+            value: preferences.overlay,
+            onChanged: preferences.setOverlay,
+          ),
+          LingSwitchRow(
+            label: '日详情互动统计默认展开',
+            value: preferences.statsExpanded,
+            onChanged: preferences.setStatsExpanded,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _privacy = [
+  LingDocSection(
+    title: '访问与凭据',
+    paragraphs: ['进入应用需输入访问密码。聊天记录可见性由独立的内容密码控制，仅影响本机展示。'],
+  ),
+  LingDocSection(
+    title: 'AI 调用',
+    paragraphs: ['评估前将手机号、身份证号、银行卡号、邮箱、详细地址和验证码替换为占位标识，聊天原文保留在自建后端。'],
+  ),
+  LingDocSection(
+    title: '用户编辑数据',
+    paragraphs: [
+      '用户编辑的总结、备注、收藏、喜好和礼物回写到自建后端，AI 评估仅接收脱敏后的聊天文本。',
+      '清除应用缓存可通过同步恢复已回写的数据。回写队列中尚未提交的编辑会随缓存一起丢失。',
+    ],
+  ),
+];
+
+String _docsMarkup(List<LingDocSection> sections) =>
+    '<div class="docs">${sections.map((section) => '<section><h4>${designText(section.title)}</h4>'
+        '${section.paragraphs.map((line) => '<p>${designText(line)}</p>').join()}</section>').join()}</div>';
+
+List<(core.WeatherType, String)> get _weatherRules {
+  const thresholds = core.RuleThresholds();
+  return [
+    (core.WeatherType.PENDING, '未同步、无消息或评估结果缺失'),
+    (core.WeatherType.FOG, '沟通比低于 ${thresholds.fogBalanceBelow}，对话偏单向'),
+    (
+      core.WeatherType.SNOW,
+      '消息少于 ${thresholds.snowMessageCountBelow} 条，且情绪分至少 ${thresholds.snowEmotionAtLeast}',
+    ),
+    for (final (low, weather) in core.WeatherService.bands)
+      (weather, '天气综合分 ≥ $low'),
+  ];
+}
+
+List<LingDocSection> get _ruleSections => [
+  LingDocSection(
+    title: '封面等级',
+    paragraphs: [
+      '封面综合分 = 亲密度 × ${core.CoverService.intimacyWeight} + 情绪分 × ${core.CoverService.emotionWeight}，四舍五入。',
+      _bands(core.CoverService.levelBands),
+      '亲密度档 ${_bands(core.CoverService.intimacyBands)}',
+      '情绪分档 ${_bands(core.CoverService.emotionBands)}',
+      '封面图由后端按日期提供。',
+    ],
+  ),
+  LingDocSection(
+    title: '天气判定',
+    paragraphs: [
+      '天气综合分 = 总分 × ${core.WeatherService.overallWeight} + 情绪分 × ${core.WeatherService.emotionWeight} + 亲密度 × ${core.WeatherService.intimacyWeight} + 沟通比 × ${core.WeatherService.balanceWeight}。',
+      '缺少沟通比时，前三项按剩余权重归一化。周、月取周期内有评估日期的天气综合分平均值，跳过雾、雪的特殊判定。',
+      '封面综合分侧重关系状态，天气综合分侧重当天体感，两者独立计算。',
+      '按以下优先级依次判断，首次命中即采用对应天气。',
+    ],
+  ),
+];
+
+Widget _rules(LingPalette palette) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      LingDocSections(sections: _ruleSections),
+      for (final (index, rule) in _weatherRules.indexed)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: WeatherIcon(rule.$1),
+          title: Text('${index + 1}. ${weatherLabel(rule.$1)}'),
+          subtitle: Text(rule.$2),
+        ),
+      SizedBox(height: palette.space(2)),
+      const LingDocSections(sections: _additionalRuleSections),
+    ],
+  );
+}
+
+const _additionalRuleSections = [
+  LingDocSection(
+    title: '沟通比',
+    paragraphs: [
+      '对等度 = 2 × 较小值 ÷ 双方之和 × 100。两值均为 0 时记为 100。',
+      '投入对等 30%、发起对等 25%、响应对等 25%、延续对等 20%。缺失分项的权重按其余分项重新分配。',
+    ],
+  ),
+  LingDocSection(
+    title: '情绪色系',
+    paragraphs: [
+      '暖黄系：开心、兴奋、调皮、骄傲、期待。粉红系：亲昵、宠溺、感动、感激、吃醋。',
+      '浅绿系：平静、治愈、释然、中性。浅蓝系：低落、难过、委屈、失望、怀念。',
+      '橙红系：生气、烦躁、焦虑、纠结。灰褐系：无聊、疲惫、冷淡、尴尬、无奈、愧疚、惊讶。',
+      '0–25 为最灰暗档，76–100 为最鲜艳档。纸月历、星图、色域、磨砂玻璃的封面蒙层分别为 15%、15%、45%、30%。',
+    ],
+  ),
+];
+
+String _bands<T extends Enum>(List<(int, T)> bands) {
+  return [
+    for (final (index, band) in bands.indexed)
+      '${band.$2.name} ${band.$1}–${index == 0 ? 100 : bands[index - 1].$1 - 1}',
+  ].reversed.join(' · ');
+}

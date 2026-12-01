@@ -1,0 +1,54 @@
+[project]
+name = "lingling-backend"
+version = "0.1.0"
+description = "LingLing 单机后端：日清单、日文件、评估结果、封面与用户资产"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165",
+    "uvicorn[standard]>=0.54",
+    "pillow>=13.0",
+    "pydantic>=2.14",
+    "argon2-cffi>=25.1",
+    "python-multipart>=0.0.20",
+    "httpx>=0.28",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    # starlette 1.10 的 TestClient 以 httpx2 为首选，缺失时回落 httpx 并告警。
+    "httpx2>=2.16",
+    "pyyaml>=6.0",
+    # 契约测试按 contracts/openapi.yaml 中的 JSON Schema 校验真实请求与响应（SYS-BACKEND-014）。
+    "jsonschema>=4.25",
+    "ruff>=0.14",
+    "mypy>=1.18",
+]
+
+[tool.uv]
+package = false
+
+# 开发机访问 pypi.org 超时，锁文件按清华镜像解析；CI 的托管 Runner 同样可达该镜像。
+# 声明在此而非环境变量里，使 `uv lock --check` 在任何机器上结论一致。
+# 改回官方源：删去本段后执行 `uv lock`。
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+# 微信导出管线（exporter/、export_wechat_daily.py 及其单测）沿用自身的代码风格，
+# 尚未纳入本后端的格式基线；纳入前先单独整理一次，避免格式化改动混入功能提交。
+extend-exclude = ["exporter", "export_wechat_daily.py", "tests/test_exporter.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

@@ -19,6 +19,6 @@ void main() {
   // then: 同一张图片重复上传不产生重复文件，幂等键由条目标识与图片内容哈希构成
   testWidgets('两步提交与离线上传', (tester) async {
     // 实现 SYS-F-013 的断言
-  }, skip: 'SYS-F-013 待实现');
+  }, skip: true);
 
 }

@@ -18,6 +18,6 @@ void main() {
   // then: 礼物详情的来源追溯显示「来源喜好已删除」
   testWidgets('删除喜好断开关联', (tester) async {
     // 实现 SYS-F-007 的断言
-  }, skip: 'SYS-F-007 待实现');
+  }, skip: true);
 
 }

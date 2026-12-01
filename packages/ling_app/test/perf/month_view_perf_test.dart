@@ -15,6 +15,6 @@ void main() {
   // then: 阈值取自性能预算文件
   test('月视图渲染预算', () {
     // 实现 SYS-B-015 的断言
-  }, skip: 'SYS-B-015 待实现');
+  }, skip: true);
 
 }

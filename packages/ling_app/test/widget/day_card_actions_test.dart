@@ -15,6 +15,6 @@ void main() {
   // then: 已收藏的日期该项显示为取消收藏
   testWidgets('动作面板项目', (tester) async {
     // 实现 SYS-C-001 的断言
-  }, skip: 'SYS-C-001 待实现');
+  }, skip: true);
 
 }

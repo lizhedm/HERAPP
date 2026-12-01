@@ -19,6 +19,6 @@ void main() {
   // then: 日详情互动统计默认展开开关决定统计区的初始折叠状态
   testWidgets('显示偏好五项生效', (tester) async {
     // 实现 SYS-H-005 的断言
-  }, skip: 'SYS-H-005 待实现');
+  }, skip: true);
 
 }

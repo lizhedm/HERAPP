@@ -22,7 +22,7 @@
   "then": [
    "结果等于 亲密度×0.6 + 情绪分×0.4 四舍五入取整",
    "亲密度 90、情绪分 82 得 87",
-   "权重不含总分，总分变化不影响封面选图"
+   "权重不含总分；封面等级只用于规则说明页与高光快照，不参与选图"
   ],
   "oracle": {
    "fn": "cover_score",
@@ -339,368 +339,14 @@
   "testId": "packages/ling_core/test/cover_test.dart::情绪档端点"
  },
  {
-  "id": "SYS-RULE-014",
-  "title": "池内变体由档位中值差决定，5×4 查找表的 20 个格子逐一对应",
-  "req": [
-   "REQ-16-33"
-  ],
-  "reqSection": [
-   "5.2"
-  ],
-  "screens": [
-   "C1",
-   "H5"
-  ],
-  "layer": "rule",
-  "priority": "P0",
-  "given": [
-   "一组亲密度档与情绪档"
-  ],
-  "when": [
-   "按中值差 gap = 亲密度档中值 − 情绪档中值 判定变体"
-  ],
-  "then": [
-   "gap ≤ −25 得 V1，−25 < gap < 0 得 V2，0 ≤ gap < 25 得 V3，gap ≥ 25 得 V4",
-   "20 个档位组合各命中唯一变体，与需求 5.2 的查找表逐格一致"
-  ],
-  "oracle": {
-   "fn": "cover_variant",
-   "cases": [
-    {
-     "args": [
-      "D1",
-      "E1"
-     ],
-     "expect": "V2"
-    },
-    {
-     "args": [
-      "D1",
-      "E2"
-     ],
-     "expect": "V1"
-    },
-    {
-     "args": [
-      "D1",
-      "E3"
-     ],
-     "expect": "V1"
-    },
-    {
-     "args": [
-      "D1",
-      "E4"
-     ],
-     "expect": "V1"
-    },
-    {
-     "args": [
-      "D2",
-      "E1"
-     ],
-     "expect": "V3"
-    },
-    {
-     "args": [
-      "D2",
-      "E2"
-     ],
-     "expect": "V2"
-    },
-    {
-     "args": [
-      "D2",
-      "E3"
-     ],
-     "expect": "V1"
-    },
-    {
-     "args": [
-      "D2",
-      "E4"
-     ],
-     "expect": "V1"
-    },
-    {
-     "args": [
-      "D3",
-      "E1"
-     ],
-     "expect": "V4"
-    },
-    {
-     "args": [
-      "D3",
-      "E2"
-     ],
-     "expect": "V3"
-    },
-    {
-     "args": [
-      "D3",
-      "E3"
-     ],
-     "expect": "V2"
-    },
-    {
-     "args": [
-      "D3",
-      "E4"
-     ],
-     "expect": "V1"
-    },
-    {
-     "args": [
-      "D4",
-      "E1"
-     ],
-     "expect": "V4"
-    },
-    {
-     "args": [
-      "D4",
-      "E2"
-     ],
-     "expect": "V4"
-    },
-    {
-     "args": [
-      "D4",
-      "E3"
-     ],
-     "expect": "V3"
-    },
-    {
-     "args": [
-      "D4",
-      "E4"
-     ],
-     "expect": "V2"
-    },
-    {
-     "args": [
-      "D5",
-      "E1"
-     ],
-     "expect": "V4"
-    },
-    {
-     "args": [
-      "D5",
-      "E2"
-     ],
-     "expect": "V4"
-    },
-    {
-     "args": [
-      "D5",
-      "E3"
-     ],
-     "expect": "V4"
-    },
-    {
-     "args": [
-      "D5",
-      "E4"
-     ],
-     "expect": "V3"
-    }
-   ]
-  },
-  "testId": "packages/ling_core/test/cover_test.dart::池内变体查找表"
- },
- {
-  "id": "SYS-RULE-015",
-  "title": "穷举全部整数输入得到 18 个可达子池，不可达子池恰为 L1V4 与 L5V1",
-  "req": [
-   "REQ-16-33"
-  ],
-  "reqSection": [
-   "5.2"
-  ],
-  "screens": [
-   "H5"
-  ],
-  "layer": "rule",
-  "priority": "P0",
-  "given": [
-   "亲密度与情绪分各取 0-100 的全部整数，共 10201 组输入"
-  ],
-  "when": [
-   "对每组输入求 (封面等级, 池内变体)"
-  ],
-  "then": [
-   "可达子池共 18 个，对应 90 张实际出图",
-   "不可达子池恰为 (L1, V4) 与 (L5, V1)，因综合关系分由亲密度与情绪分推导，这两组在算术上无法成立",
-   "资源池寻址共 20 个子池 100 个槽位，可达性由本断言锁定"
-  ],
-  "oracle": {
-   "fn": "reachable_subpools",
-   "exhaustive": "cover_reachability"
-  },
-  "testId": "packages/ling_core/test/cover_test.dart::子池可达性穷举"
- },
- {
-  "id": "SYS-RULE-016",
-  "title": "同一日期在同一档位组合下稳定取到同一张封面图",
-  "req": [
-   "REQ-16-33"
-  ],
-  "reqSection": [
-   "5.2"
-  ],
-  "screens": [
-   "B3",
-   "C1"
-  ],
-  "layer": "rule",
-  "priority": "P0",
-  "given": [
-   "亲密度 90、情绪分 82，日期为 2026-11-11"
-  ],
-  "when": [
-   "反复执行封面选图"
-  ],
-  "then": [
-   "assetKey 恒为 cover/L5/V3/4",
-   "索引由 FNV-1a 32 位哈希对子池张数取模得出，跨进程、跨设备结果一致",
-   "不同日期在同一子池内轮换到不同索引"
-  ],
-  "oracle": {
-   "fn": "select_cover",
-   "cases": [
-    {
-     "args": [
-      90,
-      82,
-      "2026-11-11"
-     ],
-     "expect": {
-      "level": "L5",
-      "variant": "V3",
-      "assetKey": "cover/L5/V3/4",
-      "reachable": true
-     }
-    },
-    {
-     "args": [
-      90,
-      82,
-      "2026-01-01"
-     ],
-     "expect": {
-      "level": "L5",
-      "variant": "V3",
-      "assetKey": "cover/L5/V3/3",
-      "reachable": true
-     }
-    },
-    {
-     "args": [
-      90,
-      82,
-      "2026-11-24"
-     ],
-     "expect": {
-      "level": "L5",
-      "variant": "V3",
-      "assetKey": "cover/L5/V3/1",
-      "reachable": true
-     }
-    },
-    {
-     "args": [
-      0,
-      0,
-      "2026-01-01"
-     ],
-     "expect": {
-      "level": "L1",
-      "variant": "V2",
-      "assetKey": "cover/L1/V2/3",
-      "reachable": true
-     }
-    },
-    {
-     "args": [
-      100,
-      100,
-      "2026-01-01"
-     ],
-     "expect": {
-      "level": "L5",
-      "variant": "V3",
-      "assetKey": "cover/L5/V3/3",
-      "reachable": true
-     }
-    }
-   ]
-  },
-  "testId": "packages/ling_core/test/cover_test.dart::日期哈希稳定选图"
- },
- {
-  "id": "SYS-RULE-017",
-  "title": "FNV-1a 哈希对固定输入给出固定值，Dart 与 Python 结果一致",
-  "req": [
-   "REQ-16-33"
-  ],
-  "reqSection": [
-   "5.2"
-  ],
-  "screens": [],
-  "layer": "rule",
-  "priority": "P0",
-  "given": [
-   "一组日期字符串"
-  ],
-  "when": [
-   "执行 stableHash"
-  ],
-  "then": [
-   "空串得 FNV-1a 偏移基准 2166136261",
-   "固定日期得固定 32 位无符号整数",
-   "Dart 实现与本参考实现对同一输入得出同一数值"
-  ],
-  "oracle": {
-   "fn": "stable_hash",
-   "cases": [
-    {
-     "args": [
-      ""
-     ],
-     "expect": 2166136261
-    },
-    {
-     "args": [
-      "2026-01-01"
-     ],
-     "expect": 2049302883
-    },
-    {
-     "args": [
-      "2026-11-11"
-     ],
-     "expect": 1830542489
-    },
-    {
-     "args": [
-      "2026-11-24"
-     ],
-     "expect": 35190161
-    }
-   ]
-  },
-  "testId": "packages/ling_core/test/cover_test.dart::稳定哈希跨语言一致"
- },
- {
   "id": "SYS-COVER-001",
-  "title": "封面情绪蒙层不透明度按主题取 4 个固定值",
+  "title": "封面情绪蒙层不透明度按主题取 4 个固定值，透明区域露出卡片底色",
   "req": [
-   "REQ-16-32"
+   "REQ-16-32",
+   "REQ-16-60"
   ],
   "reqSection": [
-   "5.3",
+   "5.2",
    "11.2"
   ],
   "screens": [
@@ -710,48 +356,50 @@
   "layer": "widget",
   "priority": "P1",
   "given": [
-   "日卡片处于封面状态，评估成功且情绪色系已确定"
+   "日卡片处于封面状态，封面图已缓存且含透明区域"
   ],
   "when": [
    "依次切换纸月历、星图、色域、磨砂玻璃四套主题"
   ],
   "then": [
-   "四套主题均展示封面图，情绪色块以蒙层叠加在封面图之上",
+   "四套主题均展示封面图，评估成功的日期叠加情绪色蒙层",
    "不透明度依次为 15%、15%、45%、30%",
-   "封面等级与池内变体的选图结果在四套主题下保持一致"
+   "封面图透明区域露出当前主题的卡片底色",
+   "评估状态为 PENDING、RUNNING、FAILED 的日期不叠加蒙层，STALE 日期按上次成功评估的情绪叠加"
   ],
   "testId": "packages/ling_app/test/widget/cover_overlay_test.dart::主题蒙层不透明度"
  },
  {
   "id": "SYS-COVER-002",
-  "title": "不可达子池命中时回落到占位图并记录告警",
+  "title": "封面图缺失、下载失败或损坏时展示主题浅色占位块",
   "req": [
-   "REQ-16-33"
+   "REQ-16-60"
   ],
   "reqSection": [
    "5.2"
   ],
   "screens": [
-   "C1"
+   "C1",
+   "C3"
   ],
-  "layer": "service",
+  "layer": "widget",
   "priority": "P1",
   "given": [
-   "封面寻址因资源缺失或档位组合异常落到不可达子池"
+   "某日期有封面分配，本地封面图未下载、下载失败或文件损坏"
   ],
   "when": [
-   "请求封面图"
+   "月视图渲染该日卡片的封面状态"
   ],
   "then": [
-   "返回占位图 cover/placeholder，日卡片保持可渲染",
-   "记录一条告警日志，内容含等级与变体",
-   "穷举回归测试保证正常输入不会走到该分支"
+   "图片位展示当前主题的浅色占位块，不带文字与错误提示",
+   "日期、天气图标、天气分数、情绪图标与角标照常展示",
+   "下次同步补拉成功后卡片替换为封面图"
   ],
-  "testId": "packages/ling_app/test/service/cover_service_test.dart::不可达子池占位回落"
+  "testId": "packages/ling_app/test/widget/cover_placeholder_test.dart::缺图占位与补拉"
  },
  {
   "id": "SYS-COVER-003",
-  "title": "封面资源清单与寻址表在构建期校验一致",
+  "title": "后端启动时派生保留透明通道的 WebP，按日期分配封面",
   "req": [
    "REQ-16-33"
   ],
@@ -759,19 +407,55 @@
    "5.2"
   ],
   "screens": [],
-  "layer": "integration",
-  "priority": "P1",
+  "layer": "backend",
+  "priority": "P0",
   "given": [
-   "assets/cover/manifest.json 声明每个子池的图片张数"
+   "backend/images/default.png 存在，同步区间内有消息日期与零消息日期"
   ],
   "when": [
-   "执行构建期资源校验"
+   "启动后端，请求 GET /v1/covers?from&to 与 GET /v1/covers/{coverId}，随后替换原图并执行巡检"
   ],
   "then": [
-   "18 个可达子池在清单中均有记录且张数大于 0",
-   "清单中出现寻址表以外的子池时校验失败",
-   "coverPoolVersion 与 ruleVersion 独立，替换美术资源不触发派生缓存重算"
+   "启动完成后派生文件已存在，请求路径不重新编码",
+   "分配表只含有消息的日期，本期 coverId 均为 default",
+   "封面图为长边 1080 像素的 WebP，保留透明通道",
+   "响应头 ETag 等于分配表中的 contentHash，带 If-None-Match 时返回 304",
+   "替换原图后巡检派生新文件、删除旧文件，contentHash 与 coverVersion 均变化",
+   "原图为 LFS 指针文本时 /v1/health 报告封面原图不可解码",
+   "不存在的 coverId 返回 404，缺少令牌返回 401"
   ],
-  "testId": "packages/ling_app/integration_test/cover_manifest_test.dart::资源清单一致性"
+  "testId": "backend/tests/test_covers.py::封面分配与派生"
+ },
+ {
+  "id": "SYS-COVER-004",
+  "title": "同步预取封面图，按内容哈希缓存且不参与条目图片淘汰",
+  "req": [
+   "REQ-16-33",
+   "REQ-16-60"
+  ],
+  "reqSection": [
+   "5.2",
+   "3.12"
+  ],
+  "screens": [
+   "A1",
+   "C1"
+  ],
+  "layer": "integration",
+  "priority": "P0",
+  "given": [
+   "测试后端为 30 个有消息的日期分配同一张封面图"
+  ],
+  "when": [
+   "执行一次同步，随后替换后端原图再同步一次"
+  ],
+  "then": [
+   "首次同步只下载一张封面图，30 个日期共用同一份本地文件",
+   "原图替换后第二次同步下载新图，删除不再被引用的旧图",
+   "条目图片缓存超过 200 MB 触发淘汰时封面图不被删除",
+   "封面图下载失败不写入 SyncState.failedDates，同步结果状态不变",
+   "清除缓存后封面图被清空，随即单独请求封面分配并重新下载，不等待下一次同步"
+  ],
+  "testId": "packages/ling_app/integration_test/cover_sync_test.dart::封面预取与哈希缓存"
  }
 ]

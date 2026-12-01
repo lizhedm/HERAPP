@@ -18,6 +18,6 @@ void main() {
   // then: 天气、封面与趋势聚合结果不变
   testWidgets('时区基准权威性', (tester) async {
     // 实现 SYS-D-004 的断言
-  }, skip: 'SYS-D-004 待实现');
+  }, skip: true);
 
 }

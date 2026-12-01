@@ -1,0 +1,231 @@
+/* ===========================================================
+   设备外框 + 三档断点的 App shell 布局
+   手机 390×844 · 平板 834×1112 (master-detail) · 桌面 1280×800 (NavigationRail)
+   =========================================================== */
+
+.device{
+  background:var(--bg); color:var(--on-surface);
+  font-family:var(--font-body);
+  display:flex; flex-direction:column; overflow:hidden;
+  position:relative;
+  /* content-box 是<b>刻意</b>覆盖 app.css 的全局 *{box-sizing:border-box}。
+     --w-phone 是 390，指的是 Flutter 拿到的那 390 个逻辑像素；
+     机身边框是围在屏幕<b>外面</b>的塑料，不该从画布里扣。
+     之前 border-box + border:9px 让真实画布只有 372 —— 整整少 18px，
+     而这 18px 一路传导到卡片宽度上：量出来单卡 159px，真机是 173.5px。
+     等于所有断点下的设计稿都比真机窄一截，照着它定的字号、行数、
+     截断阈值到了真机上全都偏。桌面断点只差 2px 不易察觉，手机差 18px。
+     换成 content-box 后 offsetWidth = 390+18 = 408，fit() 拿它算缩放
+     正好对应「含边框的整台机器」，缩放逻辑不用改。 */
+  box-sizing:content-box;
+}
+.device *{box-sizing:border-box}
+
+.device[data-d="phone"]{
+  width:var(--w-phone); height:var(--h-phone);
+  border-radius:42px; border:9px solid oklch(14% .01 265);
+  box-shadow:0 0 0 1.5px oklch(42% .01 265), 0 28px 70px oklch(10% .02 265 / .55);
+}
+.device[data-d="tablet"]{
+  width:var(--w-tablet); height:var(--h-tablet);
+  border-radius:26px; border:11px solid oklch(14% .01 265);
+  box-shadow:0 0 0 1.5px oklch(42% .01 265), 0 28px 70px oklch(10% .02 265 / .55);
+}
+.device[data-d="desktop"]{
+  width:var(--w-desktop); height:var(--h-desktop);
+  border-radius:12px; border:1px solid oklch(42% .01 265);
+  box-shadow:0 26px 64px oklch(10% .02 265 / .5);
+}
+
+/* ---------- 状态栏 / 窗口栏 ---------- */
+.statusbar{
+  flex:0 0 auto; display:flex; justify-content:space-between; align-items:center;
+  padding:12px 26px 4px; font:500 11.5px var(--font-num); color:var(--on-surface);
+  letter-spacing:.02em;
+}
+.statusbar .sb-r{display:flex; gap:5px; align-items:center; opacity:.8}
+.sb-pill{width:17px; height:9px; border:1.2px solid currentColor; border-radius:2.5px; position:relative}
+.sb-pill::after{content:""; position:absolute; inset:1.4px; right:5px; background:currentColor; border-radius:1px}
+.device[data-d="desktop"] .statusbar{
+  padding:9px 14px; background:var(--surf-c-low); border-bottom:1px solid var(--outline-var);
+  justify-content:flex-start; gap:7px;
+}
+.win-dot{width:10px; height:10px; border-radius:50%; background:var(--outline)}
+.win-dot:nth-child(1){background:oklch(66% .19 25)}
+.win-dot:nth-child(2){background:oklch(78% .15 85)}
+.win-dot:nth-child(3){background:oklch(72% .16 150)}
+.win-title{margin-left:12px; font-size:11.5px; color:var(--on-surface-var)}
+
+/* ---------- app 主体 ---------- */
+.app{flex:1 1 auto; min-height:0; display:flex; overflow:hidden}
+.pane{flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden}
+
+/* 平板/桌面 master-detail
+   master 宽度由「2 列卡片 + 插画要看得清」反推：单卡不应小于手机上的 ~170px，
+   故 master ≥ 170×2 + gap 11 + padding 32 ≈ 383。原先 404/470 配 2 列后
+   实测单卡只有 100px —— 插画在那个尺寸上没有意义。 */
+.pane-master{flex:0 0 var(--master-w, 420px); border-right:1px solid var(--outline-var)}
+.pane-detail{flex:1 1 auto; min-width:0; background:var(--surf-c-low)}
+.device[data-d="tablet"]{--master-w:424px}
+.device[data-d="desktop"]{--master-w:560px}
+
+/* ---------- 顶部 AppBar ---------- */
+.appbar{
+  flex:0 0 auto; padding:10px 18px 12px; display:flex; align-items:center; gap:12px;
+  background:var(--surface); border-bottom:1px solid var(--outline-var);
+  position:relative; z-index:3;
+}
+.appbar.large{flex-direction:column; align-items:stretch; gap:7px; padding:12px 18px 14px}
+.ab-row{display:flex; align-items:center; gap:11px}
+.ab-ttl{
+  font:var(--display-weight) 19px/1.2 var(--font-display);
+  letter-spacing:var(--display-tracking); margin:0; flex:1 1 auto; min-width:0;
+}
+.ab-ttl.xl{font-size:27px}
+.ab-sub{font-size:11.5px; color:var(--on-surface-var); margin:0}
+.iconbtn{
+  /* 视觉 38px、命中区 44px。M3 与 HIG 都把「看起来多大」和「能点多大」
+     分成两件事：AppBar 上并排三个 44px 的实心圆会把标题挤掉，
+     所以视觉保持 38，用伪元素把命中区撑到 44。
+     Flutter 侧对应 IconButton 默认行为（视觉 24 图标 + 48 touch target）。 */
+  flex:0 0 auto; width:38px; height:38px; display:grid; place-items:center;
+  border-radius:50%; border:0; background:transparent; color:var(--on-surface-var);
+  cursor:pointer; font-size:15px; line-height:1; position:relative;
+}
+.iconbtn::after{
+  content:""; position:absolute; top:50%; left:50%; width:44px; height:44px;
+  transform:translate(-50%,-50%);
+}
+.iconbtn:hover{background:var(--surf-c)}
+.iconbtn.boxed{border:var(--card-border); border-radius:calc(var(--r-card) * .5); background:var(--surface)}
+
+/* ---------- 可滚动内容区 ---------- */
+.content{
+  flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:14px 18px 22px; display:flex; flex-direction:column; gap:14px;
+  /* 滚动条<b>浮</b>在内容上，不占布局宽度 —— 对应 Flutter 的 Scrollbar：
+     它画在 Stack 上层，ListView 的可用宽度不会因为出现滚动条而变窄。
+     原先这里写 scrollbar-width:thin，Chromium 会忽略下面的 7px 规则、
+     按自己的 thin 档<b>预留 11px 布局宽</b>（实测 offsetWidth 372 / clientWidth 361）。
+     那 11px 又被 2 列平摊，每张卡再少 5.5px，且只在内容够长时才出现 ——
+     同一屏滚不滚动卡片宽度还不一样，这是原型自己的产物，真机没有。
+     scrollbar-width:none 配 ::-webkit-scrollbar{width:0} 把它移出布局流，
+     再用 .content:hover 时的半透明轨道保留「这里能滚」的可见性。 */
+  scrollbar-width:none;
+}
+.content::-webkit-scrollbar{width:0; height:0}
+/* 没有可见滚动条是<b>对的</b>，不是遗漏：
+   CSS 没有办法让经典滚动条变成不占布局的 overlay（scrollbar-gutter
+   只能控制「是否预留」，不能控制「是否浮起」），二者只能选一个。
+   选不占布局，因为「卡片宽度」是这份设计稿要交付的数字，
+   不能让它随着某屏内容长短浮动 5.5px。
+   滚动可见性由内容本身承担 —— 卡片墙在视口下边缘<b>半截裁开</b>，
+   这正是 Flutter 里 ListView 的真实样子，也是移动端通行的滚动暗示。 */
+.content.flush{padding-left:0; padding-right:0}
+.content.tight{gap:9px}
+
+/* ---------- 底部 NavigationBar（手机） ---------- */
+.navbar{
+  flex:0 0 auto; display:flex; background:var(--nav-bg);
+  border-top:1px solid var(--outline-var); padding:7px 4px 9px;
+}
+.navbar>button{
+  flex:1; appearance:none; border:0; background:transparent; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  color:var(--on-surface-var); padding:2px 0 0; min-height:48px; justify-content:center;
+}
+.nav-ic{
+  width:46px; height:28px; display:grid; place-items:center; border-radius:999px;
+  font-size:14.5px; line-height:1; transition:background .18s;
+}
+.navbar>button.on .nav-ic{background:var(--nav-ind); color:var(--on-primary-con)}
+.navbar>button.on{color:var(--on-surface); font-weight:600}
+.navbar>button span:last-child{font-size:10.5px; letter-spacing:.01em}
+.navbar-home{height:4px; width:116px; margin:0 auto 5px; border-radius:3px; background:var(--on-surface); opacity:.26}
+
+/* ---------- NavigationRail（桌面） ---------- */
+.rail-nav{
+  flex:0 0 78px; display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:14px 0; background:var(--nav-bg); border-right:1px solid var(--outline-var);
+}
+.rail-nav>button{
+  width:100%; appearance:none; border:0; background:transparent; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:4px; padding:7px 0;
+  color:var(--on-surface-var); font-size:10.5px;
+}
+.rail-nav>button .nav-ic{width:52px; height:31px}
+.rail-nav>button.on .nav-ic{background:var(--nav-ind); color:var(--on-primary-con)}
+.rail-nav>button.on{color:var(--on-surface); font-weight:600}
+.rail-brand{
+  width:38px; height:38px; border-radius:11px; margin-bottom:12px;
+  display:grid; place-items:center; background:var(--primary); color:var(--on-primary);
+  font:700 15px var(--font-display);
+}
+/* 平板的 NavigationRail：窄一档，但<b>保留文字标签</b>。
+   原先这里写的是 font-size:0 做「仅图标」紧凑版，是错的，两个原因：
+   1 五个目的地里「时间墙」和「回忆」都是「过去的内容」，光靠图标分不出来
+     —— M3 的指引也是 4 个以上目的地就该带标签（labelType: all）
+   2 仅图标的 rail 在 M3 里靠 hover tooltip 补信息，而平板是触摸设备，
+     没有 hover。等于把唯一的补偿手段也拿掉了，只剩五个猜谜图标
+   顺带 font-size:0 本身是个 hack：文字还在无障碍树里但量出来是 0x0，
+   「看得见的尺寸」和「读得到的内容」不一致，通用渲染审计就是这么抓到它的。
+   834 宽让出 72px 给 rail，master-detail 比原来只少 8px，换来可认的导航。 */
+.device[data-d="tablet"] .rail-nav{flex-basis:72px}
+/* 标签沿用手机 navbar 与桌面 rail 的同一档 10.5px，不另起一档：
+   平板比手机宽，字反而更小说不通；而且同一个标签在三个断点上
+   换三种字号，等于三套规格，开发侧要写三条分支。 */
+.device[data-d="tablet"] .rail-nav>button{font-size:10.5px; gap:3px}
+.device[data-d="tablet"] .rail-nav>button .nav-ic{width:46px; height:30px}
+.device[data-d="tablet"] .rail-brand{width:34px; height:34px; border-radius:10px; margin-bottom:10px}
+
+/* ---------- 8pt 网格叠加（Tweaks） ----------
+   挂在 .device 上而非 .app，让 .app 保持无定位，
+   这样内部的 .scrim / .fab 以 .device 为参照，与 Flutter 的
+   Overlay / showModalBottomSheet 覆盖整屏的行为一致 */
+.device.showgrid::after{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:60;
+  background:
+    repeating-linear-gradient(to right, oklch(60% .2 25 / .15) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(to bottom, oklch(60% .2 25 / .15) 0 1px, transparent 1px 8px);
+}
+
+/* ---------- Flutter widget 标注（Tweaks） ---------- */
+.wspec{display:none}
+.device.showspec .wspec{
+  display:inline-block; font:500 8.5px/1.4 "IBM Plex Mono",monospace;
+  background:oklch(52% .2 258); color:#fff; padding:0 3px; border-radius:2px;
+  vertical-align:2px; margin-left:5px; white-space:nowrap;
+}
+.device.showspec .wspec.abs{
+  position:absolute; top:3px; right:3px; margin:0; z-index:40; opacity:.92;
+}
+
+/* ---------- 整页态在宽屏下居中（A1-A6 / A9） ----------
+   这些屏没有第二栏可放。强行 master-detail 会空着半屏，
+   比单栏更糟。改为居中定宽，宽度取手机断点的内容宽度，
+   让字号与行长在三个断点下保持一致的阅读节奏。 */
+.pane-center{
+  flex:1 1 auto; min-width:0; display:grid; place-items:center;
+  background:var(--surf-c-low); padding:28px;
+}
+.pane-center .centerbox{
+  width:100%; max-width:452px; min-height:0; max-height:100%;
+  display:flex; flex-direction:column; overflow-y:auto;
+  background:var(--surface); border:var(--card-border); border-radius:var(--r-card);
+  box-shadow:var(--elev-2); padding:12px 0;
+}
+.pane-center .fullerr,.pane-center .boot{padding-left:30px; padding-right:30px}
+[data-theme="COLOR_FIELD"] .pane-center .centerbox{border-radius:0; box-shadow:4px 4px 0 var(--on-surface)}
+[data-theme="FROSTED_GLASS"] .pane-center{background:transparent}
+[data-theme="FROSTED_GLASS"] .pane-center .centerbox{
+  background:oklch(100% 0 0 / .15); border-color:oklch(100% 0 0 / .3);
+  -webkit-backdrop-filter:blur(26px) saturate(1.7); backdrop-filter:blur(26px) saturate(1.7);
+}
+
+/* 表单在宽屏下的右栏：表单底栏要贴在右栏底部，不跟着内容滚 */
+.pane-form{display:flex; flex-direction:column}
+.pane-form .content{flex:1 1 auto; min-height:0}
+.pane-form .formfoot{flex:0 0 auto}
+
+/* 手机下表单底栏同理：在 content 之后、navbar 之前 */
+.device[data-d="phone"] .pane{position:relative}

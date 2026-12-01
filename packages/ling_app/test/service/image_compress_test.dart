@@ -17,6 +17,6 @@ void main() {
   // then: 非 JPEG、PNG、HEIC、WebP 的文件在选择阶段即被拒绝并给出格式提示
   test('裁剪与压缩口径', () {
     // 实现 SYS-F-012 的断言
-  }, skip: 'SYS-F-012 待实现');
+  }, skip: true);
 
 }

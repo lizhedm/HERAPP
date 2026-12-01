@@ -15,6 +15,6 @@ void main() {
   // then: 阈值取自性能预算文件
   test('同步内存预算', () {
     // 实现 SYS-PERF-002 的断言
-  }, skip: 'SYS-PERF-002 待实现');
+  }, skip: true);
 
 }

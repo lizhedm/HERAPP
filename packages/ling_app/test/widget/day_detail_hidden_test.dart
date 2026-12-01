@@ -16,6 +16,6 @@ void main() {
   // then: 日卡片总结态显示「内容已隐藏」，封面态照常展示封面图与分数
   testWidgets('不可见日详情呈现', (tester) async {
     // 实现 SYS-H-014 的断言
-  }, skip: 'SYS-H-014 待实现');
+  }, skip: true);
 
 }

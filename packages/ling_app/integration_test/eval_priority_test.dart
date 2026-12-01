@@ -15,9 +15,9 @@ void main() {
   // when: 进入该日期的日详情
   // then: 该日期立即触发单日评估，优先级高于队列剩余任务
   // then: 日详情展示评估中状态
-  // then: 评估完成后封面、天气、情绪、总结一次性落定
+  // then: 评估完成后封面等级、情绪蒙层、天气、情绪、总结一次性落定
   testWidgets('单日评估抢占', (tester) async {
     // 实现 SYS-BACKEND-003 的断言
-  }, skip: 'SYS-BACKEND-003 待实现');
+  }, skip: true);
 
 }

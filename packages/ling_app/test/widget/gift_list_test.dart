@@ -15,6 +15,6 @@ void main() {
   // then: 两套文案与按钮各自独立
   testWidgets('礼物空状态区分', (tester) async {
     // 实现 SYS-F-027 的断言
-  }, skip: 'SYS-F-027 待实现');
+  }, skip: true);
 
 }

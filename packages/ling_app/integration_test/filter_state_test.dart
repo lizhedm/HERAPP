@@ -18,6 +18,6 @@ void main() {
   // then: 点击重置筛选清空该作用域的全部条件
   testWidgets('筛选跨会话保留', (tester) async {
     // 实现 SYS-F-010 的断言
-  }, skip: 'SYS-F-010 待实现');
+  }, skip: true);
 
 }

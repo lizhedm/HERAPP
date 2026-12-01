@@ -19,7 +19,7 @@ void main() {
   // then: 回写成功后以后端返回的更新时刻覆盖本地记录
   testWidgets('编辑入队与提交', (tester) async {
     // 实现 SYS-A-018 的断言
-  }, skip: 'SYS-A-018 待实现');
+  }, skip: true);
 
   // SYS-A-019 [P0] 离线编辑显示待同步标识并在联网后自动提交
   // 需求 REQ-16-46 / 章节 3.11
@@ -31,6 +31,6 @@ void main() {
   // then: 提交成功后「待同步」标识消失
   testWidgets('离线编辑与自动提交', (tester) async {
     // 实现 SYS-A-019 的断言
-  }, skip: 'SYS-A-019 待实现');
+  }, skip: true);
 
 }

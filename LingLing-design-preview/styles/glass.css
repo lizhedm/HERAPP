@@ -1,0 +1,277 @@
+/* ===========================================================
+   方案 04 · 磨砂玻璃 Vitreous
+   Apple HIG「Materials」的落地实现。只在 [data-theme="FROSTED_GLASS"] 下生效。
+   核心：玻璃不是一个滤镜，是「厚度 + 镜面边 + vibrancy」三件事的合成。
+   =========================================================== */
+
+/* ---------- 壁纸层：玻璃必须有可透视的底 ----------
+   壁纸不是装饰图，是本月情绪分布的可视化：三团柔光的色相由 JS 按
+   当月出现频次最高的三个情绪色系注入，换月份壁纸就跟着变。 */
+[data-theme="FROSTED_GLASS"] .device{
+  background:var(--bg); background-attachment:local;
+}
+[data-theme="FROSTED_GLASS"] .device::before{
+  /* 细颗粒：纯 CSS 渐变在大面积会有 banding，叠一层极淡噪点压掉 */
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+[data-theme="FROSTED_GLASS"] .statusbar,
+[data-theme="FROSTED_GLASS"] .navbar,
+[data-theme="FROSTED_GLASS"] .navbar-home{position:relative; z-index:1}
+/* .app 只要 position:relative，不要 z-index ——
+   这里要解决的只是「.device::before 噪点层(absolute, z=0) 会盖住非定位的在流内容」，
+   而定位元素在 z-index:auto 下按树序绘制、::before 算 .device 的首个子节点，
+   所以单给 position:relative 就已经压在噪点之上，不需要 z-index。
+   给了 z-index:1 的代价是 .app 变成层叠上下文，把内部所有 z-index 关进笼子：
+   长按态的 .daycard.sel{z-index:41} 就再也越不过 .device 上的暗罩(z=40) ——
+   实测磨砂玻璃方案下被长按的卡片连选中框一起被罩住，而另外三个方案正常，
+   差别仅仅是这一条 z-index。这种「碰巧能用」的层叠依赖必须拆掉。 */
+[data-theme="FROSTED_GLASS"] .app{position:relative}
+
+/* ---------- 材质基类 ----------
+   -webkit-backdrop-filter 保留：Safari / WebKit 仍需前缀，这是目标平台之一 */
+/* ⚠ 性能预算（实测得出的设计约束，不是实现细节）
+   最初把玻璃给了每张日卡片与每个角标，一屏实测 78 层 backdrop-filter。
+   Flutter 的 BackdropFilter 每层触发一次离屏合成，78 层在低端 Android 上必然掉帧。
+   改为「玻璃只给界面骨架（chrome），不给内容（content）」：
+     骨架 —— AppBar / 导航 / 浮层 / 顶栏 / Tabs / FAB，数量固定，一屏 ≤ 8 层
+     内容 —— 日卡片与角标改用半透明实色 + 高光边，视觉上仍是玻璃，但零模糊
+   这同时是更好的设计：31 张卡片各自模糊一次，底层壁纸被糊 31 遍反而脏。
+
+   第二次复发（F11 筛选屏实测 39 层）：我后来给 chip / btn / input / bub /
+   导航选中药丸 都加了模糊。它们看着「数量固定」，其实都随数据增长 ——
+   F11 一屏 25 个 chip 就是 25 次离屏合成。
+   教训：判断一个元素能不能开玻璃，不看它当前有几个，看它的数量是否由数据决定。
+   现在只有五类开玻璃，全部是每屏至多一个的骨架：
+     appbar / monthbar / chartbox / fab / tabs / sheet / dialog / navbar / rail-nav / scrim
+   并且：已经坐在玻璃上的元素一律不再开玻璃（模糊已模糊过的像素没有视觉收益）。 */
+[data-theme="FROSTED_GLASS"] .appbar,
+[data-theme="FROSTED_GLASS"] .monthbar,
+[data-theme="FROSTED_GLASS"] .chartbox,
+[data-theme="FROSTED_GLASS"] .fab{
+  -webkit-backdrop-filter:var(--mat-regular);
+  backdrop-filter:var(--mat-regular);
+}
+[data-theme="FROSTED_GLASS"] .tabs{
+  -webkit-backdrop-filter:var(--mat-thin); backdrop-filter:var(--mat-thin);
+}
+/* 最厚一档给需要彻底隔断底层的浮层与常驻导航。
+   ⚠ 这份名单必须覆盖<b>所有</b>浮层形态，漏一个就等于那个形态没有玻璃。
+   原先只写了 .sheet / .dialog —— 而这两个是<b>手机</b>的浮层形态。
+   平板与桌面用的是锚定菜单 .menu 和常驻侧板 .sidepanel，两者都不在名单里，
+   于是拿到了「半透明但不模糊」的最坏组合：
+     .menu      alpha .52，且<b>没有 scrim</b> —— 直接压在日卡片墙上，
+                底下的卡片清晰透上来，和菜单文字叠在一起
+     .sidepanel alpha .34 —— 非模态是对的（列表要保持可见），
+                但 .34 等于让列表<b>穿过</b>面板正文
+   半透明的前提是底层被模糊掉；只要半透明、不模糊，就是「重影」而不是「玻璃」。
+   实测这两处只在 FROSTED_GLASS + tablet/desktop 下成立，与反馈完全一致。
+   层数预算：实测峰值 6 层（F4），加这两类后仍 ≤ 8，且两者每屏至多一个，
+   数量不由数据决定，符合第 25 行那条判据。 */
+[data-theme="FROSTED_GLASS"] .sheet,
+[data-theme="FROSTED_GLASS"] .dialog,
+[data-theme="FROSTED_GLASS"] .menu,
+[data-theme="FROSTED_GLASS"] .sidepanel,
+[data-theme="FROSTED_GLASS"] .navbar,
+[data-theme="FROSTED_GLASS"] .rail-nav{
+  -webkit-backdrop-filter:var(--mat-thick); backdrop-filter:var(--mat-thick);
+}
+
+/* 仅靠模糊还不够：模糊只是把底层<b>揉开</b>，高对比图形（情绪色块、
+   封面、粗体数字）揉开之后仍留下可辨的明暗团，叠在操作项文字下面
+   依然是「重影」。所以这两类浮层的底色要比手机那档更实。
+   .menu 是模态语义（点外部关闭），可以做到接近不透明；
+   .sidepanel 是非模态、常驻在列表旁边，做太实会变成一块割裂的板，
+   所以留一档可见的通透，靠模糊而不是靠透明度来表达「玻璃」。 */
+[data-theme="FROSTED_GLASS"] .menu{
+  background:oklch(var(--mat-tint) / .88);
+  border-color:oklch(100% 0 0 / .22);
+}
+[data-theme="FROSTED_GLASS"] .sidepanel{
+  background:oklch(var(--mat-tint) / .72);
+}
+/* 列表项与卡片：数量随数据增长，一律不模糊 */
+[data-theme="FROSTED_GLASS"] .card,
+[data-theme="FROSTED_GLASS"] .item,
+[data-theme="FROSTED_GLASS"] .statcell,
+[data-theme="FROSTED_GLASS"] .daycard,
+[data-theme="FROSTED_GLASS"] .bub{
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+[data-theme="FROSTED_GLASS"] .card,[data-theme="FROSTED_GLASS"] .item{background:oklch(var(--mat-tint) / .42)}
+[data-theme="FROSTED_GLASS"] .statcell{background:oklch(var(--mat-tint) / .34)}
+
+/* ---------- 镜面高光边：玻璃「有厚度」的唯一来源 ----------
+   顶边亮（受光）、底边暗（阴影），1px 即可，加粗会变塑料感 */
+[data-theme="FROSTED_GLASS"] .card,
+[data-theme="FROSTED_GLASS"] .item,
+[data-theme="FROSTED_GLASS"] .chartbox,
+[data-theme="FROSTED_GLASS"] .daycard,
+[data-theme="FROSTED_GLASS"] .sheet,
+[data-theme="FROSTED_GLASS"] .dialog,
+[data-theme="FROSTED_GLASS"] .statcell,
+[data-theme="FROSTED_GLASS"] .fab,
+[data-theme="FROSTED_GLASS"] .btn{
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / .34),
+    inset 0 -1px 0 oklch(20% .02 262 / .12),
+    var(--elev-2);
+}
+[data-theme="FROSTED_GLASS"] .statcell{
+  box-shadow:inset 0 1px 0 oklch(100% 0 0 / .26), var(--elev-1);
+}
+
+/* ---------- 连续曲率：用更大半径近似 squircle ---------- */
+[data-theme="FROSTED_GLASS"] .card,
+[data-theme="FROSTED_GLASS"] .item,
+[data-theme="FROSTED_GLASS"] .chartbox{border-radius:calc(var(--r-card) * 1.18)}
+[data-theme="FROSTED_GLASS"] .daycard{border-radius:calc(var(--r-card) * 1.05)}
+[data-theme="FROSTED_GLASS"] .sheet{border-radius:calc(var(--r-card) * 1.5) calc(var(--r-card) * 1.5) 0 0}
+
+/* ---------- Vibrancy：分隔线与次级文字都透明，让底色透上来 ---------- */
+[data-theme="FROSTED_GLASS"] .appbar,
+[data-theme="FROSTED_GLASS"] .monthbar,
+[data-theme="FROSTED_GLASS"] .tabs{border-bottom-color:oklch(100% 0 0 / .12)}
+[data-theme="FROSTED_GLASS"] .navbar{border-top-color:oklch(100% 0 0 / .14)}
+[data-theme="FROSTED_GLASS"] .pane-master{border-right-color:oklch(100% 0 0 / .12)}
+[data-theme="FROSTED_GLASS"] .pane-detail{background:oklch(var(--mat-tint) / .22)}
+[data-theme="FROSTED_GLASS"] .sec-ttl::after{background:oklch(100% 0 0 / .16)}
+
+/* 导航选中指示：毛玻璃药丸 + 高光边，不用实色填充。
+   不加 backdrop-filter —— 它已经坐在导航栏那层玻璃上了，
+   在玻璃上再开一层玻璃，模糊的是已经模糊过的像素，看不出差别却多一次离屏合成。 */
+[data-theme="FROSTED_GLASS"] .navbar>button.on .nav-ic,
+[data-theme="FROSTED_GLASS"] .rail-nav>button.on .nav-ic{
+  background:oklch(100% 0 0 / .26);
+  box-shadow:inset 0 1px 0 oklch(100% 0 0 / .4);
+}
+[data-theme="FROSTED_GLASS"] .rail-brand{
+  background:oklch(var(--mat-tint) / .5); color:oklch(100% 0 0 / .96);
+  box-shadow:inset 0 1px 0 oklch(100% 0 0 / .38);
+}
+
+/* ---------- 按钮：三档材质对应三档重要度 ---------- */
+[data-theme="FROSTED_GLASS"] .btn{
+  background:oklch(var(--mat-tint) / .46);
+  border-color:oklch(100% 0 0 / .2);
+}
+[data-theme="FROSTED_GLASS"] .btn.fill{
+  background:oklch(100% 0 0 / .92); color:oklch(28% .04 262); border-color:transparent;
+}
+[data-theme="FROSTED_GLASS"] .btn.tonal{background:oklch(var(--mat-tint) / .58)}
+[data-theme="FROSTED_GLASS"] .btn.text{background:transparent; box-shadow:none; color:oklch(100% 0 0 / .9)}
+[data-theme="FROSTED_GLASS"] .chip{
+  background:oklch(var(--mat-tint) / .42); border-color:oklch(100% 0 0 / .2);
+}
+[data-theme="FROSTED_GLASS"] .chip.on{
+  background:oklch(100% 0 0 / .9); color:oklch(28% .04 262); border-color:transparent;
+}
+[data-theme="FROSTED_GLASS"] .chip.soft{background:oklch(var(--mat-tint) / .34)}
+[data-theme="FROSTED_GLASS"] .iconbtn:hover{background:oklch(100% 0 0 / .13)}
+
+/* ---------- 日卡片：封面是唯一的实色区，玻璃只做边框与角标 ---------- */
+[data-theme="FROSTED_GLASS"] .daycard{
+  background:oklch(var(--mat-tint) / .38); border-color:oklch(100% 0 0 / .18);
+}
+/* 插画位在玻璃方案下更亮，模拟「照片透过玻璃」 */
+[data-theme="FROSTED_GLASS"] .dc-art.slot{
+  background:
+    linear-gradient(150deg, oklch(100% 0 0 / .22), transparent 62%),
+    var(--c-base);
+}
+[data-theme="FROSTED_GLASS"] .dc-veil{
+  background:linear-gradient(to bottom, oklch(20% .02 262 / .3), transparent);
+}
+/* 角标浮在封面上：不用模糊（一屏会有上百个），用高不透明白 + 深字，
+   既达标对比度又保持玻璃的「亮片」观感 */
+[data-theme="FROSTED_GLASS"] .dc-head.on-art .dc-date,
+[data-theme="FROSTED_GLASS"] .dc-head.on-art .dc-wx,
+[data-theme="FROSTED_GLASS"] .dc-marks .mk,
+[data-theme="FROSTED_GLASS"] .dc-go{
+  background:oklch(100% 0 0 / .82); color:oklch(26% .03 262);
+  border-color:oklch(100% 0 0 / .5);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:inset 0 1px 0 oklch(100% 0 0 / .6), 0 1px 3px oklch(20% .02 262 / .16);
+}
+[data-theme="FROSTED_GLASS"] .dc-marks .mk.hl{background:oklch(100% 0 0 / .88); color:oklch(30% .04 262)}
+[data-theme="FROSTED_GLASS"] .dc-marks .mk.fav{color:oklch(78% .17 22)}
+[data-theme="FROSTED_GLASS"] .dc-go:hover{background:oklch(100% 0 0 / .9); color:oklch(28% .04 262)}
+[data-theme="FROSTED_GLASS"] .st-COVER.has-art .dc-flag{color:oklch(100% 0 0 / .92)}
+/* 资源编号必须在任何情绪底色上都读得出：26% 白底 + 白字实测只有 1.69。
+   改为高不透明白底 + 深字（实测 6.5）。不加模糊 —— 一屏 26 个编号
+   就是 26 层离屏合成，与卡片同理。 */
+[data-theme="FROSTED_GLASS"] .cv-id{
+  background:oklch(100% 0 0 / .86); color:oklch(26% .03 262);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+[data-theme="FROSTED_GLASS"] .daycard.is-unsync{
+  background:oklch(var(--mat-tint) / .26); border-style:dashed; box-shadow:none;
+}
+[data-theme="FROSTED_GLASS"] .daycard[data-fallback="1"]{box-shadow:none}
+[data-theme="FROSTED_GLASS"] .dc-art.ph{
+  background:repeating-linear-gradient(45deg, oklch(100% 0 0 / .1) 0 6px, oklch(100% 0 0 / .04) 6px 12px);
+}
+
+/* ---------- 其余组件的玻璃化 ---------- */
+[data-theme="FROSTED_GLASS"] .bub{
+  background:oklch(var(--mat-tint) / .44); border-color:oklch(100% 0 0 / .18);
+}
+[data-theme="FROSTED_GLASS"] .msg.me .bub{background:oklch(var(--mat-tint) / .62)}
+[data-theme="FROSTED_GLASS"] .msg.me .bub.sticker{background:oklch(var(--mat-tint) / .44); color:oklch(96% .01 262); border-color:oklch(100% 0 0 / .18)}
+[data-theme="FROSTED_GLASS"] .md-lb{background:oklch(97% .01 262); color:oklch(28% .04 262)}
+[data-theme="FROSTED_GLASS"] .md-lb em{color:oklch(34% .04 262)}
+[data-theme="FROSTED_GLASS"] .av{background:oklch(var(--mat-tint) / .55); border-color:oklch(100% 0 0 / .22)}
+[data-theme="FROSTED_GLASS"] .msg.me .av{background:oklch(100% 0 0 / .86); color:oklch(30% .04 262)}
+[data-theme="FROSTED_GLASS"] .timesep{background:oklch(var(--mat-tint) / .5)}
+[data-theme="FROSTED_GLASS"] .ring{background:conic-gradient(oklch(100% 0 0 / .9) 0 calc(var(--p, 86) * 1%), oklch(100% 0 0 / .16) calc(var(--p, 86) * 1%) 100%)}
+/* 环心必须不透明。它压在 conic-gradient 的 90% 白弧之上 ——
+   给半透明（.62）的话白弧会透上来，中心变成近白 rgb(230,231,233)，
+   而中心的大号数字是白字，实测 1.23。
+   「哪里能半透明」的判断依据不是好看，而是它背后压着什么。 */
+[data-theme="FROSTED_GLASS"] .ring::after{background:oklch(24% .035 262)}
+[data-theme="FROSTED_GLASS"] .pill{background:oklch(var(--mat-tint) / .46)}
+[data-theme="FROSTED_GLASS"] .bar-track{background:oklch(var(--mat-tint) / .46)}
+[data-theme="FROSTED_GLASS"] .bar-fill{background:oklch(100% 0 0 / .85)}
+[data-theme="FROSTED_GLASS"] .stack .a{background:oklch(100% 0 0 / .82); color:oklch(28% .04 262)}
+[data-theme="FROSTED_GLASS"] .stack .b{background:oklch(var(--mat-tint) / .62); color:oklch(100% 0 0 / .96)}
+[data-theme="FROSTED_GLASS"] .legend .a i{background:oklch(100% 0 0 / .82)}
+[data-theme="FROSTED_GLASS"] .legend .b i{background:oklch(var(--mat-tint) / .62)}
+[data-theme="FROSTED_GLASS"] .notice{background:oklch(var(--mat-tint) / .42); border-left-color:oklch(100% 0 0 / .6)}
+[data-theme="FROSTED_GLASS"] .cl-grid{stroke:oklch(100% 0 0 / .14)}
+[data-theme="FROSTED_GLASS"] .cl-line.s1{stroke:oklch(100% 0 0 / .95)}
+[data-theme="FROSTED_GLASS"] .cl-area{fill:oklch(100% 0 0); opacity:.14}
+[data-theme="FROSTED_GLASS"] .cl-dot{fill:oklch(34% .04 262); stroke:oklch(100% 0 0 / .95)}
+[data-theme="FROSTED_GLASS"] .cl-dot.hl{fill:oklch(100% 0 0 / .95); stroke:oklch(34% .04 262)}
+[data-theme="FROSTED_GLASS"] .heat .cell{border-color:oklch(100% 0 0 / .14)}
+[data-theme="FROSTED_GLASS"] .heat .cell.pend{background:oklch(var(--mat-tint) / .4)}
+[data-theme="FROSTED_GLASS"] .input,[data-theme="FROSTED_GLASS"] .field .input{
+  background:oklch(var(--mat-tint) / .4); border-color:oklch(100% 0 0 / .2);
+}
+[data-theme="FROSTED_GLASS"] .empty .art{background:oklch(var(--mat-tint) / .3); border-color:oklch(100% 0 0 / .26)}
+[data-theme="FROSTED_GLASS"] .it-thumb{background:oklch(var(--mat-tint) / .46)}
+[data-theme="FROSTED_GLASS"] .mb-wx{
+  background:oklch(var(--mat-tint) / .5); color:oklch(100% 0 0 / .97);
+  border-color:oklch(100% 0 0 / .24);
+  box-shadow:inset 0 1px 0 oklch(100% 0 0 / .34);
+}
+[data-theme="FROSTED_GLASS"] .fab{
+  background:oklch(var(--mat-tint) / .5); color:oklch(100% 0 0 / .97);
+  border-color:oklch(100% 0 0 / .3);
+}
+[data-theme="FROSTED_GLASS"] .sheet-row:hover{background:oklch(100% 0 0 / .1)}
+[data-theme="FROSTED_GLASS"] .sheet-grip{background:oklch(100% 0 0 / .4)}
+[data-theme="FROSTED_GLASS"] .scrim{
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+}
+[data-theme="FROSTED_GLASS"] .navbar-home{background:oklch(100% 0 0); opacity:.5}
+[data-theme="FROSTED_GLASS"] .wxcell{background:oklch(var(--mat-tint) / .36); border-color:oklch(100% 0 0 / .18)}
+[data-theme="FROSTED_GLASS"] .walllegend .ramp{box-shadow:0 0 0 1px oklch(100% 0 0 / .2)}
+
+/* 降级：不支持 backdrop-filter 时退回半透明实色，不至于全透明不可读 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  [data-theme="FROSTED_GLASS"] .appbar,[data-theme="FROSTED_GLASS"] .navbar,[data-theme="FROSTED_GLASS"] .rail-nav,
+  [data-theme="FROSTED_GLASS"] .card,[data-theme="FROSTED_GLASS"] .item,[data-theme="FROSTED_GLASS"] .sheet,
+  [data-theme="FROSTED_GLASS"] .dialog,[data-theme="FROSTED_GLASS"] .monthbar,[data-theme="FROSTED_GLASS"] .chartbox{
+    background:oklch(40% .04 262 / .9);
+  }
+}

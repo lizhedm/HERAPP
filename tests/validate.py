@@ -178,16 +178,6 @@ def check_oracles(cases: list) -> None:
             fail(f"{where} oracle 引用了不存在的函数 {fn_name}")
             continue
         executed += 1
-        exhaustive = oracle.get("exhaustive")
-        if exhaustive == "cover_reachability":
-            found = rules.reachable_subpools()
-            all_pools = {(lv, vr) for lv in ["L1", "L2", "L3", "L4", "L5"] for vr in ["V1", "V2", "V3", "V4"]}
-            if len(found) != 18:
-                fail(f"{where} 可达子池数为 {len(found)}，期望 18")
-            if all_pools - found != rules.UNREACHABLE_SUBPOOLS:
-                fail(f"{where} 不可达子池为 {sorted(all_pools - found)}，期望 {sorted(rules.UNREACHABLE_SUBPOOLS)}")
-            assertions += 2
-            continue
         for idx, item in enumerate(oracle.get("cases", [])):
             args = item.get("args", [])
             kwargs = item.get("kwargs", {})

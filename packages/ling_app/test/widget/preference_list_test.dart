@@ -15,6 +15,6 @@ void main() {
   // then: 两套文案与按钮各自独立
   testWidgets('喜好空状态区分', (tester) async {
     // 实现 SYS-F-011 的断言
-  }, skip: 'SYS-F-011 待实现');
+  }, skip: true);
 
 }

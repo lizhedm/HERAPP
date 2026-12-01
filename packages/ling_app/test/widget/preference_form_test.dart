@@ -15,7 +15,7 @@ void main() {
   // then: 备注上限 200 字，图片与共同喜好标记为可选
   testWidgets('表单默认值', (tester) async {
     // 实现 SYS-F-002 的断言
-  }, skip: 'SYS-F-002 待实现');
+  }, skip: true);
 
   // SYS-F-003 [P0] 喜好名称为空时保存禁用，点击后显示字段级红色提示
   // 需求 REQ-16-28 / 章节 10.3
@@ -27,6 +27,6 @@ void main() {
   // then: 开始输入后提示自动消失、边框恢复，保存按钮变为可用
   testWidgets('名称必填校验', (tester) async {
     // 实现 SYS-F-003 的断言
-  }, skip: 'SYS-F-003 待实现');
+  }, skip: true);
 
 }

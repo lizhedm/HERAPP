@@ -336,7 +336,15 @@
     "OVERALL_SCORE",
     "INTIMACY_SCORE",
     "EMOTION_SCORE",
-    "COMMUNICATION_BALANCE"
+    "COMMUNICATION_BALANCE",
+    "MESSAGE_COUNT",
+    "CHAR_COUNT",
+    "ME_COUNT",
+    "TA_COUNT",
+    "ME_CHARS",
+    "TA_CHARS",
+    "SEGMENT_COUNT",
+    "LONGEST_SEGMENT"
    ]
   },
   "TrendGranularity": {
@@ -367,18 +375,8 @@
     "HIGHLIGHT"
    ]
   },
-  "CoverVariant": {
-   "section": "14.28",
-   "cnName": "封面池内变体",
-   "members": [
-    "V1",
-    "V2",
-    "V3",
-    "V4"
-   ]
-  },
   "WriteBackEntity": {
-   "section": "14.29",
+   "section": "14.28",
    "cnName": "回写实体",
    "members": [
     "DAY_CARD_USER_DATA",
@@ -390,12 +388,38 @@
    ]
   },
   "GateStatus": {
-   "section": "14.30",
+   "section": "14.29",
    "cnName": "门禁状态",
    "members": [
     "LOCKED",
     "UNLOCKED",
     "THROTTLED"
+   ]
+  },
+  "AnniversaryRepeatUnit": {
+   "section": "14.30",
+   "cnName": "纪念日重复单位",
+   "members": [
+    "NONE",
+    "WEEK",
+    "MONTH",
+    "YEAR"
+   ]
+  },
+  "TimelineEntryType": {
+   "section": "14.31",
+   "cnName": "时间线条目类型",
+   "members": [
+    "NOTE",
+    "ANNIVERSARY"
+   ]
+  },
+  "CalendarSystem": {
+   "section": "14.32",
+   "cnName": "日历类型",
+   "members": [
+    "GREGORIAN",
+    "LUNAR"
    ]
   }
  }

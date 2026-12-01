@@ -19,7 +19,7 @@ void main() {
   // then: 进入已取消态，文案为「同步已取消。已同步 N 天，剩余 M 天未同步」
   testWidgets('取消同步落盘与队列', (tester) async {
     // 实现 SYS-A-006 的断言
-  }, skip: 'SYS-A-006 待实现');
+  }, skip: true);
 
   // SYS-A-007 [P0] 继续同步从未完成日期断点续传并重新入队评估
   // 需求 REQ-16-03 / 章节 3.4
@@ -31,6 +31,6 @@ void main() {
   // then: 全部完成后进入正常状态
   testWidgets('断点续传', (tester) async {
     // 实现 SYS-A-007 的断言
-  }, skip: 'SYS-A-007 待实现');
+  }, skip: true);
 
 }

@@ -1,0 +1,6 @@
+{
+  "targets": ["填写微信中显示的会话名称"],
+  "timezone": "Asia/Shanghai",
+  "outputDir": "chatfiles",
+  "lookbackDays": 40
+}

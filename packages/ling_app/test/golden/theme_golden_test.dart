@@ -16,6 +16,6 @@ void main() {
   // then: 情绪色系保持相同色相序列，越鲜艳明亮越好的辨识方向在 4 套主题下一致
   testWidgets('四主题月视图黄金图', (tester) async {
     // 实现 SYS-H-004 的断言
-  }, skip: 'SYS-H-004 待实现');
+  }, skip: true);
 
 }

@@ -1,0 +1,268 @@
+/* ===========================================================
+   Design tokens · 4 套主题（文档 12.2 的产品功能，非设计备选）
+     PAPER_CALENDAR 纸月历 · STAR_MAP 星图
+     COLOR_FIELD 色域    · FROSTED_GLASS 磨砂玻璃
+   每套都是完整的 M3 ColorScheme 映射，可直接落 Flutter ThemeData。
+   主题作用范围（12.2）：全局底色、卡片容器、字体族、分隔线、按钮与标签。
+   不随主题变化：封面等级、天气图标、情绪色系的映射规则。
+   =========================================================== */
+
+:root{
+  /* 8pt baseline */
+  --u: 8px;
+  --r-card: 18px;        /* Tweaks 可改 */
+  --texture: .55;        /* Tweaks 可改 */
+  /* 封面情绪蒙层不透明度（5.2）：各主题不同，由主题块覆写 */
+  --emo-veil: .15;
+
+  /* 断点 */
+  --w-phone: 390px;   --h-phone: 844px;
+  --w-tablet: 834px;  --h-tablet: 1112px;
+  --w-desktop: 1280px;--h-desktop: 800px;
+
+  /* 工作台外壳（不参与方案切换，保持中性，不与作品争夺注意力） */
+  --ui-bg: oklch(22% .012 265);
+  --ui-panel: oklch(27% .014 265);
+  --ui-line: oklch(36% .018 265);
+  --ui-ink: oklch(92% .008 265);
+  --ui-dim: oklch(68% .012 265);
+  --ui-accent: oklch(78% .13 85);
+}
+
+/* ---------- 方案 01 · 纸月历 Paper Almanac -------------------
+   参照：日式手帐 / 活版印刷月历。暖白纸底 + 墨黑 + 单点朱红。
+   情绪色系做成水洗颜料块，封面是几何色层。
+   M3 骨架：surface/surfaceContainer 分层靠纸张明度差而非阴影。
+------------------------------------------------------------- */
+[data-theme="PAPER_CALENDAR"]{
+  --emo-veil: .15;      /* 5.2：纸月历蒙层 15% */
+  --font-display: "Noto Serif SC", serif;
+  --font-body: "Noto Sans SC", sans-serif;
+  --font-num: "Archivo", "IBM Plex Mono", monospace;
+  --num-weight: 800;
+  --display-weight: 700;
+  --display-tracking: -0.01em;
+
+  --bg:            oklch(96.5% .012 85);
+  --surface:       oklch(98.4% .008 85);
+  --surf-c-low:    oklch(94.6% .014 85);
+  --surf-c:        oklch(92.2% .016 82);
+  --surf-c-high:   oklch(89% .02 80);
+  --on-surface:    oklch(23% .018 60);
+  --on-surface-var:oklch(46% .016 62);
+  --outline:       oklch(80% .016 72);
+  --outline-var:   oklch(87% .012 76);
+
+  --primary:       oklch(46% .145 28);     /* 朱红 */
+  --on-primary:    oklch(98% .01 60);
+  --primary-con:   oklch(91% .05 38);
+  --on-primary-con:oklch(30% .12 28);
+  --secondary:     oklch(42% .05 230);
+  --tertiary:      oklch(52% .09 150);
+
+  --elev-1: 0 1px 0 var(--outline-var);
+  --elev-2: 0 2px 0 var(--outline-var), 0 0 0 1px var(--outline-var);
+  --elev-3: 4px 4px 0 var(--surf-c-high);
+  --card-border: 1px solid var(--outline);
+  --nav-bg: var(--surface);
+  --nav-ind: var(--primary-con);
+  --chip-radius: 999px;
+  --scrim: oklch(23% .018 60 / .42);
+
+  /* 6 情绪色系 · 鲜艳档（情绪分 76-100） */
+  --emo-warm:   oklch(84% .155 88);
+  --emo-pink:   oklch(81% .12 15);
+  --emo-green:  oklch(85% .10 150);
+  --emo-blue:   oklch(82% .085 240);
+  --emo-orange: oklch(72% .17 40);
+  --emo-ash:    oklch(76% .035 70);
+  --emo-none:   oklch(88% .006 85);
+}
+
+/* ---------- 方案 02 · 星图 Celestial Log ---------------------
+   参照：天文年鉴 / 航海星图。深靛底 + 黄铜线条 + 发光刻度。
+   关系天气与情绪在深底上以光点强弱表达，封面是星轨同心圆。
+   注意：这不是「赛博霓虹」——无荧光青紫，用黄铜与象牙白，
+   饱和度压在 .09 以下，靠明度而非色度拉层次。
+------------------------------------------------------------- */
+[data-theme="STAR_MAP"]{
+  --emo-veil: .15;      /* 5.2：星图蒙层 15% */
+  --font-display: "Noto Serif SC", serif;
+  --font-body: "Noto Sans SC", sans-serif;
+  --font-num: "Archivo", monospace;
+  --num-weight: 500;
+  --display-weight: 600;
+  --display-tracking: .01em;
+
+  --bg:            oklch(19% .035 265);
+  --surface:       oklch(23% .038 265);
+  --surf-c-low:    oklch(26% .04 264);
+  --surf-c:        oklch(30% .042 263);
+  --surf-c-high:   oklch(35% .045 262);
+  --on-surface:    oklch(94% .014 80);
+  --on-surface-var:oklch(74% .02 78);
+  --outline:       oklch(45% .035 262);
+  --outline-var:   oklch(34% .032 263);
+
+  --primary:       oklch(82% .115 84);     /* 黄铜 */
+  --on-primary:    oklch(22% .05 70);
+  --primary-con:   oklch(34% .07 80);
+  --on-primary-con:oklch(90% .09 84);
+  --secondary:     oklch(76% .07 215);
+  --tertiary:      oklch(78% .08 160);
+
+  --elev-1: 0 1px 2px oklch(12% .03 265 / .5);
+  --elev-2: 0 4px 14px oklch(12% .03 265 / .55);
+  --elev-3: 0 10px 34px oklch(10% .03 265 / .62);
+  --card-border: 1px solid var(--outline-var);
+  --nav-bg: oklch(21% .036 265);
+  --nav-ind: var(--primary-con);
+  --chip-radius: 6px;
+  --scrim: oklch(12% .03 265 / .66);
+
+  --emo-warm:   oklch(86% .13 90);
+  --emo-pink:   oklch(80% .105 10);
+  --emo-green:  oklch(82% .095 155);
+  --emo-blue:   oklch(79% .085 240);
+  --emo-orange: oklch(74% .15 45);
+  --emo-ash:    oklch(68% .025 70);
+  --emo-none:   oklch(38% .02 265);
+}
+
+/* ---------- 方案 03 · 色域 Chromafield ----------------------
+   参照：Pantone 色卡册 / 瑞士色彩系统图表。
+   近白无彩底，把全部色彩预算让给情绪色块本身——
+   日卡片墙变成一面「色票墙」，一眼读出一个月的情绪分布。
+   几何硬边、无圆角、粗网格线。
+------------------------------------------------------------- */
+[data-theme="COLOR_FIELD"]{
+  --emo-veil: .45;      /* 5.2：色域蒙层 45%，色块是这套主题的主角 */
+  --font-display: "Archivo", "Noto Sans SC", sans-serif;
+  --font-body: "Noto Sans SC", sans-serif;
+  --font-num: "Archivo", monospace;
+  --num-weight: 800;
+  --display-weight: 800;
+  --display-tracking: -0.025em;
+
+  --bg:            oklch(97.6% 0 0);
+  --surface:       oklch(100% 0 0);
+  --surf-c-low:    oklch(96% 0 0);
+  --surf-c:        oklch(93.4% 0 0);
+  --surf-c-high:   oklch(89.5% 0 0);
+  --on-surface:    oklch(16% 0 0);
+  --on-surface-var:oklch(42% 0 0);
+  --outline:       oklch(16% 0 0);
+  --outline-var:   oklch(78% 0 0);
+
+  --primary:       oklch(16% 0 0);
+  --on-primary:    oklch(100% 0 0);
+  --primary-con:   oklch(88% .17 95);
+  --on-primary-con:oklch(16% 0 0);
+  --secondary:     oklch(52% .2 258);
+  --tertiary:      oklch(58% .17 150);
+
+  --elev-1: none;
+  --elev-2: 3px 3px 0 var(--outline);
+  --elev-3: 6px 6px 0 var(--outline);
+  --card-border: 1.5px solid var(--outline);
+  --nav-bg: var(--surface);
+  --nav-ind: var(--primary-con);
+  --chip-radius: 0px;
+  --scrim: oklch(16% 0 0 / .5);
+
+  --emo-warm:   oklch(86% .18 92);
+  --emo-pink:   oklch(74% .16 8);
+  --emo-green:  oklch(84% .15 148);
+  --emo-blue:   oklch(76% .13 245);
+  --emo-orange: oklch(66% .21 38);
+  --emo-ash:    oklch(70% .04 70);
+  --emo-none:   oklch(91% 0 0);
+}
+
+/* 方案 03 强制直角（硬边几何是这套方案的识别点） */
+[data-theme="COLOR_FIELD"]{ --r-card-mult: 0; }
+
+/* ---------- 方案 04 · 磨砂玻璃 Vitreous ----------------------
+   参照 Apple HIG 的 Materials 规范（visionOS / macOS vibrancy），
+   不是「随手加个 backdrop-filter」。构成玻璃观感的四件事：
+   1 真实背景：玻璃必须叠在有内容的底上才成立 —— 底层是一张由本月情绪
+     分布生成的渐变壁纸（数据驱动，不是随机找张好看的图）
+   2 材质厚度分级：ultraThin / thin / regular / thick 四档，模糊半径与
+     饱和度提升同步变化（Apple 的 material 会 saturate 底色，不只是模糊）
+   3 镜面高光边：顶边 1px 亮、底边 1px 暗，这是玻璃「有厚度」的唯一来源
+   4 Vibrancy：文字与分隔线用半透明而非实色，让底色透上来
+   连续曲率圆角用较大半径近似 squircle。字体用 SF Pro（Apple spec 指定，
+   在 macOS 上通过 -apple-system 命中真实 SF，非 fallback 到 Arial）
+------------------------------------------------------------- */
+[data-theme="FROSTED_GLASS"]{
+  --emo-veil: .30;      /* 5.2：磨砂玻璃蒙层 30%，叠在模糊后的封面图上 */
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-body: "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-num: "SF Pro Display", -apple-system, "Archivo", sans-serif;
+  --num-weight: 600;
+  --display-weight: 600;
+  --display-tracking: -0.022em;        /* SF 在大字号下负字距才对 */
+
+  /* ⚠ 一次方向性修正（审计 1489 条对比度失败里绝大多数出自这里）
+     原先的材质底色是「白色半透明」，文字是白色。白色材质只会把壁纸往亮推，
+     于是面板永远比壁纸更亮，而白字正站在这块变亮的底上 ——
+     实测主文字最高只能到 2.92，次级 2.17。这不是调参能救的，是配错了模式：
+     白色材质是 Apple 的「浅色模式材质」，要配深色文字；
+     我们选的是白色文字，就必须配深色材质（systemMaterialDark）。
+     改为深色 tint 后，同样的壁纸下 10% 不透明度即可让三级文字全部达标 ——
+     也就是说玻璃变得更透，而不是更厚。这正是修正方向正确的标志。
+     材质色统一由 --mat-tint 给出，66 处填充全部引用它，不各写一遍。 */
+  --mat-tint: 16% .028 262;
+
+  /* 壁纸：三团柔光，色相取自本月前三个情绪色系（由 JS 注入 --wp-1/2/3）。
+     光团取情绪色带的最低档（深、饱和），让上层玻璃的提亮与 saturate 有东西可提。
+     原先取的是中间档，光团中心亮到 rgb(127,57,68)，玻璃面板被抬进中灰区。 */
+  --bg:
+    radial-gradient(118% 82% at 12% 4%,  var(--wp-1, oklch(44% .12 28)) 0%, transparent 56%),
+    radial-gradient(112% 88% at 92% 16%, var(--wp-2, oklch(44% .10 258)) 0%, transparent 58%),
+    radial-gradient(130% 96% at 50% 104%, var(--wp-3, oklch(44% .09 150)) 0%, transparent 62%),
+    oklch(20% .05 262);
+
+  /* 玻璃四档厚度：模糊 + 饱和度提升 + 底色不透明度 三者联动 */
+  --mat-ultrathin: saturate(180%) blur(14px);
+  --mat-thin:      saturate(180%) blur(22px);
+  --mat-regular:   saturate(190%) blur(34px);
+  --mat-thick:     saturate(200%) blur(54px);
+
+  /* 四档材质底色。不透明度递增 = 厚度递增，与上面的模糊档位一一对应。
+     深色 tint 下 .25 已足够让三级文字(.58)达标，这里给的值留了余量。 */
+  --surface:       oklch(var(--mat-tint) / .40);    /* regular material */
+  --surf-c-low:    oklch(var(--mat-tint) / .28);    /* thin */
+  --surf-c:        oklch(var(--mat-tint) / .52);    /* thick */
+  --surf-c-high:   oklch(var(--mat-tint) / .62);
+  --on-surface:    oklch(100% 0 0 / .96);
+  --on-surface-var:oklch(100% 0 0 / .72);    /* secondary label 透明而非灰实色 */
+  --outline:       oklch(100% 0 0 / .26);
+  --outline-var:   oklch(100% 0 0 / .14);
+
+  --primary:       oklch(100% 0 0 / .92);    /* 玻璃上的强调靠亮度与厚度，不靠彩色 */
+  --on-primary:    oklch(28% .04 262);
+  --primary-con:   oklch(100% 0 0 / .26);
+  --on-primary-con:oklch(100% 0 0 / .97);
+  --secondary:     oklch(84% .13 232);
+  --tertiary:      oklch(86% .14 155);
+
+  /* 阴影大而柔、不透明度低 —— Apple 的层级靠模糊与高光，不靠深色投影 */
+  --elev-1: 0 1px 2px oklch(18% .03 262 / .16);
+  --elev-2: 0 8px 26px oklch(16% .03 262 / .26);
+  --elev-3: 0 22px 60px oklch(14% .03 262 / .36);
+  --card-border: 1px solid var(--outline-var);
+  --nav-bg: oklch(100% 0 0 / .11);
+  --nav-ind: oklch(100% 0 0 / .3);
+  --chip-radius: 999px;
+  --scrim: oklch(16% .03 262 / .28);
+
+  /* 情绪色在玻璃上要更亮更淡，否则透过模糊层会糊成一团 */
+  --emo-warm:   oklch(88% .14 92);
+  --emo-pink:   oklch(84% .12 12);
+  --emo-green:  oklch(87% .11 152);
+  --emo-blue:   oklch(84% .10 240);
+  --emo-orange: oklch(78% .16 42);
+  --emo-ash:    oklch(80% .03 70);
+  --emo-none:   oklch(100% 0 0 / .14);
+}

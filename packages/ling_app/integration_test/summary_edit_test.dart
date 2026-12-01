@@ -18,7 +18,7 @@ void main() {
   // then: AI 原始总结为空时该按钮为禁用态
   testWidgets('恢复为 AI 总结', (tester) async {
     // 实现 SYS-C-004 的断言
-  }, skip: 'SYS-C-004 待实现');
+  }, skip: true);
 
   // SYS-C-006 [P1] 无评估的日期允许编辑总结并在卡片上展示
   // 需求 REQ-16-10 / 章节 4.8
@@ -30,6 +30,6 @@ void main() {
   // then: 恢复为 AI 总结按钮保持禁用态
   testWidgets('无评估日编辑总结', (tester) async {
     // 实现 SYS-C-006 的断言
-  }, skip: 'SYS-C-006 待实现');
+  }, skip: true);
 
 }

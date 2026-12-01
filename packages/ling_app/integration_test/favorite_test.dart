@@ -18,6 +18,6 @@ void main() {
   // then: 收藏状态持久化，重新进入月视图后保持
   testWidgets('收藏切换与持久化', (tester) async {
     // 实现 SYS-C-002 的断言
-  }, skip: 'SYS-C-002 待实现');
+  }, skip: true);
 
 }

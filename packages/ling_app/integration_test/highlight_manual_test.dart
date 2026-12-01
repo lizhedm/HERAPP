@@ -18,6 +18,6 @@ void main() {
   // then: 重新评估不覆盖手动标记
   testWidgets('手动标记高光', (tester) async {
     // 实现 SYS-G-003 的断言
-  }, skip: 'SYS-G-003 待实现');
+  }, skip: true);
 
 }

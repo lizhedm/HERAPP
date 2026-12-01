@@ -16,6 +16,6 @@ void main() {
   // then: 礼物分类表达用途、礼物等级表达规模，两个字段独立保存
   testWidgets('礼物表单默认值与校验', (tester) async {
     // 实现 SYS-F-021 的断言
-  }, skip: 'SYS-F-021 待实现');
+  }, skip: true);
 
 }

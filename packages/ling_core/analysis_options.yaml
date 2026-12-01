@@ -1,0 +1,6 @@
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    # 枚举成员名与需求 14 章逐字一致，由 tests/check_enums.py 对照，因此沿用大写下划线写法。
+    constant_identifier_names: false

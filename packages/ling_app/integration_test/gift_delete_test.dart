@@ -18,6 +18,6 @@ void main() {
   // then: 删除第二个后该喜好不存在任何未删除的关联礼物，标记置为假
   testWidgets('已加入礼物标记重算', (tester) async {
     // 实现 SYS-F-026 的断言
-  }, skip: 'SYS-F-026 待实现');
+  }, skip: true);
 
 }

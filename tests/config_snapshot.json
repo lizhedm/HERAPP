@@ -84,7 +84,7 @@
   "ai.baseUrl": {
    "section": "ai AI 服务",
    "type": "string",
-   "default": "无，必填",
+   "default": "`https://api.deepseek.com`",
    "range": "合法 http/https URL",
    "timing": "启动",
    "requirement": "3.7"
@@ -94,22 +94,22 @@
    "type": "string",
    "default": "`deepseek-flash`",
    "range": "非空字符串，后端启动时校验可用",
-   "timing": "下次同步",
+   "timing": "启动",
    "requirement": "3.7、技术方案 3.4"
   },
   "ai.promptVersion": {
    "section": "ai AI 服务",
    "type": "string",
-   "default": "`v1`",
+   "default": "`v2`",
    "range": "与后端 `prompts/` 下的版本文件对应",
-   "timing": "下次同步",
+   "timing": "启动",
    "requirement": "3.7、6.2"
   },
   "ai.apiKey": {
    "section": "ai AI 服务",
    "type": "string",
-   "default": "无，必填",
-   "range": "非空字符串，存入系统安全存储",
+   "default": "无，启用评估时必填",
+   "range": "由后端进程环境变量读取",
    "timing": "启动",
    "requirement": "3.7、11"
   },
@@ -118,7 +118,7 @@
    "type": "int",
    "default": "3",
    "range": "1-5",
-   "timing": "下次同步",
+   "timing": "启动",
    "requirement": "3.7、6.3"
   },
   "ai.maxDatesPerSync": {
@@ -126,8 +126,16 @@
    "type": "int",
    "default": "300",
    "range": "1-1000",
-   "timing": "下次同步",
+   "timing": "启动",
    "requirement": "3.7、6.3"
+  },
+  "ai.retryCount": {
+   "section": "ai AI 服务",
+   "type": "int",
+   "default": "2",
+   "range": "0-5",
+   "timing": "启动",
+   "requirement": "3.4、6.3"
   },
   "importer.timezone": {
    "section": "importer 导入与定时任务",
@@ -329,35 +337,19 @@
    "timing": "下次同步",
    "requirement": "3.12"
   },
-  "coverPools.manifestPath": {
-   "section": "coverPools 封面资源池",
-   "type": "string",
-   "default": "`assets/cover/manifest.json`",
-   "range": "仓库内相对路径",
-   "timing": "启动",
-   "requirement": "5.2、10.1"
-  },
-  "coverPools.version": {
-   "section": "coverPools 封面资源池",
-   "type": "string",
-   "default": "`pool-2026.11`",
-   "range": "非空字符串，展示于关于页",
-   "timing": "启动",
-   "requirement": "10.3、12.6"
-  },
-  "coverPools.fallbackAsset": {
-   "section": "coverPools 封面资源池",
-   "type": "string",
-   "default": "`assets/cover/placeholder.png`",
-   "range": "仓库内相对路径",
-   "timing": "启动",
-   "requirement": "10.3"
-  },
   "gate.password": {
    "section": "gate 访问密码",
    "type": "string",
-   "default": "`QWEasdZXC@2026`",
-   "range": "长度不少于 8 位且含字母与数字",
+   "default": "`920921`",
+   "range": "我的 6 位门禁；由 `ops/set_password.py --scope gate` 写入哈希",
+   "timing": "下次同步",
+   "requirement": "3.10"
+  },
+  "gate.taPassword": {
+   "section": "gate 访问密码",
+   "type": "string",
+   "default": "`960928`",
+   "range": "TA 的 6 位门禁；由 `ops/set_password.py --scope gate_ta` 写入哈希",
    "timing": "下次同步",
    "requirement": "3.10"
   },

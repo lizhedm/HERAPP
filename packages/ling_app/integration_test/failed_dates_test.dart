@@ -18,6 +18,6 @@ void main() {
   // then: 列表清空后设置首页的查看失败日期入口隐藏，失败天数显示为 0
   testWidgets('失败列表重试与清空', (tester) async {
     // 实现 SYS-H-010 的断言
-  }, skip: 'SYS-H-010 待实现');
+  }, skip: true);
 
 }
