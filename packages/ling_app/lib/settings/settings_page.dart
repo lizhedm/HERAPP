@@ -292,32 +292,34 @@ class _SettingsPageState extends State<SettingsPage> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && !home) _back();
       },
-      child: Material(
-        color: palette.isFrostedGlass
-            ? const Color(0xFF1E2433)
-            : palette.pageBackground,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: palette.space(90)),
-            child: ListView(
-              key: ValueKey(key),
-              padding: EdgeInsets.only(bottom: palette.space(3)),
-              children: [
-                LingAppBarLarge(
-                  title: title,
-                  leading: home ? null : BackButton(onPressed: _back),
-                ),
-                if (home)
-                  ...children
-                else
-                  Padding(
-                    padding: EdgeInsets.all(palette.space(2)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: children,
-                    ),
+      child: LingWallpaper(
+        child: Material(
+          color: palette.isFrostedGlass
+              ? Colors.transparent
+              : palette.pageBackground,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: palette.space(90)),
+              child: ListView(
+                key: ValueKey(key),
+                padding: EdgeInsets.only(bottom: palette.space(3)),
+                children: [
+                  LingAppBarLarge(
+                    title: title,
+                    leading: home ? null : BackButton(onPressed: _back),
                   ),
-              ],
+                  if (home)
+                    ...children
+                  else
+                    Padding(
+                      padding: EdgeInsets.all(palette.space(2)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: children,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -746,6 +748,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _themeGrid(LingPalette palette) {
     return GridView.count(
+      key: const ValueKey('settings-theme-grid'),
       crossAxisCount: 2,
       mainAxisSpacing: palette.space(1.5),
       crossAxisSpacing: palette.space(1.5),
@@ -788,18 +791,38 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _about() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const LingSetRow(label: 'LingLing', icon: Icons.favorite_border),
-      LingSetRow(label: '应用版本', value: _displayVersion),
-      if (widget.onCheckRelease != null)
-        TextButton(
-          onPressed: _checkingRelease ? null : _checkRelease,
-          child: Text(_checkingRelease ? '正在检查…' : '检查更新'),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(16, 6, 16, 14),
+        child: Row(
+          key: ValueKey('settings-about-brand'),
+          children: [
+            Icon(Icons.favorite_border, size: 24),
+            SizedBox(width: 12),
+            Text(
+              'LingLing',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+          ],
         ),
-      if (_releaseStatus != null) Text(_releaseStatus!),
+      ),
+      LingSetRow(label: '应用版本', value: _displayVersion),
       const LingSetRow(label: '数据库结构版本', value: '--'),
       const LingSetRow(label: '规则版本', value: '${core.kRuleVersion}'),
       LingSetRow(label: 'AI 提示词版本', value: widget.promptVersion ?? '--'),
       LingSetRow(label: '封面资源版本', value: widget.coverVersion ?? '--'),
+      if (widget.onCheckRelease != null) ...[
+        const SizedBox(height: 14),
+        Text('更新', style: Theme.of(context).textTheme.titleSmall),
+        LingSetRow(
+          key: const ValueKey('settings-about-update'),
+          label: '检查更新',
+          value: _checkingRelease ? '正在检查…' : null,
+          icon: Icons.refresh,
+          onTap: _checkingRelease ? null : _checkRelease,
+        ),
+        if (_releaseStatus != null) Text(_releaseStatus!),
+      ],
+      const SizedBox(height: 18),
       const LingDocSections(sections: _aboutSections),
     ],
   );
@@ -812,37 +835,86 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          '新版本 ${release.version}',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 12),
-        Text('当前版本 $_displayVersion'),
-        Text('安装包大小 ${_size(release.sizeBytes)}'),
-        const SizedBox(height: 20),
-        if (_downloading) ...[
-          LinearProgressIndicator(
-            value: total > 0 ? (downloaded / total).clamp(0.0, 1.0) : null,
-          ),
-          const SizedBox(height: 8),
-          Text(total > 0 ? '${_progress?.percent ?? 0}%' : '下载中'),
-          Text('${_size(downloaded)} / ${_size(total)}'),
-          TextButton(onPressed: _cancelDownload, child: const Text('取消下载')),
-        ] else if (_downloaded) ...[
-          const Text('已校验包名与签名'),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: _installRelease, child: const Text('安装')),
-        ] else ...[
-          FilledButton(
-            onPressed: _downloadRelease,
-            child: Text(
-              _cancelled || _releaseStatus != null ? '重新下载' : '下载并更新',
+        Container(
+          key: const ValueKey('settings-update-info'),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: LingTheme.of(context).palette.surface,
+            border: Border.all(
+              color: LingTheme.of(context).palette.outlineVariant,
+            ),
+            borderRadius: BorderRadius.circular(
+              LingTheme.of(context).palette.cardRadius,
             ),
           ),
-          const SizedBox(height: 20),
-          Text('更新说明', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(release.releaseNotes.isEmpty ? '暂无更新说明' : release.releaseNotes),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '新版本 ${release.version}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text('当前版本 $_displayVersion'),
+              Text('安装包大小 ${_size(release.sizeBytes)}'),
+              const SizedBox(height: 18),
+              if (_downloading) ...[
+                LinearProgressIndicator(
+                  value: total > 0
+                      ? (downloaded / total).clamp(0.0, 1.0)
+                      : null,
+                ),
+                const SizedBox(height: 8),
+                Text(total > 0 ? '${_progress?.percent ?? 0}%' : '下载中'),
+                Text('${_size(downloaded)} / ${_size(total)}'),
+                OutlinedButton(
+                  onPressed: _cancelDownload,
+                  child: const Text('取消下载'),
+                ),
+              ] else if (_downloaded) ...[
+                const Text('已校验包名与签名'),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: _installRelease,
+                  child: const Text('安装'),
+                ),
+              ] else
+                FilledButton(
+                  onPressed: _downloadRelease,
+                  child: Text(
+                    _cancelled || _releaseStatus != null ? '重新下载' : '下载并更新',
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (!_downloading && !_downloaded) ...[
+          const SizedBox(height: 16),
+          Container(
+            key: const ValueKey('settings-update-notes'),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: LingTheme.of(context).palette.surfaceContainerLow,
+              border: Border.all(
+                color: LingTheme.of(context).palette.outlineVariant,
+              ),
+              borderRadius: BorderRadius.circular(
+                LingTheme.of(context).palette.cardRadius,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('更新说明', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Text(
+                  release.releaseNotes.isEmpty
+                      ? '暂无更新说明'
+                      : release.releaseNotes,
+                ),
+              ],
+            ),
+          ),
         ],
         if (_releaseStatus != null) ...[
           const SizedBox(height: 8),
@@ -882,6 +954,7 @@ class _DisplayControls extends StatelessWidget {
     return ListenableBuilder(
       listenable: preferences,
       builder: (context, _) => Column(
+        key: const ValueKey('settings-display-controls'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('默认卡片状态', style: heading),
@@ -991,13 +1064,18 @@ Widget _rules(LingPalette palette) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       LingDocSections(sections: _ruleSections),
-      for (final (index, rule) in _weatherRules.indexed)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: WeatherIcon(rule.$1),
-          title: Text('${index + 1}. ${weatherLabel(rule.$1)}'),
-          subtitle: Text(rule.$2),
-        ),
+      Column(
+        key: const ValueKey('settings-rules-weather'),
+        children: [
+          for (final (index, rule) in _weatherRules.indexed)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: WeatherIcon(rule.$1),
+              title: Text('${index + 1}. ${weatherLabel(rule.$1)}'),
+              subtitle: Text(rule.$2),
+            ),
+        ],
+      ),
       SizedBox(height: palette.space(2)),
       const LingDocSections(sections: _additionalRuleSections),
     ],

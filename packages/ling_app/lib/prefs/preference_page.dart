@@ -1237,7 +1237,9 @@ class _PreferencePageState extends State<PreferencePage> {
     final editor = _GiftEditor(
       item: draft,
       title: title ?? (existing == null ? '添加礼物' : '编辑礼物'),
-      preferences: widget.store.visiblePreferences,
+      preferences: widget.store.visiblePreferences
+          .where((item) => item.type == core.PreferenceType.LIKE)
+          .toList(),
       formContext: _listContext,
       client: widget.store.client,
       navigation: DesignNavigation.maybeOf(context),
@@ -1310,7 +1312,7 @@ class _PreferencePageState extends State<PreferencePage> {
               anchor: 'pref-${item.id}',
               wide: _wide,
               close: close,
-              items: const [
+              items: [
                 (
                   value: 'edit',
                   label: '编辑',
@@ -1318,13 +1320,14 @@ class _PreferencePageState extends State<PreferencePage> {
                   detail: null,
                   danger: false,
                 ),
-                (
-                  value: 'gift',
-                  label: '加入礼物清单',
-                  icon: 'gift',
-                  detail: null,
-                  danger: false,
-                ),
+                if (item.type == core.PreferenceType.LIKE)
+                  (
+                    value: 'gift',
+                    label: '加入礼物清单',
+                    icon: 'gift',
+                    detail: null,
+                    danger: false,
+                  ),
                 (
                   value: 'delete',
                   label: '删除',
@@ -1336,12 +1339,12 @@ class _PreferencePageState extends State<PreferencePage> {
             ),
           )
         : await _showNativePanel<String>(
-            (close) =>
-                _nativeActionList(item.name, 'pref-actions', close, const [
-                  ('edit', '编辑', Icons.edit_outlined),
-                  ('gift', '加入礼物清单', Icons.card_giftcard_outlined),
-                  ('delete', '删除', Icons.delete_outline),
-                ]),
+            (close) => _nativeActionList(item.name, 'pref-actions', close, [
+              ('edit', '编辑', Icons.edit_outlined),
+              if (item.type == core.PreferenceType.LIKE)
+                ('gift', '加入礼物清单', Icons.card_giftcard_outlined),
+              ('delete', '删除', Icons.delete_outline),
+            ]),
           );
     if (!mounted || action == null) return;
     if (action == 'edit') return _editPreference(item);
@@ -1370,6 +1373,7 @@ class _PreferencePageState extends State<PreferencePage> {
   }
 
   Future<void> _giftFromPreference(PreferenceItem item) async {
+    if (item.type != core.PreferenceType.LIKE) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     final draft = GiftItem(
       id: widget.store.newId(),
