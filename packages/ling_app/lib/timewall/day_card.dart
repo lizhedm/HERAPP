@@ -75,22 +75,24 @@ class DayCard extends StatelessWidget {
   }
 
   Widget _card(BuildContext context, LingPalette palette, DayCardFace face) {
-    return Material(
-      key: ValueKey('day-card-${record.date}-${face.name}'),
-      color: palette.surface,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(palette.cardRadius),
-        side: _border(palette, face),
+    final radius = BorderRadius.circular(palette.cardRadius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: face == DayCardFace.quiet || face == DayCardFace.unsynced
+            ? const []
+            : palette.elevation,
       ),
-      shadowColor: Colors.transparent,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(palette.cardRadius),
-          boxShadow: face == DayCardFace.quiet || face == DayCardFace.unsynced
-              ? const []
-              : palette.elevation,
+      child: Material(
+        key: ValueKey('day-card-${record.date}-${face.name}'),
+        color: palette.surface,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: _border(palette, face),
         ),
+        shadowColor: Colors.transparent,
         child: Stack(
           children: [
             Positioned.fill(
@@ -185,7 +187,13 @@ class DayCard extends StatelessWidget {
               allAnniversaries,
             ).withValues(alpha: .18),
             child: Text(
-              item.name,
+              switch (const core.AnniversaryService().milestoneOn(
+                item,
+                DateTime.parse(record.date),
+              )) {
+                final int days => '${item.name} · $days天',
+                null => item.name,
+              },
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

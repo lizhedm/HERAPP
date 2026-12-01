@@ -1,7 +1,7 @@
 name: ling_app
 description: LingLing 客户端，支持 Web 和 Android。
 publish_to: none
-version: 0.1.9+11
+version: 0.1.11+13
 
 environment:
   sdk: ^3.14.0

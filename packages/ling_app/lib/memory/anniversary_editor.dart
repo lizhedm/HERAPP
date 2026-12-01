@@ -55,7 +55,11 @@ class _AnniversaryManagePageState extends State<AnniversaryManagePage> {
   Widget build(BuildContext context) {
     final shown =
         _items.where((item) => item.name.contains(_query.trim())).toList()
-          ..sort((a, b) => b.targetDate.compareTo(a.targetDate));
+          ..sort(
+            (a, b) => const core.AnniversaryService()
+                .targetSolarDate(b)
+                .compareTo(const core.AnniversaryService().targetSolarDate(a)),
+          );
     return Scaffold(
       appBar: AppBar(title: const Text('纪念日管理')),
       body: ListView(
@@ -101,7 +105,11 @@ class _AnniversaryManagePageState extends State<AnniversaryManagePage> {
               child: ListTile(
                 title: Text(item.name),
                 subtitle: Text(
-                  '${item.targetDate}${item.calendar == core.CalendarSystem.LUNAR ? ' · 农历' : ''} · ${anniversaryRepeat(item)} · ${_delta(item)}',
+                  '${item.targetDate}${item.calendar == core.CalendarSystem.LUNAR
+                      ? item.lunarLeapMonth
+                            ? '（农历闰月）'
+                            : '（农历）'
+                      : ''} · ${anniversaryRepeat(item)} · ${_delta(item)}',
                 ),
                 onTap: () => _edit(item),
                 trailing: IconButton(
@@ -175,13 +183,13 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
   late final TextEditingController _interval = TextEditingController(
     text: '${widget.item?.repeatInterval ?? 1}',
   );
-  late DateTime? _date = widget.item == null
-      ? null
-      : DateTime.parse(widget.item!.targetDate);
+  late String? _date = widget.item?.targetDate;
   late core.CalendarSystem _calendar =
       widget.item?.calendar ?? core.CalendarSystem.GREGORIAN;
+  late bool _lunarLeapMonth = widget.item?.lunarLeapMonth ?? false;
   late core.AnniversaryRepeatUnit _repeat =
       widget.item?.repeatUnit ?? core.AnniversaryRepeatUnit.NONE;
+  late final Set<int> _milestoneDays = {...?widget.item?.milestoneDays};
   String? _error;
   bool _saving = false;
 
@@ -194,17 +202,26 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
 
   Future<void> _pickDate() async {
     final result =
-        await showDialog<({DateTime date, core.CalendarSystem calendar})>(
+        await showDialog<
+          ({String date, core.CalendarSystem calendar, bool lunarLeapMonth})
+        >(
           context: context,
           builder: (_) => AnniversaryDatePicker(
-            initial: _date ?? widget.today,
+            initial: _date == null || _calendar == core.CalendarSystem.LUNAR
+                ? widget.today
+                : DateTime.parse(_date!),
             calendar: _calendar,
+            initialLunarDate: _calendar == core.CalendarSystem.LUNAR
+                ? _date
+                : null,
+            initialLeapMonth: _lunarLeapMonth,
           ),
         );
     if (result != null) {
       setState(() {
         _date = result.date;
         _calendar = result.calendar;
+        _lunarLeapMonth = result.lunarLeapMonth;
       });
     }
   }
@@ -228,12 +245,17 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
     final item = core.Anniversary(
       id: source?.id ?? '',
       name: name,
-      targetDate: _date!.toIso8601String().substring(0, 10),
+      targetDate: _date!,
       calendar: _calendar,
+      lunarLeapMonth: _lunarLeapMonth,
       repeatUnit: _repeat,
       repeatInterval: _repeat == core.AnniversaryRepeatUnit.NONE
           ? 1
           : interval!,
+      milestoneDays: [
+        for (final days in core.anniversaryMilestoneOptions)
+          if (_milestoneDays.contains(days)) days,
+      ],
       createdAt: source?.createdAt ?? 0,
       updatedAt: source?.updatedAt ?? 0,
     );
@@ -274,9 +296,32 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
   @override
   Widget build(BuildContext context) {
     final date = _date;
-    final days = date == null
+    final selected = date == null
         ? null
-        : DateTime.utc(date.year, date.month, date.day)
+        : core.Anniversary(
+            id: '',
+            name: _name.text,
+            targetDate: date,
+            calendar: _calendar,
+            lunarLeapMonth: _lunarLeapMonth,
+            repeatUnit: _repeat,
+            repeatInterval: (int.tryParse(_interval.text) ?? 1).clamp(
+              1,
+              999999,
+            ),
+            milestoneDays: [
+              for (final days in core.anniversaryMilestoneOptions)
+                if (_milestoneDays.contains(days)) days,
+            ],
+          );
+    final service = const core.AnniversaryService();
+    final occurrence = selected == null
+        ? null
+        : service.nextOnOrAfter(selected, widget.today) ??
+              service.previousOnOrBefore(selected, widget.today);
+    final days = occurrence == null
+        ? null
+        : DateTime.utc(occurrence.year, occurrence.month, occurrence.day)
               .difference(
                 DateTime.utc(
                   widget.today.year,
@@ -370,7 +415,11 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
                   child: Text(
                     date == null
                         ? '选择日期'
-                        : '${date.toIso8601String().substring(0, 10)}（${_calendar == core.CalendarSystem.LUNAR ? '农历' : '公历'}）',
+                        : '$date（${_calendar == core.CalendarSystem.LUNAR
+                              ? _lunarLeapMonth
+                                    ? '农历闰月'
+                                    : '农历'
+                              : '公历'}）',
                   ),
                 ),
                 const Icon(Icons.calendar_month_outlined, size: 18),
@@ -414,6 +463,38 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          ExpansionTile(
+            title: const Text('固定天数纪念日'),
+            subtitle: _milestoneDays.isEmpty
+                ? null
+                : Text('已选 ${_milestoneDays.length} 项'),
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final days in core.anniversaryMilestoneOptions)
+                      FilterChip(
+                        label: Text('$days天'),
+                        selected: _milestoneDays.contains(days),
+                        onSelected: (selected) => setState(() {
+                          if (selected) {
+                            _milestoneDays.add(days);
+                          } else {
+                            _milestoneDays.remove(days);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 22),
           Text('实时预览', style: Theme.of(context).textTheme.titleSmall),
           Text(days == null ? '请选择目标日' : anniversaryDelta(days)),
@@ -436,9 +517,13 @@ class AnniversaryDatePicker extends StatefulWidget {
     super.key,
     required this.initial,
     required this.calendar,
+    this.initialLunarDate,
+    this.initialLeapMonth = false,
   });
   final DateTime initial;
   final core.CalendarSystem calendar;
+  final String? initialLunarDate;
+  final bool initialLeapMonth;
   @override
   State<AnniversaryDatePicker> createState() => _AnniversaryDatePickerState();
 }
@@ -449,13 +534,20 @@ class _AnniversaryDatePickerState extends State<AnniversaryDatePicker> {
   late core.CalendarSystem _calendar = widget.calendar;
   late DateTime _solar = widget.initial;
   late int _year = widget.calendar == core.CalendarSystem.LUNAR
-      ? AnniversaryCalendar.fromSolar(widget.initial).year
+      ? widget.initialLunarDate == null
+            ? AnniversaryCalendar.fromSolar(widget.initial).year
+            : int.parse(widget.initialLunarDate!.split('-')[0])
       : widget.initial.year;
   late int _month = widget.calendar == core.CalendarSystem.LUNAR
-      ? AnniversaryCalendar.fromSolar(widget.initial).month
+      ? widget.initialLunarDate == null
+            ? AnniversaryCalendar.fromSolar(widget.initial).month
+            : int.parse(widget.initialLunarDate!.split('-')[1]) *
+                  (widget.initialLeapMonth ? -1 : 1)
       : widget.initial.month;
   late int _day = widget.calendar == core.CalendarSystem.LUNAR
-      ? AnniversaryCalendar.fromSolar(widget.initial).day
+      ? widget.initialLunarDate == null
+            ? AnniversaryCalendar.fromSolar(widget.initial).day
+            : int.parse(widget.initialLunarDate!.split('-')[2])
       : widget.initial.day;
 
   void _switch(core.CalendarSystem next) => setState(() {
@@ -738,10 +830,11 @@ class _AnniversaryDatePickerState extends State<AnniversaryDatePicker> {
             ),
           ),
           onPressed: () {
-            final selected = lunar
-                ? AnniversaryCalendar.toSolar(_year, _month, _day)
-                : DateTime(_year, _month, _day);
-            Navigator.pop(context, (date: selected, calendar: _calendar));
+            Navigator.pop(context, (
+              date: AnniversaryCalendar.format(_year, _month, _day),
+              calendar: _calendar,
+              lunarLeapMonth: lunar && _month < 0,
+            ));
           },
           child: const Text('确定'),
         ),

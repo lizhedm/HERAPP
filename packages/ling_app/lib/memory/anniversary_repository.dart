@@ -1,6 +1,7 @@
 import 'package:ling_core/ling_core.dart' as core;
 
 import '../api/ling_client.dart';
+import 'anniversary_data.dart';
 
 class AnniversaryRepository {
   AnniversaryRepository(this.client);
@@ -33,22 +34,42 @@ class AnniversaryRepository {
         continue;
       }
       final name = payload['name'];
-      final targetDate = payload['targetDate'];
-      if (name is! String ||
-          targetDate is! String ||
-          DateTime.tryParse(targetDate) == null) {
+      final storedDate = payload['targetDate'];
+      if (name is! String || storedDate is! String) {
         continue;
       }
-      items[record.key] = core.Anniversary(
+      final calendar =
+          core.enumByName(
+            core.CalendarSystem.values,
+            payload['calendar'] as String?,
+          ) ??
+          core.CalendarSystem.GREGORIAN;
+      var targetDate = storedDate;
+      var leapMonth = payload['lunarLeapMonth'] == true;
+      if (calendar == core.CalendarSystem.LUNAR &&
+          payload['dateFormatVersion'] != 2) {
+        final legacySolar = DateTime.tryParse(storedDate);
+        if (legacySolar == null) continue;
+        final original = AnniversaryCalendar.fromSolar(legacySolar);
+        targetDate = AnniversaryCalendar.format(
+          original.year,
+          original.month,
+          original.day,
+        );
+        leapMonth = original.month < 0;
+      }
+      final item = core.Anniversary(
         id: record.key,
         name: name,
         targetDate: targetDate,
-        calendar:
-            core.enumByName(
-              core.CalendarSystem.values,
-              payload['calendar'] as String?,
-            ) ??
-            core.CalendarSystem.GREGORIAN,
+        calendar: calendar,
+        lunarLeapMonth: leapMonth,
+        milestoneDays: [
+          for (final days in core.anniversaryMilestoneOptions)
+            if (payload['milestoneDays'] is List &&
+                (payload['milestoneDays'] as List).contains(days))
+              days,
+        ],
         repeatUnit:
             core.enumByName(
               core.AnniversaryRepeatUnit.values,
@@ -60,6 +81,12 @@ class AnniversaryRepository {
         createdAt: (payload['createdAt'] as num?)?.toInt() ?? record.updatedAt,
         updatedAt: record.updatedAt,
       );
+      try {
+        const core.AnniversaryService().targetSolarDate(item);
+      } on FormatException {
+        continue;
+      }
+      items[record.key] = item;
     }
     return items.values.toList()..sort(
       (a, b) => a.createdAt != b.createdAt
@@ -73,10 +100,18 @@ class AnniversaryRepository {
     if (name.isEmpty || name.runes.length > 20) {
       throw const FormatException('事件名称需为 1-20 字');
     }
-    if (DateTime.tryParse(item.targetDate) == null) {
+    try {
+      const core.AnniversaryService().targetSolarDate(item);
+    } on FormatException {
       throw const FormatException('请选择目标日');
     }
     if (item.repeatInterval < 1) throw const FormatException('重复间隔必须为正整数');
+    if (item.milestoneDays.toSet().length != item.milestoneDays.length ||
+        item.milestoneDays.any(
+          (days) => !core.anniversaryMilestoneOptions.contains(days),
+        )) {
+      throw const FormatException('固定天数选项无效');
+    }
     final stamp = _timestamp(item.updatedAt);
     final saved = core.Anniversary(
       id: item.id.isEmpty
@@ -85,6 +120,8 @@ class AnniversaryRepository {
       name: name,
       targetDate: item.targetDate,
       calendar: item.calendar,
+      lunarLeapMonth: item.lunarLeapMonth,
+      milestoneDays: item.milestoneDays,
       repeatUnit: item.repeatUnit,
       repeatInterval: item.repeatUnit == core.AnniversaryRepeatUnit.NONE
           ? 1
@@ -102,6 +139,8 @@ class AnniversaryRepository {
       name: item.name,
       targetDate: item.targetDate,
       calendar: item.calendar,
+      lunarLeapMonth: item.lunarLeapMonth,
+      milestoneDays: item.milestoneDays,
       repeatUnit: item.repeatUnit,
       repeatInterval: item.repeatInterval,
       createdAt: item.createdAt,
@@ -118,6 +157,9 @@ class AnniversaryRepository {
         'name': item.name,
         'targetDate': item.targetDate,
         'calendar': item.calendar.name,
+        'lunarLeapMonth': item.lunarLeapMonth,
+        'milestoneDays': item.milestoneDays,
+        'dateFormatVersion': 2,
         'repeatUnit': item.repeatUnit.name,
         'repeatInterval': item.repeatInterval,
         'createdAt': item.createdAt,

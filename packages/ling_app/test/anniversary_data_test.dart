@@ -90,6 +90,50 @@ void main() {
     expect((lunar.year, lunar.month, lunar.day), (2026, 1, 1));
   });
 
+  test('时间线按当年公历日期展示农历周年并标注原农历日', () {
+    const anniversary = core.Anniversary(
+      id: 'lunar',
+      name: '相识',
+      targetDate: '1996-09-28',
+      calendar: core.CalendarSystem.LUNAR,
+      repeatUnit: core.AnniversaryRepeatUnit.YEAR,
+    );
+    final groups = const TimelineService().build(
+      days: const [],
+      anniversaries: const [anniversary],
+      today: DateTime(2026, 11, 1),
+    );
+    expect(groups.single.date, '2026-11-06');
+    expect(groups.single.anniversaries.single.daysFromToday, 5);
+    expect(anniversary.targetDate, '1996-09-28');
+  });
+
+  test('旧版农历记录从公历存储值迁移为农历原值', () {
+    final items = AnniversaryRepository.fromPage(
+      const UserDataPage([
+        UserDataRecord(
+          entity: 'ANNIVERSARY',
+          key: 'legacy',
+          payload: {
+            'name': '相识',
+            'targetDate': '1996-11-08',
+            'calendar': 'LUNAR',
+            'repeatUnit': 'YEAR',
+          },
+          updatedAt: 1,
+        ),
+      ]),
+    );
+    expect(items.single.targetDate, '1996-09-28');
+    expect(
+      const core.AnniversaryService().nextOnOrAfter(
+        items.single,
+        DateTime(2026, 1, 1),
+      ),
+      DateTime(2026, 11, 6),
+    );
+  });
+
   test('已有历史发生日的重复纪念日，在下一次发生日超出窗口时显示最近一次', () {
     final groups = const TimelineService().build(
       days: const [],
@@ -104,6 +148,83 @@ void main() {
       today: DateTime(2026, 2, 1),
     );
     expect(groups.single.date, '2026-01-01');
+  });
+
+  test('时间线在不同日期分别展示已选固定天数节点', () {
+    const item = core.Anniversary(
+      id: 'milestones',
+      name: '相识',
+      targetDate: '2026-01-01',
+      milestoneDays: [100, 200, 300],
+    );
+    final first = const TimelineService().build(
+      days: const [],
+      anniversaries: const [item],
+      today: DateTime(2026, 4, 1),
+    );
+    expect(first.single.date, '2026-04-11');
+    expect(first.single.anniversaries.single.milestoneDays, 100);
+    final second = const TimelineService().build(
+      days: const [],
+      anniversaries: const [item],
+      today: DateTime(2026, 5, 1),
+    );
+    expect(second.single.date, '2026-07-20');
+    expect(second.single.anniversaries.single.milestoneDays, 200);
+  });
+
+  test('固定天数多选写入并从共享数据恢复', () async {
+    final client = _AnniversaryClient();
+    final saved = await AnniversaryRepository(client).save(
+      const core.Anniversary(
+        id: 'a',
+        name: '相识',
+        targetDate: '2026-01-01',
+        milestoneDays: [100, 520],
+      ),
+    );
+    expect(saved.milestoneDays, [100, 520]);
+    expect((client.changes.single['payload'] as Map)['milestoneDays'], [
+      100,
+      520,
+    ]);
+    final loaded = AnniversaryRepository.fromPage(
+      UserDataPage([
+        UserDataRecord(
+          entity: 'ANNIVERSARY',
+          key: 'a',
+          payload: (client.changes.single['payload'] as Map)
+              .cast<String, Object?>(),
+          updatedAt: saved.updatedAt,
+        ),
+      ]),
+    );
+    expect(loaded.single.milestoneDays, [100, 520]);
+  });
+
+  test('旧记录和异常节点数据按固定选项规范化读取', () {
+    final items = AnniversaryRepository.fromPage(
+      const UserDataPage([
+        UserDataRecord(
+          entity: 'ANNIVERSARY',
+          key: 'old',
+          payload: {'name': '旧记录', 'targetDate': '2026-01-01'},
+          updatedAt: 1,
+        ),
+        UserDataRecord(
+          entity: 'ANNIVERSARY',
+          key: 'mixed',
+          payload: {
+            'name': '混合',
+            'targetDate': '2026-01-01',
+            'milestoneDays': [520, 520, 999, 100],
+          },
+          updatedAt: 2,
+        ),
+      ]),
+    );
+    expect(items.first.milestoneDays, isEmpty);
+    expect(items.last.milestoneDays, [100, 520]);
   });
 }
 

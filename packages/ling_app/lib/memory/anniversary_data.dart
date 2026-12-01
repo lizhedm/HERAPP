@@ -4,9 +4,14 @@ import 'package:lunar/lunar.dart' as lunar;
 import '../timewall/time_wall_data.dart';
 
 class TimelineAnniversary {
-  const TimelineAnniversary(this.item, this.daysFromToday);
+  const TimelineAnniversary(
+    this.item,
+    this.daysFromToday, {
+    this.milestoneDays,
+  });
   final core.Anniversary item;
   final int daysFromToday;
+  final int? milestoneDays;
 }
 
 class TimelineGroup {
@@ -35,22 +40,35 @@ class TimelineService {
     final windowEnd = todayDate.add(const Duration(days: 90));
     for (final item in anniversaries) {
       if (item.deleted) continue;
-      final next = recurrence.nextOnOrAfter(item, todayDate);
-      final occurrence = next != null && !next.isAfter(windowEnd)
-          ? next
-          : !DateTime.parse(item.targetDate).isAfter(todayDate)
-          ? recurrence.previousOnOrBefore(item, todayDate)
-          : null;
-      if (occurrence == null) continue;
-      final date = occurrence.toIso8601String().substring(0, 10);
-      final offset = DateTime.utc(
-        occurrence.year,
-        occurrence.month,
-        occurrence.day,
-      ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
-      (groups[date] ??= _TimelineBuilder()).anniversaries.add(
-        TimelineAnniversary(item, offset),
-      );
+      final upcoming = <DateTime>[];
+      final nextRegular = recurrence.nextRegularOnOrAfter(item, todayDate);
+      if (nextRegular != null && !nextRegular.isAfter(windowEnd)) {
+        upcoming.add(nextRegular);
+      }
+      for (final days in item.milestoneDays) {
+        final date = recurrence.milestoneDate(item, days);
+        if (!date.isBefore(todayDate) && !date.isAfter(windowEnd)) {
+          upcoming.add(date);
+        }
+      }
+      final occurrences = upcoming.isNotEmpty
+          ? upcoming
+          : [recurrence.previousOnOrBefore(item, todayDate)];
+      for (final occurrence in occurrences.whereType<DateTime>().toSet()) {
+        final date = occurrence.toIso8601String().substring(0, 10);
+        final offset = DateTime.utc(
+          occurrence.year,
+          occurrence.month,
+          occurrence.day,
+        ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+        (groups[date] ??= _TimelineBuilder()).anniversaries.add(
+          TimelineAnniversary(
+            item,
+            offset,
+            milestoneDays: recurrence.milestoneOn(item, occurrence),
+          ),
+        );
+      }
     }
 
     final dates = groups.keys.toList()..sort((a, b) => b.compareTo(a));
@@ -72,6 +90,9 @@ class _TimelineBuilder {
 }
 
 class AnniversaryCalendar {
+  static String format(int year, int month, int day) =>
+      '${year.toString().padLeft(4, '0')}-${month.abs().toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+
   static DateTime toSolar(int year, int month, int day) {
     final lunarMonth = lunar.LunarMonth.fromYm(year, month);
     if (lunarMonth == null || day < 1 || day > lunarMonth.getDayCount()) {

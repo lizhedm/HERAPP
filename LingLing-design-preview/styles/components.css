@@ -993,6 +993,9 @@
 .fold>summary::after{content:"▾"; margin-left:auto; font-size:10px}
 .fold[open]>summary::after{content:"▴"}
 .fold-body{display:flex; flex-direction:column; gap:11px; padding-top:11px}
+.milestone-fold .chip{cursor:pointer}
+.milestone-fold .chip input{margin:0 4px 0 0; accent-color:var(--primary)}
+.milestone-fold .chip:has(input:checked){background:var(--primary-con); color:var(--on-primary-con); border-color:var(--primary)}
 .filter-grp{display:flex; flex-direction:column; gap:6px}
 .filter-grp>label{font-size:10.5px; color:var(--on-surface-var); letter-spacing:.05em; text-transform:uppercase}
 

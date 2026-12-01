@@ -200,7 +200,7 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8765
 ```
 
 使用服务管理器部署时，把环境变量注入常驻 Uvicorn 服务的启动环境。定时导入进程负责导入与入队，DeepSeek 调用由常驻服务执行。
-启用应用更新检查时，同时设置 `LINGLING_APP_VERSION` 和 `LINGLING_APP_DOWNLOAD_URL`。任一项为空时，版本接口返回 404。发布 APK 时还应设置 `LINGLING_APP_SIZE_BYTES` 和 `LINGLING_APP_RELEASE_NOTES`；下载地址必须是 HTTPS。`0.1.9+11` 的发布说明见 [版本记录](releases/0.1.9+11.md)。
+启用应用更新检查时，同时设置 `LINGLING_APP_VERSION` 和 `LINGLING_APP_DOWNLOAD_URL`。任一项为空时，版本接口返回 404。发布 APK 时还应设置 `LINGLING_APP_SIZE_BYTES` 和 `LINGLING_APP_RELEASE_NOTES`；下载地址必须是 HTTPS。上传 APK 后需重启后端并核对 `/v1/app-version` 返回的新版本信息，否则已安装的旧客户端无法发现更新。`0.1.11+13` 的发布说明见 [版本记录](releases/0.1.11+13.md)。
 
 向 `GET /v1/health` 发送 `Authorization: Bearer <LINGLING_TOKEN>`，查看 `detail.evaluator`。
 `READY` 表示已通过模型探测，`NOT_CONFIGURED` 表示缺少 Key，`MODEL_UNAVAILABLE` 表示模型列表请求失败或未返回所配置的模型。

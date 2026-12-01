@@ -38,6 +38,14 @@ String anniversaryRepeat(core.Anniversary item) => switch (item.repeatUnit) {
   core.AnniversaryRepeatUnit.YEAR => '每 ${item.repeatInterval} 年',
 };
 
+String anniversaryDateLabel(core.Anniversary item) {
+  if (item.calendar == core.CalendarSystem.GREGORIAN) return item.targetDate;
+  final parts = item.targetDate.split('-');
+  final month = int.parse(parts[1]);
+  final day = int.parse(parts[2]);
+  return '（对应农历${item.lunarLeapMonth ? '闰' : ''}$month月$day日）';
+}
+
 class TimelinePage extends StatelessWidget {
   const TimelinePage({
     super.key,
@@ -180,8 +188,10 @@ class TimelinePage extends StatelessWidget {
                   context,
                   anniversaryColor(occurrence.item, anniversaries),
                   '纪念日',
-                  occurrence.item.name,
-                  '${anniversaryDelta(occurrence.daysFromToday)} · ${occurrence.item.targetDate}',
+                  occurrence.milestoneDays == null
+                      ? occurrence.item.name
+                      : '${occurrence.item.name} · ${occurrence.milestoneDays}天',
+                  '${anniversaryDelta(occurrence.daysFromToday)} · ${anniversaryDateLabel(occurrence.item)}',
                   () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => AnniversaryEditor(

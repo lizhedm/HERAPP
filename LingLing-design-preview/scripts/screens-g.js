@@ -245,16 +245,22 @@ function annvForm(dim){
       children:`<div class="every-row">每 <span class="every-in num">1</span> 年重复</div>`,
       hint:'重复设置为「不重复」时不展示间隔，只在该目标日当天命中。'
     })}
+    <details class="fold milestone-fold">
+      <summary>固定天数纪念日</summary>
+      <div class="fold-body"><div class="chips">
+        ${[100, 200, 300, 520, 1000, 1314].map(days => `<label class="chip"><input type="checkbox">${days}天</label>`).join('')}
+      </div></div>
+    </details>
     <div class="card flat">
       <h3 class="sec-ttl">实时预览</h3>
-      <p class="hint">目标日在未来显示「距离还有 12 天」；目标日在过去显示「已过 N 天」。重复纪念日按最近一次发生日计算。农历录入时内部换算为公历参与倒数、重复与命中判定。</p>
+      <p class="hint">目标日在未来显示「距离还有 12 天」；目标日在过去显示「已过 N 天」。重复纪念日按最近一次发生日计算。农历目标日保留原值，发生日按当年公历日期计算。</p>
     </div>
   </div>`;
 }
 
 reg({
   sid:'G8', title:'新增 / 编辑纪念日', nav:'mem', group:G_G,
-  note:'由 G6 时间线、G7 空状态或 G10 管理页进入。名称必填 ≤20 字、目标日必填、间隔 x 为正整数。重复为「不重复」时不展示间隔。实时预览按目标日在未来/过去给倒数或正数。编辑态底部多一个删除入口（二次确认）。',
+  note:'由 G6 时间线、G7 空状态或 G10 管理页进入。名称必填 ≤20 字、目标日必填、间隔 x 为正整数。固定天数纪念日默认折叠，可多选 100/200/300/520/1000/1314 天，与原有重复规则独立。实时预览按最近发生日计算。编辑态底部多一个删除入口（二次确认）。',
   back:'G6',
   build(){
     return appBar({ title:'新增纪念日', lead:'back', large:true })
@@ -301,7 +307,7 @@ reg({
           ${wk.map(w => `<span class="pk-hd">${w}</span>`).join('')}
           ${cells.map(c => `<span class="pk-cell${c.out ? ' out' : ''}${c.sel ? ' sel' : ''}">${c.n}</span>`).join('')}
         </div>
-        <p class="hint">切到农历后按农历日期选择，确定时换算为公历保存。</p>
+        <p class="hint">切到农历后按农历日期选择，确定后保留农历日期。</p>
         <div class="pk-acts">
           <button class="btn pk-cancel">取消</button>
           <button class="btn fill pk-ok">确定</button>
@@ -331,7 +337,7 @@ reg({
             <button class="mgmt-del">删除</button>
           </div>
         </div>`).join('')}</div>
-        <p class="hint">改动实时同步到时间线与时间墙标签。删除只移除该纪念日及其标签，备注、评估与其他纪念日不受影响。农历录入在此统一展示换算后的公历日期并加「农历」标记。</p>
+        <p class="hint">改动实时同步到时间线与时间墙标签。删除只移除该纪念日及其标签，备注、评估与其他纪念日不受影响。农历录入在此保留原日期并加「农历」标记。</p>
         <span class="wspec">ListView.separated</span>
       </div>`;
   }
