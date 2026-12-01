@@ -43,14 +43,28 @@ void main() {
         tester.getTopLeft(find.byKey(const ValueKey('day-2026-03-01'))).dx,
       ),
     );
+    final sortButton = find.byKey(const ValueKey('month-sort-toggle'));
+    expect(sortButton, findsOneWidget);
+    expect(find.text('排列顺序'), findsNothing);
+    expect(find.text('正序'), findsNothing);
+    expect(find.text('倒序'), findsNothing);
+    expect(
+      tester.widget<IconButton>(sortButton).icon,
+      isA<Icon>().having((icon) => icon.icon, '当前方向', Icons.arrow_downward),
+    );
+    expect(tester.widget<IconButton>(sortButton).tooltip, '当前倒序，点击切换为正序');
     await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-01')));
     await tester.pump();
     expect(
       find.byKey(const ValueKey('day-card-2026-03-01-summary')),
       findsOneWidget,
     );
-    await tester.tap(find.text('正序'));
+    await tester.tap(sortButton);
     await tester.pumpAndSettle();
+    expect(
+      tester.widget<IconButton>(sortButton).icon,
+      isA<Icon>().having((icon) => icon.icon, '当前方向', Icons.arrow_upward),
+    );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('day-2026-03-01'))).dx,
       lessThan(

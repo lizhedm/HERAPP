@@ -80,7 +80,7 @@ w(f'''<!DOCTYPE html>
   <div class="idx">
     <a href="#ga">A 启动与同步（10 屏）</a><a href="#gb">B 时间墙 年→月份→月（7 屏）</a><a href="#gc">C 日卡片两态与长按（10 屏）</a>
     <a href="#gd">D 日详情与评估（12 屏）</a><a href="#ge">E 趋势与热力图（4 屏）</a><a href="#gf">F 喜好与礼物（14 屏）</a>
-    <a href="#gg">G 回忆（时间线与高光）（10 屏）</a><a href="#gh">H 设置（9 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
+    <a href="#gg">G 回忆（时间线与高光）（10 屏）</a><a href="#gh">H 设置（12 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
   </div>
 </div>
 
@@ -161,6 +161,10 @@ w(f'''<!DOCTYPE html>
               ├─ 隐私说明 ──► H4
               ├─ 封面与天气规则说明 ──► H5（两套综合分公式 + 沟通比分项 + L1-L5 + 天气优先级 + 情绪色系）
               ├─ 关于 ──► H6（五条版本轴 / 数据来源 / 存储位置）
+              │            └─ 检查更新 ──► H10 检查更新（发现新版本 · 版本/大小/更新说明）
+              │                          ├─ 下载并更新 ──► H11 下载中（进度条 · 取消）
+              │                          │                 └─ 下载完成 ──► H12 安装（启动系统安装器覆盖升级）
+              │                          └─ 已是最新 / 暂无发布 / 失败 ──► H10 本屏提示
               └─ 失败日期列表 ──► H7（单日重试 + 批量重试，与 A10 同组件）
 </pre>
 </div>
@@ -477,8 +481,8 @@ w(screen("B2", "年内月份选择页", "B1 点击年份后进入 · 12 格宫�
 
 # B3 月视图
 w(screen("B3", "月视图 · 日卡片墙（正常，核心屏）", "B2 点击月份后进入 · 2 列卡片墙",
-  phone("", '''<div class="ttl" style="font-size:11px">
-      <span class="ic">◀</span><span>2026年11月</span><span class="ic">▶</span></div>
+  phone("", '''<div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
+      <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span><span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="row" style="gap:5px">
@@ -508,7 +512,7 @@ w(screen("B3", "月视图 · 日卡片墙（正常，核心屏）", "B2 点击�
       </div>
     </div>''', nav="时间墙"),
   meta(
-    ["顶部月份切换器：◀ 2026年11月 ▶，点击年月文字返回月份选择页",
+    ["顶部月份切换器：◀ 2026年11月 ▶，右侧单个方向图标切换月卡正序／倒序；点击年月文字返回月份选择页",
      "顶部摘要：本月关系天气、本月平均总分、本月平均亲密度",
      "日卡片 2 列排列，卡片面积更大以容纳总结态文字",
      "封面态卡片左下角信息条：日期、天气图标、天气分数",
@@ -519,7 +523,7 @@ w(screen("B3", "月视图 · 日卡片墙（正常，核心屏）", "B2 点击�
     ["点击卡片主体 → 在封面态与总结态之间切换该张卡片",
      "点击卡片右下角箭头 → 进入日详情",
      "长按卡片 → 底部动作面板",
-     "点击 ◀ ▶ 切换上下月", "点击年月文字返回月份选择页"],
+     "点击 ◀ ▶ 切换上下月", "点击排序图标切换月卡顺序", "点击年月文字返回月份选择页"],
     [f"点击主体 {to('C1 封面态 ⇄ C2 一句话总结态')}",
      f"点击箭头 {to('D1 日详情')}",
      f"长按 {to('C5 底部动作面板')}",
@@ -533,8 +537,8 @@ print("B 组完成：7 屏")
 
 # B4 月视图周定位态
 w(screen("B4", "月视图 · 周定位态", "从 E1 趋势月粒度数据点跳入",
-  phone("", '''<div class="ttl" style="font-size:11px">
-      <span class="ic">◀</span><span>2026年11月</span><span class="ic">▶</span></div>
+  phone("", '''<div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
+      <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span><span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="box" style="font-size:8.6px;padding:3px;display:flex;justify-content:space-between;align-items:center">
@@ -566,8 +570,8 @@ w(screen("B4", "月视图 · 周定位态", "从 E1 趋势月粒度数据点跳�
 
 # B5 月视图 · 纪念日标签
 w(screen("B5", "月视图 · 纪念日标签", "B3 当月某日命中纪念日时的卡片表现",
-  phone("", '''<div class="ttl" style="font-size:11px">
-      <span class="ic">◀</span><span>2026年11月</span><span class="ic">▶</span></div>
+  phone("", '''<div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
+      <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span><span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="row" style="gap:5px">
@@ -607,13 +611,11 @@ w(screen("B5", "月视图 · 纪念日标签", "B3 当月某日命中纪念日�
      "纪念日命中包含重复展开后的发生日，规则见 8.7。",
      "时间墙与时间线读取同一份纪念日数据，颜色保持一致。"])))
 
-# B6 月视图 · 正序 / 倒序切换
-w(screen("B6", "月视图 · 正序 / 倒序切换", "B3 顶部月份切换器旁切换排列顺序",
+# B6 月视图 · 排序图标切换
+w(screen("B6", "月视图 · 排序图标切换", "B3 顶部月份切换器旁单图标切换排列顺序",
   phone("", '''<div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
       <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span>
-      <span style="display:flex;border:1px solid #999;border-radius:8px;overflow:hidden;font-size:7.5px">
-        <span style="padding:0 4px">正序</span>
-        <span style="padding:0 4px;background:#ffd84d;font-weight:700">倒序</span></span></div>
+      <span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="g2">
@@ -622,13 +624,12 @@ w(screen("B6", "月视图 · 正序 / 倒序切换", "B3 顶部月份切换器�
       <div class="dcard" style="min-height:44px">28<br><span style="font-size:7px">晴 · 86</span></div>
       <div class="dcard" style="min-height:44px">27<br><span style="font-size:7px">阴 · 72</span></div>
     </div>
-    <div class="box d" style="font-size:8px;color:#666;line-height:1.5">
-      默认倒序：月末在上。切到正序后月初在上，仅改变排列顺序，卡片状态、纪念日标签与周定位高亮不变。</div>''', nav="时间墙"),
+    ''', nav="时间墙"),
   meta(
-    ["顶部月份切换器右侧「正序 / 倒序」分段控件，当前顺序高亮",
+    ["顶部月份切换器右侧单个方向图标：向下表示当前倒序，向上表示当前正序；图标有语义提示",
      "倒序：日期从大到小，月末在上；正序：日期从小到大，月初在上",
      "默认倒序，与年视图、月份选择页口径一致"],
-    ["点击「正序」按日期升序排列", "点击「倒序」按日期降序排列", "切换月份", "点击卡片主体切换状态"],
+    ["点击排序图标在正序与倒序间切换", "切换月份", "点击卡片主体切换状态"],
     [f"切换顺序 {to('B3 月视图（同一组卡片）')}",
      f"点击箭头 {to('D1 日详情')}"],
     ["排序只改变卡片排列顺序，不改变每张卡片各自的两态状态、纪念日标签与周定位高亮。",
@@ -1388,9 +1389,7 @@ grp("ge", "E · 趋势与情绪日历（需求 9）",
 
 # E1 曲线
 w(screen("E1", "趋势 · 曲线 Tab（正常）", "底部导航「趋势」默认落地",
-  phone("", '''<div class="ttl" style="font-size:11px;padding:4px 6px">
-      <span>趋势</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+  phone("趋势", '''<div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">曲线</div>
       <div style="flex:1;text-align:center;padding:3px">情绪日历</div></div>
     <div><span class="chip on">总分</span><span class="chip">亲密度</span>
@@ -1430,7 +1429,8 @@ w(screen("E1", "趋势 · 曲线 Tab（正常）", "底部导航「趋势」默�
      "点击数据点跳转到该点对应的周期对象，不固定跳到天。",
      "缺评估日期曲线断开处理。",
      "沟通比缺失的日期在沟通比曲线上断开，与缺评估断开为两个独立判定。",
-     "曲线与热力图为 Tab 切换，非跳转页面。"])))
+     "曲线与热力图为 Tab 切换，非跳转页面。",
+     "从周粒度数据点进入日详情后，返回曲线及原先的粒度和指标选择。"])))
 
 # E2 情绪日历
 calendar_colors = ["#ffd34d", "#ffe9a3", "#ff9fc4", "#b8e6c4", "#a8d8ff", "#ffb380", "#c9c0b5"]
@@ -1441,8 +1441,7 @@ calendar_cells = '<div style="height:21px"></div>' * 6 + ''.join(
     for day in range(1, 31)
 ) + '<div style="height:21px"></div>' * 6
 w(screen("E2", "趋势 · 情绪日历 Tab（正常）", "E1 切换 Tab 后",
-  phone("", '''<div class="ttl" style="font-size:11px;padding:4px 6px"><span>趋势</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+  phone("趋势", '''<div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px">曲线</div>
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">情绪日历</div></div>
     <div class="box" style="font-size:9px;padding:2px;display:flex;justify-content:space-between">
@@ -1472,7 +1471,8 @@ w(screen("E2", "趋势 · 情绪日历 Tab（正常）", "E1 切换 Tab 后",
     [f"点击日期 {to('D1 日详情')}", f"切 Tab {to('E1 曲线')}"],
     ["30 种情绪归入 6 个色系：暖黄（愉悦）、粉红（亲密）、浅绿（平和）、浅蓝（低落）、橙红（激动）、灰褐（疲惫）。",
      "色相表情绪类型，明度与饱和度表情绪分，同类型情绪同色系。",
-     "明度档：76-100 最鲜艳、51-75 中高、26-50 中低、0-25 最灰暗。"])))
+     "明度档：76-100 最鲜艳、51-75 中高、26-50 中低、0-25 最灰暗。",
+     "从日期格进入日详情后，返回原月份的情绪日历。"])))
 
 # E3 色系映射速查
 w(screen("E3", "情绪色系映射速查（规则屏）", "E2 图例展开 / H5 规则说明页同表",
@@ -1541,9 +1541,7 @@ grp("gf", "F · 喜好与礼物（需求 10-11）",
 
 # F1 喜好列表
 w(screen("F1", "喜好 Tab · 列表（正常，核心屏）", "底部导航「喜好礼物」默认落地",
-  phone("", '''<div class="ttl" style="font-size:11px;padding:4px 6px"><span>喜好与礼物</span>
-      <span class="ic">🔍</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+  phone("喜好与礼物", '''<div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">喜好</div>
       <div style="flex:1;text-align:center;padding:3px">礼物</div></div>
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1563,7 +1561,7 @@ w(screen("F1", "喜好 Tab · 列表（正常，核心屏）", "底部导航「�
       <div style="font-size:8px;color:#666">喜欢 · 影视 · 共同喜欢</div></div>
     <div class="box d" style="font-size:9px;color:#aaa;padding:3px">更多…</div>
     <div style="margin-top:auto"></div>
-    <div class="btn pri" style="width:100%">+ 添加喜好</div>''', nav="喜好礼物"),
+    <div class="btn pri" style="width:100%">+ 添加喜好</div>''', nav="喜好礼物", ics='<span class="ic">🔍</span>'),
   meta(
     ["双 Tab：喜好 / 礼物",
      "排序说明「按星级降序」与总条数",
@@ -1771,9 +1769,7 @@ w(screen("F7", "喜好列表 · 空状态 / 无匹配结果", "无数据或筛�
 
 # F8 礼物清单
 w(screen("F8", "礼物 Tab · 清单（正常，核心屏）", "F1 切换 Tab 或 F6 保存后跳入",
-  phone("", '''<div class="ttl" style="font-size:11px;padding:4px 6px"><span>喜好与礼物</span>
-      <span class="ic">🔍</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+  phone("喜好与礼物", '''<div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px">喜好</div>
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">礼物</div></div>
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1795,7 +1791,7 @@ w(screen("F8", "礼物 Tab · 清单（正常，核心屏）", "F1 切换 Tab �
     <div style="margin-top:auto"></div>
     <div class="row">
       <div class="btn">归档视图</div><div class="btn pri">+ 添加礼物</div></div>''',
-    nav="喜好礼物"),
+    nav="喜好礼物", ics='<span class="ic">🔍</span>'),
   meta(
     ["排序说明「按计划日期升序」与总条数",
      "条目行：名称、状态标签、分类、等级、场合、优先级、计划/送出日期",
@@ -2045,7 +2041,8 @@ w(screen("G1", "回忆 · 高光列表（正常）", "底部导航「回忆」�
      f"点击类型筛选 {to('G3 类型筛选态')}",
      f"长按 {to('G2 删除确认')}"],
     ["高光列表支持按高光类型筛选。",
-     "高光快照含：日期、总分、情绪类型、情绪分、亲密度、沟通比、总结、亮点、封面等级、天气、高光类型。"])))
+     "高光快照含：日期、总分、情绪类型、情绪分、亲密度、沟通比、总结、亮点、封面等级、天气、高光类型。",
+     "从高光条目进入日详情后，返回原高光列表及其筛选状态。"])))
 
 # G2 删除确认
 w(screen("G2", "删除高光确认（弹窗）", "G1 长按条目后",
@@ -2220,7 +2217,8 @@ w(screen("G6", "回忆 · 时间线 Tab", "底部导航「回忆」（默认落�
      "纪念日只纳入今天及未来 90 天内的发生日；备注展示全部已填写备注的日期。",
      "只渲染有备注或纪念日的日期，其他日期不出现。",
      "时间线以竖线纵向贯穿各日期节点，节点圆点与竖线相连。",
-     "聊天记录设为不可见时，备注条目隐藏正文并显示「内容已隐藏」，纪念日条目照常展示。"])))
+     "聊天记录设为不可见时，备注条目隐藏正文并显示「内容已隐藏」，纪念日条目照常展示。",
+     "从备注条目进入日详情后，返回原时间线及其滚动位置。"])))
 
 # G7 回忆 · 时间线空状态
 w(screen("G7", "回忆 · 时间线空状态", "时间线无任何条目",
@@ -2363,7 +2361,9 @@ grp("gh", "H · 设置（需求 12）",
     "设置页提供同步状态与「立即同步」作为 A7/A9/A10 重试流程的用户侧落点。"
     "主题提供纸月历、星图、色域、磨砂玻璃 4 套，点击即应用。"
     "默认卡片状态决定进入月视图时全部卡片的初始状态，单张卡片的切换结果为视图层临时状态。"
-    "聊天记录可见性由独立的内容密码保护，经 H8 校验后在 H9 切换，仅本机生效。")
+    "聊天记录可见性由独立的内容密码保护，经 H8 校验后在 H9 切换，仅本机生效。"
+    "「关于」页提供「检查更新」入口，发现新版本后经 H10 展示版本信息与更新说明，"
+    "在 H11 应用内下载并展示进度，下载完成后在 H12 启动系统安装器覆盖升级。")
 
 # H1 设置首页
 w(screen("H1", "设置首页", "底部导航「设置」",
@@ -2604,18 +2604,23 @@ w(screen("H6", "关于（只读）", "H1 进入",
       评估由 AI 服务生成</div>
     <div class="box" style="font-size:8.5px;padding:3px;line-height:1.7">
       <b>本地存储位置</b><br>
-      <span style="font-size:7.8px">应用沙盒内的 Documents 目录</span></div>''',
+      <span style="font-size:7.8px">应用沙盒内的 Documents 目录</span></div>
+    <div class="btn pri" style="width:100%;margin-top:3px">检查更新</div>''',
     nav="设置", ics='<span class="ic">←</span>'),
   meta(
     ["应用名称与应用版本",
      "数据库结构、规则、AI 提示词、封面资源四条版本与应用版本同屏展示",
-     "数据来源说明", "本地数据存储位置说明"],
-    ["阅读", "返回"],
-    [f"返回 {to('H1 设置首页')}"],
+     "数据来源说明", "本地数据存储位置说明",
+     "「检查更新」按钮"],
+    ["阅读", "检查更新", "返回"],
+    [f"点击「检查更新」发现新版本 {to('H10 检查更新')}",
+     f"已是最新 / 暂无发布 / 失败 {to('H10 检查更新（提示态）')}",
+     f"返回 {to('H1 设置首页')}"],
     ["五条版本轴同屏展示，一张截图即可读全排查所需的版本信息。",
      "界面只呈现版本数值，字段名 appVersion、schemaVersion、ruleVersion、promptVersion、"
      "coverPoolVersion 留在实现层，五者各自独立取值互不换算。",
-     "封面资源版本取最近一次同步时服务端下发的 coverVersion，从未同步时显示「--」。"])))
+     "封面资源版本取最近一次同步时服务端下发的 coverVersion，从未同步时显示「--」。",
+     "「检查更新」以语义版本号与构建号比较，详见 12.8。"])))
 
 # H7 失败日期列表
 w(screen("H7", "失败日期列表", "H1 点击「查看失败日期」· 与 A10 同组件",
@@ -2705,8 +2710,96 @@ w(screen("H9", "聊天记录可见性", "H8 校验通过后进入",
      "设为不可见后重启应用保持不可见，状态存于本机加密缓存。",
      "不可见只影响展示：聊天记录、总结、亮点照常同步与保存，AI 评估照常执行。",
      "不可见时长按面板只保留收藏与取消，编辑总结与添加备注入口隐藏，避免经编辑框读到原文。"])))
+
+# H10 检查更新
+w(screen("H10", "检查更新（发现新版本）", "H6 关于 点击「检查更新」",
+  phone("检查更新", '''<div class="box" style="font-size:9px;padding:5px;background:#f2f2f2">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:11px">发现新版本 1.2.0</b>
+        <span style="font-size:8px;color:#666">当前 1.1.0</span></div>
+      <div style="font-size:8px;color:#666;margin-top:2px">安装包大小 28.6 MB</div></div>
+    <div class="lbl">更新说明</div>
+    <div class="box" style="font-size:8.5px;padding:4px;line-height:1.8">
+      · 新增纪念日农历录入与重复设置<br>
+      · 优化对话流消息类型展示<br>
+      · 修复部分设备同步失败的问题</div>
+    <div class="btn pri" style="width:100%;margin-top:3px">下载并更新</div>
+    <div class="box d" style="font-size:7.8px;color:#777">
+      仅从 HTTPS 地址下载，安装前校验包名与签名</div>
+    <div class="box" style="font-size:8px;color:#666;line-height:1.7">
+      已是最新：当前已是最新版本<br>
+      无发布：暂无发布版本<br>
+      请求失败：检查更新失败，请稍后重试</div>''',
+    nav="设置", ics='<span class="ic">←</span>'),
+  meta(
+    ["新版本号、当前版本号与安装包大小",
+     "更新说明（纯文本，不渲染链接）",
+     "「下载并更新」按钮",
+     "提示态文案：当前已是最新版本 / 暂无发布版本 / 检查更新失败，请稍后重试"],
+    ["下载并更新", "返回"],
+    [f"点击「下载并更新」 {to('H11 下载中')}",
+     f"已是最新 / 暂无发布 / 失败 {to('H10 本屏（仅显示提示态文案，不出现下载入口）')}",
+     f"返回 {to('H6 关于')}"],
+    ["以语义版本号与构建号比较，安装包版本高于当前安装版本才视为有新版本。",
+     "版本相同或更旧时提示「当前已是最新版本」，不出现下载入口。",
+     "发布接口 404 提示「暂无发布版本」，请求失败提示「检查更新失败，请稍后重试」。",
+     "更新说明仅以纯文本展示，不解析为可点击链接。"])))
+
+# H11 下载中
+w(screen("H11", "下载中", "H10 点击「下载并更新」",
+  phone("下载中", '''<div class="lbl">正在下载新版本 1.2.0</div>
+    <div class="box" style="padding:5px">
+      <div style="height:6px;background:#ddd;border-radius:3px;overflow:hidden">
+        <div style="width:62%;height:100%;background:#444"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:8px;margin-top:3px">
+        <span>已下载 17.8 MB / 28.6 MB</span><b>62%</b></div></div>
+    <div class="btn" style="width:100%;margin-top:3px">取消下载</div>
+    <div class="box" style="font-size:8px;color:#666;line-height:1.7">
+      下载在应用内进行，不再跳转外部浏览器<br>
+      失败或中断可点击「重新下载」，已下载内容在本地缓存</div>''',
+    nav="设置", ics='<span class="ic">←</span>'),
+  meta(
+    ["进度条、百分比",
+     "已下载大小 / 总大小",
+     "「取消下载」按钮",
+     "进行中提示文案"],
+    ["取消下载", "返回"],
+    [f"下载完成 {to('H12 下载完成·安装')}",
+     f"取消下载 {to('H10 检查更新（保留「重新下载」入口）')}",
+     f"下载失败 {to('H11 本屏（提示「下载失败，请重试」并提供重新下载）')}"],
+    ["下载在应用内进行并展示进度条、百分比与已下载／总大小。",
+     "支持取消下载，取消后保留「重新下载」入口。",
+     "已下载完成的安装包在本地缓存，再次进入可跳过下载直接安装。",
+     "仅允许从 HTTPS 地址下载，非 HTTPS 地址视为无效发布并不予下载。"])))
+
+# H12 下载完成·安装
+w(screen("H12", "下载完成·安装", "H11 下载完成",
+  phone("下载完成", '''<div class="ctr" style="flex:0 0 auto;padding:6px 0">
+      <div class="img" style="width:44px;height:44px">APK</div>
+      <div style="font-size:10px;font-weight:700">新版本 1.2.0 已下载</div>
+      <div style="font-size:8px;color:#666">28.6 MB · 已校验包名与签名</div></div>
+    <div class="btn pri" style="width:100%">安装</div>
+    <div class="box" style="font-size:8px;color:#666;line-height:1.7">
+      点击「安装」将打开系统安装器<br>
+      「允许安装未知来源应用」等授权由系统弹窗处理</div>
+    <div class="box d" style="font-size:7.8px;color:#777">
+      应用不静默安装、不绕过系统确认；取消后保留再次安装入口</div>''',
+    nav="设置", ics='<span class="ic">←</span>'),
+  meta(
+    ["下载完成的版本号与安装包大小",
+     "「已校验包名与签名」状态",
+     "「安装」按钮",
+     "系统授权由系统弹窗处理的说明"],
+    ["安装", "返回"],
+    [f"点击「安装」 {to('系统安装器（PackageInstaller）覆盖安装 → 安装成功后 H6 显示新版本号')}",
+     f"包名或签名不一致 {to('H12 本屏（提示「安装包校验失败」并拒绝安装）')}",
+     f"取消系统安装弹窗 {to('H12 本屏（保持当前版本，保留再次安装入口）')}"],
+    ["点击「安装」启动系统安装器（PackageInstaller）发起覆盖安装。",
+     "安装前校验下载文件的包名与签名与当前应用一致，不一致拒绝并提示「安装包校验失败」。",
+     "系统授权由系统弹窗处理，应用不静默安装、不绕过系统确认。",
+     "安装成功后再次进入「关于」页显示新版本号；用户取消系统弹窗时保持当前版本。"])))
 endgrp()
-print("H 组完成：9 屏")
+print("H 组完成：12 屏")
 
 # ═══════════════════════════════════════════════ 规则速查
 w('''<div class="grp" id="rules">
@@ -2857,7 +2950,7 @@ print("封面图分配与缓存完成")
 # ═══════════════════════════════════════════════ 页脚
 w('''<footer>
 <p><b>屏幕统计</b>：A 启动与同步 10 屏 · B 时间墙 7 屏 · C 日卡片 10 屏 · D 日详情 12 屏 ·
-E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 10 屏 · H 设置 9 屏 ——<b>共 76 屏</b>。</p>
+E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 10 屏 · H 设置 12 屏 ——<b>共 79 屏</b>。</p>
 <p><b>手机壳内外的分工</b>：手机壳内＝最终界面呈现内容；手机壳外的「关键元素 / 用户可执行操作 / 操作后去向 / 规则」＝给开发看的实现说明，不绘制到界面上。</p>
 <p>配套文档：《LingLing 需求描述文档》。两份交付物中的阈值、文案、字段、优先级规则一一对应，需求文档全 16 章无未定项。</p>
 </footer>

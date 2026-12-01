@@ -4,7 +4,7 @@
 每条需求验收标准至少对应一条用例，每条用例对应一个可定位的测试标识。
 `tests/validate.py` 在 CI 中强制这两条性质，覆盖缺口会阻断合并。
 
-需求验收标准 71 条，用例 181 条，测试标识 181 个。
+需求验收标准 74 条，用例 184 条，测试标识 184 个。
 
 ## 需求 → 用例 → 屏幕 → 测试
 
@@ -208,6 +208,9 @@
 | REQ-16-69 | SYS-B-017 | P1 | widget | B6 | 月视图正序倒序切换 | `packages/ling_app/test/widget/month_sort_test.dart::月视图正序倒序切换` |
 | REQ-16-70 | SYS-G-009 | P1 | widget | G9, G8 | 选择日期弹窗切换公历农历 | `packages/ling_app/test/widget/anniversary_form_test.dart::选择日期弹窗公历农历切换` |
 | REQ-16-71 | SYS-G-010 | P1 | widget | G10, G6 | 纪念日管理增删改查并联动时间线 | `packages/ling_app/test/widget/anniversary_manage_test.dart::纪念日管理增删改查并联动时间线` |
+| REQ-16-72 | SYS-H-016 | P1 | widget | H6, H10 | 检查更新比较版本并展示发布信息与异常状态 | `packages/ling_app/test/widget/app_update_test.dart::检查更新版本与状态` |
+| REQ-16-73 | SYS-H-017 | P1 | integration | H10, H11, H12 | 应用内下载展示进度并支持取消重试与缓存复用 | `packages/ling_app/integration_test/app_update_download_test.dart::应用内下载与缓存` |
+| REQ-16-74 | SYS-H-018 | P0 | integration | H12, H6 | 安装前校验包名与签名并交由系统确认覆盖安装 | `packages/ling_app/integration_test/app_update_install_test.dart::安装包校验与系统安装` |
 
 ## 屏幕 → 用例
 
@@ -285,17 +288,20 @@
 | H3 | SYS-A-018, SYS-B-008, SYS-H-005, SYS-H-006 |
 | H4 | SYS-H-007 |
 | H5 | SYS-H-008, SYS-RULE-011, SYS-RULE-012, SYS-RULE-013 |
-| H6 | SYS-H-009 |
+| H6 | SYS-H-009, SYS-H-016, SYS-H-018 |
 | H7 | SYS-BACKEND-004, SYS-H-010 |
 | H8 | SYS-H-011, SYS-H-013 |
 | H9 | SYS-H-012 |
+| H10 | SYS-H-016, SYS-H-017 |
+| H11 | SYS-H-017 |
+| H12 | SYS-H-017, SYS-H-018 |
 
 ## 分层统计
 
 | 层 | 用例数 | P0 | P1 | P2 |
 | --- | --- | --- | --- | --- |
-| widget | 77 | 41 | 26 | 10 |
-| integration | 42 | 33 | 9 | 0 |
+| widget | 78 | 41 | 27 | 10 |
+| integration | 44 | 34 | 10 | 0 |
 | rule | 25 | 23 | 2 | 0 |
 | backend | 22 | 17 | 5 | 0 |
 | service | 5 | 3 | 2 | 0 |
@@ -303,4 +309,4 @@
 | dao | 4 | 4 | 0 | 0 |
 | contract | 1 | 1 | 0 | 0 |
 | golden | 1 | 1 | 0 | 0 |
-| **合计** | **181** | **124** | **47** | **10** |
+| **合计** | **184** | **125** | **49** | **10** |

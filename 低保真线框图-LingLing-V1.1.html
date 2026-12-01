@@ -92,7 +92,7 @@ table.tb th{background:#ededed}
   <div class="idx">
     <a href="#ga">A 启动与同步（10 屏）</a><a href="#gb">B 时间墙 年→月份→月（7 屏）</a><a href="#gc">C 日卡片两态与长按（10 屏）</a>
     <a href="#gd">D 日详情与评估（12 屏）</a><a href="#ge">E 趋势与热力图（4 屏）</a><a href="#gf">F 喜好与礼物（14 屏）</a>
-    <a href="#gg">G 回忆（时间线与高光）（10 屏）</a><a href="#gh">H 设置（9 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
+    <a href="#gg">G 回忆（时间线与高光）（10 屏）</a><a href="#gh">H 设置（12 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
   </div>
 </div>
 
@@ -173,6 +173,10 @@ table.tb th{background:#ededed}
               ├─ 隐私说明 ──► H4
               ├─ 封面与天气规则说明 ──► H5（两套综合分公式 + 沟通比分项 + L1-L5 + 天气优先级 + 情绪色系）
               ├─ 关于 ──► H6（五条版本轴 / 数据来源 / 存储位置）
+              │            └─ 检查更新 ──► H10 检查更新（发现新版本 · 版本/大小/更新说明）
+              │                          ├─ 下载并更新 ──► H11 下载中（进度条 · 取消）
+              │                          │                 └─ 下载完成 ──► H12 安装（启动系统安装器覆盖升级）
+              │                          └─ 已是最新 / 暂无发布 / 失败 ──► H10 本屏提示
               └─ 失败日期列表 ──► H7（单日重试 + 批量重试，与 A10 同组件）
 </pre>
 </div>
@@ -421,8 +425,8 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">B3</span><h3>月视图 · 日卡片墙（正常，核心屏）</h3>
   <span class="pos">流程位置：B2 点击月份后进入 · 2 列卡片墙</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px">
-      <span class="ic">◀</span><span>2026年11月</span><span class="ic">▶</span></div>
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
+      <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span><span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="row" style="gap:5px">
@@ -451,7 +455,7 @@ table.tb th{background:#ededed}
         <div style="position:absolute;bottom:2px;right:2px;border:1px solid #bbb;background:#fff;font-size:8px;padding:0 3px;color:#999">›</div>
       </div>
     </div></div><div class="pnav"><span class="on">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>顶部月份切换器：◀ 2026年11月 ▶，点击年月文字返回月份选择页</li><li>顶部摘要：本月关系天气、本月平均总分、本月平均亲密度</li><li>日卡片 2 列排列，卡片面积更大以容纳总结态文字</li><li>封面态卡片左下角信息条：日期、天气图标、天气分数</li><li>卡片角标区：高光标记 ★、收藏标记、备注标记 📝</li><li>卡片右下角独立箭头按钮 ›</li><li>同屏卡片可处于不同状态，图中第 2 张为总结态、其余为封面态</li><li>未同步日卡片置灰并显示「未同步」占位</li></ul><h4>用户可执行操作</h4><ul><li>点击卡片主体 → 在封面态与总结态之间切换该张卡片</li><li>点击卡片右下角箭头 → 进入日详情</li><li>长按卡片 → 底部动作面板</li><li>点击 ◀ ▶ 切换上下月</li><li>点击年月文字返回月份选择页</li></ul><h4>操作后去向</h4><ul><li>点击主体 <span class="to">→ C1 封面态 ⇄ C2 一句话总结态</span></li><li>点击箭头 <span class="to">→ D1 日详情</span></li><li>长按 <span class="to">→ C5 底部动作面板</span></li><li>点击年月 <span class="to">→ B2 月份选择页</span></li><li>未同步日点箭头 <span class="to">→ D7b 该日未同步</span></li></ul><div class="tbd"><b>规则</b>点击主体切换该张卡片的状态，卡片上的独立箭头进入详情，两个目标各自独立。</div><div class="tbd"><b>规则</b>月份切换采用顶部切换器，卡片墙 2 列。</div><div class="tbd"><b>规则</b>未同步日在月视图置灰并标注「未同步」。</div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>顶部月份切换器：◀ 2026年11月 ▶，右侧单个方向图标切换月卡正序／倒序；点击年月文字返回月份选择页</li><li>顶部摘要：本月关系天气、本月平均总分、本月平均亲密度</li><li>日卡片 2 列排列，卡片面积更大以容纳总结态文字</li><li>封面态卡片左下角信息条：日期、天气图标、天气分数</li><li>卡片角标区：高光标记 ★、收藏标记、备注标记 📝</li><li>卡片右下角独立箭头按钮 ›</li><li>同屏卡片可处于不同状态，图中第 2 张为总结态、其余为封面态</li><li>未同步日卡片置灰并显示「未同步」占位</li></ul><h4>用户可执行操作</h4><ul><li>点击卡片主体 → 在封面态与总结态之间切换该张卡片</li><li>点击卡片右下角箭头 → 进入日详情</li><li>长按卡片 → 底部动作面板</li><li>点击 ◀ ▶ 切换上下月</li><li>点击排序图标切换月卡顺序</li><li>点击年月文字返回月份选择页</li></ul><h4>操作后去向</h4><ul><li>点击主体 <span class="to">→ C1 封面态 ⇄ C2 一句话总结态</span></li><li>点击箭头 <span class="to">→ D1 日详情</span></li><li>长按 <span class="to">→ C5 底部动作面板</span></li><li>点击年月 <span class="to">→ B2 月份选择页</span></li><li>未同步日点箭头 <span class="to">→ D7b 该日未同步</span></li></ul><div class="tbd"><b>规则</b>点击主体切换该张卡片的状态，卡片上的独立箭头进入详情，两个目标各自独立。</div><div class="tbd"><b>规则</b>月份切换采用顶部切换器，卡片墙 2 列。</div><div class="tbd"><b>规则</b>未同步日在月视图置灰并标注「未同步」。</div></div>
   </div>
 </div>
 </div>
@@ -460,8 +464,8 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">B4</span><h3>月视图 · 周定位态</h3>
   <span class="pos">流程位置：从 E1 趋势月粒度数据点跳入</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px">
-      <span class="ic">◀</span><span>2026年11月</span><span class="ic">▶</span></div>
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
+      <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span><span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="box" style="font-size:8.6px;padding:3px;display:flex;justify-content:space-between;align-items:center">
@@ -484,8 +488,8 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">B5</span><h3>月视图 · 纪念日标签</h3>
   <span class="pos">流程位置：B3 当月某日命中纪念日时的卡片表现</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px">
-      <span class="ic">◀</span><span>2026年11月</span><span class="ic">▶</span></div>
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
+      <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span><span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="row" style="gap:5px">
@@ -516,14 +520,12 @@ table.tb th{background:#ededed}
   </div>
 </div>
 <div class="screen">
-  <div class="sc-head"><span class="sid">B6</span><h3>月视图 · 正序 / 倒序切换</h3>
-  <span class="pos">流程位置：B3 顶部月份切换器旁切换排列顺序</span></div>
+  <div class="sc-head"><span class="sid">B6</span><h3>月视图 · 排序图标切换</h3>
+  <span class="pos">流程位置：B3 顶部月份切换器旁单图标切换排列顺序</span></div>
   <div class="sc-body">
     <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;display:flex;justify-content:space-between;align-items:center">
       <span><span class="ic">◀</span> 2026年11月 <span class="ic">▶</span></span>
-      <span style="display:flex;border:1px solid #999;border-radius:8px;overflow:hidden;font-size:7.5px">
-        <span style="padding:0 4px">正序</span>
-        <span style="padding:0 4px;background:#ffd84d;font-weight:700">倒序</span></span></div>
+      <span class="ic" aria-label="切换为正序" style="font-size:15px">↓</span></div>
     <div class="box" style="background:#f0f0f0;font-size:9px;padding:3px">
       本月 🌈 彩虹 · 均分 88 · 亲密度 85</div>
     <div class="g2">
@@ -532,9 +534,8 @@ table.tb th{background:#ededed}
       <div class="dcard" style="min-height:44px">28<br><span style="font-size:7px">晴 · 86</span></div>
       <div class="dcard" style="min-height:44px">27<br><span style="font-size:7px">阴 · 72</span></div>
     </div>
-    <div class="box d" style="font-size:8px;color:#666;line-height:1.5">
-      默认倒序：月末在上。切到正序后月初在上，仅改变排列顺序，卡片状态、纪念日标签与周定位高亮不变。</div></div><div class="pnav"><span class="on">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>顶部月份切换器右侧「正序 / 倒序」分段控件，当前顺序高亮</li><li>倒序：日期从大到小，月末在上；正序：日期从小到大，月初在上</li><li>默认倒序，与年视图、月份选择页口径一致</li></ul><h4>用户可执行操作</h4><ul><li>点击「正序」按日期升序排列</li><li>点击「倒序」按日期降序排列</li><li>切换月份</li><li>点击卡片主体切换状态</li></ul><h4>操作后去向</h4><ul><li>切换顺序 <span class="to">→ B3 月视图（同一组卡片）</span></li><li>点击箭头 <span class="to">→ D1 日详情</span></li></ul><div class="tbd"><b>规则</b>排序只改变卡片排列顺序，不改变每张卡片各自的两态状态、纪念日标签与周定位高亮。</div><div class="tbd"><b>规则</b>排序偏好跨会话保留，仅影响月视图排列，不回写后端。</div></div>
+    </div><div class="pnav"><span class="on">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="">设置</span></div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>顶部月份切换器右侧单个方向图标：向下表示当前倒序，向上表示当前正序；图标有语义提示</li><li>倒序：日期从大到小，月末在上；正序：日期从小到大，月初在上</li><li>默认倒序，与年视图、月份选择页口径一致</li></ul><h4>用户可执行操作</h4><ul><li>点击排序图标在正序与倒序间切换</li><li>切换月份</li><li>点击卡片主体切换状态</li></ul><h4>操作后去向</h4><ul><li>切换顺序 <span class="to">→ B3 月视图（同一组卡片）</span></li><li>点击箭头 <span class="to">→ D1 日详情</span></li></ul><div class="tbd"><b>规则</b>排序只改变卡片排列顺序，不改变每张卡片各自的两态状态、纪念日标签与周定位高亮。</div><div class="tbd"><b>规则</b>排序偏好跨会话保留，仅影响月视图排列，不回写后端。</div></div>
   </div>
 </div>
 <div class="grp" id="gc">
@@ -1100,9 +1101,7 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">E1</span><h3>趋势 · 曲线 Tab（正常）</h3>
   <span class="pos">流程位置：底部导航「趋势」默认落地</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;padding:4px 6px">
-      <span>趋势</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>趋势</span></div><div class="body"><div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">曲线</div>
       <div style="flex:1;text-align:center;padding:3px">情绪日历</div></div>
     <div><span class="chip on">总分</span><span class="chip">亲密度</span>
@@ -1125,15 +1124,14 @@ table.tb th{background:#ededed}
         <circle cx="176" cy="20" r="2.4" fill="#111"/>
       </svg>
     </div></div><div class="pnav"><span class="">时间墙</span><span class="on">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>顶部 Tab：曲线 / 情绪日历</li><li>指标切换：总分 / 亲密度 / 情绪分 / 沟通比，支持单选或叠加</li><li>粒度切换：周 / 月 / 年（无日粒度）</li><li>周期切换器 ◀ 当前周期 ▶，并显示该周期关系天气</li><li>点选后在图框内独立读数区显示日期和可见指标；读数区位于绘图区上方，不遮挡数据点</li><li>曲线含高光日标记 ★</li><li>缺评估日期处曲线断开，不连线不补零</li></ul><h4>用户可执行操作</h4><ul><li>切换指标</li><li>切换粒度</li><li>左右切换周期</li><li>点击曲线数据点</li><li>切到情绪日历 Tab</li></ul><h4>操作后去向</h4><ul><li>周粒度点击点（对应单日）<span class="to">→ D1 日详情</span></li><li>月粒度点击点（对应单周）<span class="to">→ 该周日卡片列表</span></li><li>年粒度点击点（对应单月）<span class="to">→ B3 该月月视图</span></li><li>切 Tab <span class="to">→ E2 情绪日历</span></li></ul><div class="tbd"><b>规则</b>粒度只有周/月/年，选择后默认显示当周/当月/当年，可左右切换其他周期。</div><div class="tbd"><b>规则</b>点击数据点跳转到该点对应的周期对象，不固定跳到天。</div><div class="tbd"><b>规则</b>缺评估日期曲线断开处理。</div><div class="tbd"><b>规则</b>沟通比缺失的日期在沟通比曲线上断开，与缺评估断开为两个独立判定。</div><div class="tbd"><b>规则</b>曲线与热力图为 Tab 切换，非跳转页面。</div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>顶部 Tab：曲线 / 情绪日历</li><li>指标切换：总分 / 亲密度 / 情绪分 / 沟通比，支持单选或叠加</li><li>粒度切换：周 / 月 / 年（无日粒度）</li><li>周期切换器 ◀ 当前周期 ▶，并显示该周期关系天气</li><li>点选后在图框内独立读数区显示日期和可见指标；读数区位于绘图区上方，不遮挡数据点</li><li>曲线含高光日标记 ★</li><li>缺评估日期处曲线断开，不连线不补零</li></ul><h4>用户可执行操作</h4><ul><li>切换指标</li><li>切换粒度</li><li>左右切换周期</li><li>点击曲线数据点</li><li>切到情绪日历 Tab</li></ul><h4>操作后去向</h4><ul><li>周粒度点击点（对应单日）<span class="to">→ D1 日详情</span></li><li>月粒度点击点（对应单周）<span class="to">→ 该周日卡片列表</span></li><li>年粒度点击点（对应单月）<span class="to">→ B3 该月月视图</span></li><li>切 Tab <span class="to">→ E2 情绪日历</span></li></ul><div class="tbd"><b>规则</b>粒度只有周/月/年，选择后默认显示当周/当月/当年，可左右切换其他周期。</div><div class="tbd"><b>规则</b>点击数据点跳转到该点对应的周期对象，不固定跳到天。</div><div class="tbd"><b>规则</b>缺评估日期曲线断开处理。</div><div class="tbd"><b>规则</b>沟通比缺失的日期在沟通比曲线上断开，与缺评估断开为两个独立判定。</div><div class="tbd"><b>规则</b>曲线与热力图为 Tab 切换，非跳转页面。</div><div class="tbd"><b>规则</b>从周粒度数据点进入日详情后，返回曲线及原先的粒度和指标选择。</div></div>
   </div>
 </div>
 <div class="screen">
   <div class="sc-head"><span class="sid">E2</span><h3>趋势 · 情绪日历 Tab（正常）</h3>
   <span class="pos">流程位置：E1 切换 Tab 后</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;padding:4px 6px"><span>趋势</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>趋势</span></div><div class="body"><div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px">曲线</div>
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">情绪日历</div></div>
     <div class="box" style="font-size:9px;padding:2px;display:flex;justify-content:space-between">
@@ -1151,7 +1149,7 @@ table.tb th{background:#ededed}
       <span style="display:inline-block;width:9px;height:9px;background:#c9c0b5;border:1px solid #999;margin-left:4px"></span> 灰褐·疲惫<br>
       <span style="display:inline-block;width:9px;height:9px;background:#eaeaea;border:1px dashed #999"></span> 中性灰·待评估
     </div></div><div class="pnav"><span class="">时间墙</span><span class="on">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>月历网格 7 列，含星期表头</li><li>当前月完整展示，月初月末保留空格位；前后按钮每次切换一个月</li><li>有记录的日期格同时显示关系天气图标</li><li>格子色系由情绪类型决定，明度与饱和度由情绪分决定</li><li>情绪分越高越鲜艳明亮，越低越灰暗</li><li>待评估日期中性灰填充（虚线边框）</li><li>底部 6 色系图例 + 待评估图例</li><li>月份切换器</li></ul><h4>用户可执行操作</h4><ul><li>切换月份</li><li>点击日期格</li><li>切到曲线 Tab</li><li>查看图例</li></ul><h4>操作后去向</h4><ul><li>点击日期 <span class="to">→ D1 日详情</span></li><li>切 Tab <span class="to">→ E1 曲线</span></li></ul><div class="tbd"><b>规则</b>30 种情绪归入 6 个色系：暖黄（愉悦）、粉红（亲密）、浅绿（平和）、浅蓝（低落）、橙红（激动）、灰褐（疲惫）。</div><div class="tbd"><b>规则</b>色相表情绪类型，明度与饱和度表情绪分，同类型情绪同色系。</div><div class="tbd"><b>规则</b>明度档：76-100 最鲜艳、51-75 中高、26-50 中低、0-25 最灰暗。</div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>月历网格 7 列，含星期表头</li><li>当前月完整展示，月初月末保留空格位；前后按钮每次切换一个月</li><li>有记录的日期格同时显示关系天气图标</li><li>格子色系由情绪类型决定，明度与饱和度由情绪分决定</li><li>情绪分越高越鲜艳明亮，越低越灰暗</li><li>待评估日期中性灰填充（虚线边框）</li><li>底部 6 色系图例 + 待评估图例</li><li>月份切换器</li></ul><h4>用户可执行操作</h4><ul><li>切换月份</li><li>点击日期格</li><li>切到曲线 Tab</li><li>查看图例</li></ul><h4>操作后去向</h4><ul><li>点击日期 <span class="to">→ D1 日详情</span></li><li>切 Tab <span class="to">→ E1 曲线</span></li></ul><div class="tbd"><b>规则</b>30 种情绪归入 6 个色系：暖黄（愉悦）、粉红（亲密）、浅绿（平和）、浅蓝（低落）、橙红（激动）、灰褐（疲惫）。</div><div class="tbd"><b>规则</b>色相表情绪类型，明度与饱和度表情绪分，同类型情绪同色系。</div><div class="tbd"><b>规则</b>明度档：76-100 最鲜艳、51-75 中高、26-50 中低、0-25 最灰暗。</div><div class="tbd"><b>规则</b>从日期格进入日详情后，返回原月份的情绪日历。</div></div>
   </div>
 </div>
 <div class="screen">
@@ -1213,9 +1211,7 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">F1</span><h3>喜好 Tab · 列表（正常，核心屏）</h3>
   <span class="pos">流程位置：底部导航「喜好礼物」默认落地</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;padding:4px 6px"><span>喜好与礼物</span>
-      <span class="ic">🔍</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>喜好与礼物</span><span class="ic">🔍</span></div><div class="body"><div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">喜好</div>
       <div style="flex:1;text-align:center;padding:3px">礼物</div></div>
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1380,9 +1376,7 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">F8</span><h3>礼物 Tab · 清单（正常，核心屏）</h3>
   <span class="pos">流程位置：F1 切换 Tab 或 F6 保存后跳入</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="body"><div class="ttl" style="font-size:11px;padding:4px 6px"><span>喜好与礼物</span>
-      <span class="ic">🔍</span></div>
-    <div style="display:flex;font-size:9px;border-bottom:1px solid #111">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>喜好与礼物</span><span class="ic">🔍</span></div><div class="body"><div style="display:flex;font-size:9px;border-bottom:1px solid #111">
       <div style="flex:1;text-align:center;padding:3px">喜好</div>
       <div style="flex:1;text-align:center;padding:3px;background:#111;color:#fff;font-weight:700">礼物</div></div>
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1589,7 +1583,7 @@ table.tb th{background:#ededed}
           <b>10月28日</b><span class="tag">有趣对话</span></div>
         <div style="font-size:8px;color:#666">☀ 87 / 80 · 😄 调皮</div>
         <div style="font-size:8px">互相讲冷笑话…</div></div></div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="on">回忆</span><span class="">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>顶部类型筛选条：全部 + 5 种高光类型</li><li>列表按日期倒序</li><li>每条：封面缩略图、日期、高光类型标签、天气、总分/亲密度、情绪、总结摘要</li></ul><h4>用户可执行操作</h4><ul><li>点击类型筛选条过滤</li><li>点击条目进入日详情</li><li>长按条目删除</li></ul><h4>操作后去向</h4><ul><li>点击条目 <span class="to">→ D1 日详情</span></li><li>点击类型筛选 <span class="to">→ G3 类型筛选态</span></li><li>长按 <span class="to">→ G2 删除确认</span></li></ul><div class="tbd"><b>规则</b>高光列表支持按高光类型筛选。</div><div class="tbd"><b>规则</b>高光快照含：日期、总分、情绪类型、情绪分、亲密度、沟通比、总结、亮点、封面等级、天气、高光类型。</div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>顶部类型筛选条：全部 + 5 种高光类型</li><li>列表按日期倒序</li><li>每条：封面缩略图、日期、高光类型标签、天气、总分/亲密度、情绪、总结摘要</li></ul><h4>用户可执行操作</h4><ul><li>点击类型筛选条过滤</li><li>点击条目进入日详情</li><li>长按条目删除</li></ul><h4>操作后去向</h4><ul><li>点击条目 <span class="to">→ D1 日详情</span></li><li>点击类型筛选 <span class="to">→ G3 类型筛选态</span></li><li>长按 <span class="to">→ G2 删除确认</span></li></ul><div class="tbd"><b>规则</b>高光列表支持按高光类型筛选。</div><div class="tbd"><b>规则</b>高光快照含：日期、总分、情绪类型、情绪分、亲密度、沟通比、总结、亮点、封面等级、天气、高光类型。</div><div class="tbd"><b>规则</b>从高光条目进入日详情后，返回原高光列表及其筛选状态。</div></div>
   </div>
 </div>
 <div class="screen">
@@ -1725,7 +1719,7 @@ table.tb th{background:#ededed}
     </div>
     <div class="box d" style="font-size:7.8px;color:#888;margin-top:3px">
       只展示有备注或纪念日的日期 · 纪念日收录未来 90 天</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="on">回忆</span><span class="">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>顶部两个 Tab：时间线 / 高光，默认选中「时间线」</li><li>右上角「管理纪念日」入口进入纪念日管理页</li><li>竖线纵向贯穿各日期节点，节点圆点连接日期</li><li>未来发生的纪念日在上并显示倒数</li><li>按日期倒序的条目列表：备注条目显示备注正文摘要，纪念日条目显示名称与倒数或正数</li><li>同一天同时有备注与纪念日时合并为一个日期分组</li><li>只展示有备注或纪念日的日期</li></ul><h4>用户可执行操作</h4><ul><li>切换时间线 / 高光 Tab</li><li>点击备注条目进入日详情</li><li>点击纪念日条目进入纪念日编辑</li><li>点击「管理纪念日」进入管理页</li></ul><h4>操作后去向</h4><ul><li>切换 <span class="to">→ G1 高光列表</span></li><li>点击备注条目 <span class="to">→ D1 日详情</span></li><li>点击纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>新增纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>管理纪念日 <span class="to">→ G10 纪念日管理</span></li></ul><div class="tbd"><b>规则</b>时间线按日期倒序；未来发生的纪念日在上显示倒数，今天及过去的备注与已过纪念日在下。</div><div class="tbd"><b>规则</b>纪念日只纳入今天及未来 90 天内的发生日；备注展示全部已填写备注的日期。</div><div class="tbd"><b>规则</b>只渲染有备注或纪念日的日期，其他日期不出现。</div><div class="tbd"><b>规则</b>时间线以竖线纵向贯穿各日期节点，节点圆点与竖线相连。</div><div class="tbd"><b>规则</b>聊天记录设为不可见时，备注条目隐藏正文并显示「内容已隐藏」，纪念日条目照常展示。</div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>顶部两个 Tab：时间线 / 高光，默认选中「时间线」</li><li>右上角「管理纪念日」入口进入纪念日管理页</li><li>竖线纵向贯穿各日期节点，节点圆点连接日期</li><li>未来发生的纪念日在上并显示倒数</li><li>按日期倒序的条目列表：备注条目显示备注正文摘要，纪念日条目显示名称与倒数或正数</li><li>同一天同时有备注与纪念日时合并为一个日期分组</li><li>只展示有备注或纪念日的日期</li></ul><h4>用户可执行操作</h4><ul><li>切换时间线 / 高光 Tab</li><li>点击备注条目进入日详情</li><li>点击纪念日条目进入纪念日编辑</li><li>点击「管理纪念日」进入管理页</li></ul><h4>操作后去向</h4><ul><li>切换 <span class="to">→ G1 高光列表</span></li><li>点击备注条目 <span class="to">→ D1 日详情</span></li><li>点击纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>新增纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>管理纪念日 <span class="to">→ G10 纪念日管理</span></li></ul><div class="tbd"><b>规则</b>时间线按日期倒序；未来发生的纪念日在上显示倒数，今天及过去的备注与已过纪念日在下。</div><div class="tbd"><b>规则</b>纪念日只纳入今天及未来 90 天内的发生日；备注展示全部已填写备注的日期。</div><div class="tbd"><b>规则</b>只渲染有备注或纪念日的日期，其他日期不出现。</div><div class="tbd"><b>规则</b>时间线以竖线纵向贯穿各日期节点，节点圆点与竖线相连。</div><div class="tbd"><b>规则</b>聊天记录设为不可见时，备注条目隐藏正文并显示「内容已隐藏」，纪念日条目照常展示。</div><div class="tbd"><b>规则</b>从备注条目进入日详情后，返回原时间线及其滚动位置。</div></div>
   </div>
 </div>
 <div class="screen">
@@ -1834,7 +1828,7 @@ table.tb th{background:#ededed}
 </div>
 <div class="grp" id="gh">
 <h2>H · 设置（需求 12）</h2>
-<div class="gnote">设置页提供同步状态与「立即同步」作为 A7/A9/A10 重试流程的用户侧落点。主题提供纸月历、星图、色域、磨砂玻璃 4 套，点击即应用。默认卡片状态决定进入月视图时全部卡片的初始状态，单张卡片的切换结果为视图层临时状态。聊天记录可见性由独立的内容密码保护，经 H8 校验后在 H9 切换，仅本机生效。</div>
+<div class="gnote">设置页提供同步状态与「立即同步」作为 A7/A9/A10 重试流程的用户侧落点。主题提供纸月历、星图、色域、磨砂玻璃 4 套，点击即应用。默认卡片状态决定进入月视图时全部卡片的初始状态，单张卡片的切换结果为视图层临时状态。聊天记录可见性由独立的内容密码保护，经 H8 校验后在 H9 切换，仅本机生效。「关于」页提供「检查更新」入口，发现新版本后经 H10 展示版本信息与更新说明，在 H11 应用内下载并展示进度，下载完成后在 H12 启动系统安装器覆盖升级。</div>
 <div class="screens">
 <div class="screen">
   <div class="sc-head"><span class="sid">H1</span><h3>设置首页</h3>
@@ -2020,8 +2014,9 @@ table.tb th{background:#ededed}
       评估由 AI 服务生成</div>
     <div class="box" style="font-size:8.5px;padding:3px;line-height:1.7">
       <b>本地存储位置</b><br>
-      <span style="font-size:7.8px">应用沙盒内的 Documents 目录</span></div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="on">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>应用名称与应用版本</li><li>数据库结构、规则、AI 提示词、封面资源四条版本与应用版本同屏展示</li><li>数据来源说明</li><li>本地数据存储位置说明</li></ul><h4>用户可执行操作</h4><ul><li>阅读</li><li>返回</li></ul><h4>操作后去向</h4><ul><li>返回 <span class="to">→ H1 设置首页</span></li></ul><div class="tbd"><b>规则</b>五条版本轴同屏展示，一张截图即可读全排查所需的版本信息。</div><div class="tbd"><b>规则</b>界面只呈现版本数值，字段名 appVersion、schemaVersion、ruleVersion、promptVersion、coverPoolVersion 留在实现层，五者各自独立取值互不换算。</div><div class="tbd"><b>规则</b>封面资源版本取最近一次同步时服务端下发的 coverVersion，从未同步时显示「--」。</div></div>
+      <span style="font-size:7.8px">应用沙盒内的 Documents 目录</span></div>
+    <div class="btn pri" style="width:100%;margin-top:3px">检查更新</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="on">设置</span></div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>应用名称与应用版本</li><li>数据库结构、规则、AI 提示词、封面资源四条版本与应用版本同屏展示</li><li>数据来源说明</li><li>本地数据存储位置说明</li><li>「检查更新」按钮</li></ul><h4>用户可执行操作</h4><ul><li>阅读</li><li>检查更新</li><li>返回</li></ul><h4>操作后去向</h4><ul><li>点击「检查更新」发现新版本 <span class="to">→ H10 检查更新</span></li><li>已是最新 / 暂无发布 / 失败 <span class="to">→ H10 检查更新（提示态）</span></li><li>返回 <span class="to">→ H1 设置首页</span></li></ul><div class="tbd"><b>规则</b>五条版本轴同屏展示，一张截图即可读全排查所需的版本信息。</div><div class="tbd"><b>规则</b>界面只呈现版本数值，字段名 appVersion、schemaVersion、ruleVersion、promptVersion、coverPoolVersion 留在实现层，五者各自独立取值互不换算。</div><div class="tbd"><b>规则</b>封面资源版本取最近一次同步时服务端下发的 coverVersion，从未同步时显示「--」。</div><div class="tbd"><b>规则</b>「检查更新」以语义版本号与构建号比较，详见 12.8。</div></div>
   </div>
 </div>
 <div class="screen">
@@ -2084,6 +2079,64 @@ table.tb th{background:#ededed}
       聊天记录照常同步与保存<br>
       AI 评估照常执行</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="on">设置</span></div></div>
     <div class="meta"><h4>关键元素</h4><ul><li>「显示聊天记录」开关与当前状态</li><li>关闭后隐藏内容的说明：消息气泡、亮点与有趣内容、一句话总结</li><li>关闭后仍然显示的内容清单</li><li>生效范围说明：仅本机生效、重启后保持</li><li>与数据无关说明：同步、保存、AI 评估照常</li></ul><h4>用户可执行操作</h4><ul><li>切换开关</li><li>返回</li></ul><h4>操作后去向</h4><ul><li>切换后立即生效 <span class="to">→ H1 设置首页（该行状态同步更新）</span></li><li>返回 <span class="to">→ H1 设置首页</span></li></ul><div class="tbd"><b>规则</b>切换后立即生效并返回设置页，不需要二次确认。</div><div class="tbd"><b>规则</b>该设置仅本机生效，不随用户偏好回写后端，一台设备设为不可见不影响其他设备。</div><div class="tbd"><b>规则</b>设为不可见后重启应用保持不可见，状态存于本机加密缓存。</div><div class="tbd"><b>规则</b>不可见只影响展示：聊天记录、总结、亮点照常同步与保存，AI 评估照常执行。</div><div class="tbd"><b>规则</b>不可见时长按面板只保留收藏与取消，编辑总结与添加备注入口隐藏，避免经编辑框读到原文。</div></div>
+  </div>
+</div>
+<div class="screen">
+  <div class="sc-head"><span class="sid">H10</span><h3>检查更新（发现新版本）</h3>
+  <span class="pos">流程位置：H6 关于 点击「检查更新」</span></div>
+  <div class="sc-body">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>检查更新</span><span class="ic">←</span></div><div class="body"><div class="box" style="font-size:9px;padding:5px;background:#f2f2f2">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:11px">发现新版本 1.2.0</b>
+        <span style="font-size:8px;color:#666">当前 1.1.0</span></div>
+      <div style="font-size:8px;color:#666;margin-top:2px">安装包大小 28.6 MB</div></div>
+    <div class="lbl">更新说明</div>
+    <div class="box" style="font-size:8.5px;padding:4px;line-height:1.8">
+      · 新增纪念日农历录入与重复设置<br>
+      · 优化对话流消息类型展示<br>
+      · 修复部分设备同步失败的问题</div>
+    <div class="btn pri" style="width:100%;margin-top:3px">下载并更新</div>
+    <div class="box d" style="font-size:7.8px;color:#777">
+      仅从 HTTPS 地址下载，安装前校验包名与签名</div>
+    <div class="box" style="font-size:8px;color:#666;line-height:1.7">
+      已是最新：当前已是最新版本<br>
+      无发布：暂无发布版本<br>
+      请求失败：检查更新失败，请稍后重试</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="on">设置</span></div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>新版本号、当前版本号与安装包大小</li><li>更新说明（纯文本，不渲染链接）</li><li>「下载并更新」按钮</li><li>提示态文案：当前已是最新版本 / 暂无发布版本 / 检查更新失败，请稍后重试</li></ul><h4>用户可执行操作</h4><ul><li>下载并更新</li><li>返回</li></ul><h4>操作后去向</h4><ul><li>点击「下载并更新」 <span class="to">→ H11 下载中</span></li><li>已是最新 / 暂无发布 / 失败 <span class="to">→ H10 本屏（仅显示提示态文案，不出现下载入口）</span></li><li>返回 <span class="to">→ H6 关于</span></li></ul><div class="tbd"><b>规则</b>以语义版本号与构建号比较，安装包版本高于当前安装版本才视为有新版本。</div><div class="tbd"><b>规则</b>版本相同或更旧时提示「当前已是最新版本」，不出现下载入口。</div><div class="tbd"><b>规则</b>发布接口 404 提示「暂无发布版本」，请求失败提示「检查更新失败，请稍后重试」。</div><div class="tbd"><b>规则</b>更新说明仅以纯文本展示，不解析为可点击链接。</div></div>
+  </div>
+</div>
+<div class="screen">
+  <div class="sc-head"><span class="sid">H11</span><h3>下载中</h3>
+  <span class="pos">流程位置：H10 点击「下载并更新」</span></div>
+  <div class="sc-body">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>下载中</span><span class="ic">←</span></div><div class="body"><div class="lbl">正在下载新版本 1.2.0</div>
+    <div class="box" style="padding:5px">
+      <div style="height:6px;background:#ddd;border-radius:3px;overflow:hidden">
+        <div style="width:62%;height:100%;background:#444"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:8px;margin-top:3px">
+        <span>已下载 17.8 MB / 28.6 MB</span><b>62%</b></div></div>
+    <div class="btn" style="width:100%;margin-top:3px">取消下载</div>
+    <div class="box" style="font-size:8px;color:#666;line-height:1.7">
+      下载在应用内进行，不再跳转外部浏览器<br>
+      失败或中断可点击「重新下载」，已下载内容在本地缓存</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="on">设置</span></div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>进度条、百分比</li><li>已下载大小 / 总大小</li><li>「取消下载」按钮</li><li>进行中提示文案</li></ul><h4>用户可执行操作</h4><ul><li>取消下载</li><li>返回</li></ul><h4>操作后去向</h4><ul><li>下载完成 <span class="to">→ H12 下载完成·安装</span></li><li>取消下载 <span class="to">→ H10 检查更新（保留「重新下载」入口）</span></li><li>下载失败 <span class="to">→ H11 本屏（提示「下载失败，请重试」并提供重新下载）</span></li></ul><div class="tbd"><b>规则</b>下载在应用内进行并展示进度条、百分比与已下载／总大小。</div><div class="tbd"><b>规则</b>支持取消下载，取消后保留「重新下载」入口。</div><div class="tbd"><b>规则</b>已下载完成的安装包在本地缓存，再次进入可跳过下载直接安装。</div><div class="tbd"><b>规则</b>仅允许从 HTTPS 地址下载，非 HTTPS 地址视为无效发布并不予下载。</div></div>
+  </div>
+</div>
+<div class="screen">
+  <div class="sc-head"><span class="sid">H12</span><h3>下载完成·安装</h3>
+  <span class="pos">流程位置：H11 下载完成</span></div>
+  <div class="sc-body">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>下载完成</span><span class="ic">←</span></div><div class="body"><div class="ctr" style="flex:0 0 auto;padding:6px 0">
+      <div class="img" style="width:44px;height:44px">APK</div>
+      <div style="font-size:10px;font-weight:700">新版本 1.2.0 已下载</div>
+      <div style="font-size:8px;color:#666">28.6 MB · 已校验包名与签名</div></div>
+    <div class="btn pri" style="width:100%">安装</div>
+    <div class="box" style="font-size:8px;color:#666;line-height:1.7">
+      点击「安装」将打开系统安装器<br>
+      「允许安装未知来源应用」等授权由系统弹窗处理</div>
+    <div class="box d" style="font-size:7.8px;color:#777">
+      应用不静默安装、不绕过系统确认；取消后保留再次安装入口</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="">回忆</span><span class="on">设置</span></div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>下载完成的版本号与安装包大小</li><li>「已校验包名与签名」状态</li><li>「安装」按钮</li><li>系统授权由系统弹窗处理的说明</li></ul><h4>用户可执行操作</h4><ul><li>安装</li><li>返回</li></ul><h4>操作后去向</h4><ul><li>点击「安装」 <span class="to">→ 系统安装器（PackageInstaller）覆盖安装 → 安装成功后 H6 显示新版本号</span></li><li>包名或签名不一致 <span class="to">→ H12 本屏（提示「安装包校验失败」并拒绝安装）</span></li><li>取消系统安装弹窗 <span class="to">→ H12 本屏（保持当前版本，保留再次安装入口）</span></li></ul><div class="tbd"><b>规则</b>点击「安装」启动系统安装器（PackageInstaller）发起覆盖安装。</div><div class="tbd"><b>规则</b>安装前校验下载文件的包名与签名与当前应用一致，不一致拒绝并提示「安装包校验失败」。</div><div class="tbd"><b>规则</b>系统授权由系统弹窗处理，应用不静默安装、不绕过系统确认。</div><div class="tbd"><b>规则</b>安装成功后再次进入「关于」页显示新版本号；用户取消系统弹窗时保持当前版本。</div></div>
   </div>
 </div>
 </div>
@@ -2229,7 +2282,7 @@ table.tb th{background:#ededed}
 </div>
 <footer>
 <p><b>屏幕统计</b>：A 启动与同步 10 屏 · B 时间墙 7 屏 · C 日卡片 10 屏 · D 日详情 12 屏 ·
-E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 10 屏 · H 设置 9 屏 ——<b>共 76 屏</b>。</p>
+E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 10 屏 · H 设置 12 屏 ——<b>共 79 屏</b>。</p>
 <p><b>手机壳内外的分工</b>：手机壳内＝最终界面呈现内容；手机壳外的「关键元素 / 用户可执行操作 / 操作后去向 / 规则」＝给开发看的实现说明，不绘制到界面上。</p>
 <p>配套文档：《LingLing 需求描述文档》。两份交付物中的阈值、文案、字段、优先级规则一一对应，需求文档全 16 章无未定项。</p>
 </footer>

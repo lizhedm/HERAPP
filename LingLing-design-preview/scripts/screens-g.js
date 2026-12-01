@@ -17,6 +17,10 @@ function memTabs(cur){
   </div>`;
 }
 
+function memoryHeader(cur, opts = {}){
+  return appBar({ title:'回忆', large:true, ...opts }) + memTabs(cur);
+}
+
 /** 高光条目。封面缩略图用的是日卡片同一套 coverVars —— 列表因此自带一条情绪色带 */
 function hlCard(d, opts = {}){
   return h(`<div class="hlcard${opts.on ? ' on' : ''}">
@@ -51,8 +55,7 @@ reg({
   note:'按日期倒序。每条含封面缩略、日期、类型标签、天气、总分/亲密度、情绪与总结摘要——高光快照的全部字段。长按删除，删除后原始日数据保持完整。',
   build(ctx){
     const hls = MONTH.filter(d => d.highlight).sort((a, b) => b.day - a.day);
-    return memTabs(1)
-      + appBar({ title:'回忆', sub:`${hls.length} 条 · 按日期倒序`, actions:['search'], large:true, xl:true })
+    return memoryHeader(1, { sub:`${hls.length} 条 · 按日期倒序`, actions:['search'] })
       + `<div class="content">
         ${hlChips('ALL')}
         <div class="list hl-list">${hls.map(d => hlCard(d, { cover:ctx.cover })).join('')}</div>
@@ -67,8 +70,7 @@ reg({
   note:'12.4 本机把聊天记录设为不可见后的高光列表。高光类型由总结与亮点判定（综合高光、有趣对话），条目里的总结也是原文的概括，所以类型标签和总结一起去掉，只留日期、分数、天气与情绪。封面保留：它由情绪分生成，不含原文。',
   build(ctx){
     const hls = MONTH.filter(d => d.highlight).sort((a, b) => b.day - a.day);
-    return memTabs(1)
-      + appBar({ title:'回忆', sub:`${hls.length} 条 · 内容已隐藏`, actions:['search'], large:true, xl:true })
+    return memoryHeader(1, { sub:`${hls.length} 条 · 内容已隐藏`, actions:['search'] })
       + `<div class="content">
         ${hlChips('ALL')}
         <div class="notice">
@@ -86,8 +88,7 @@ reg({
   back:'G1',
   build(ctx){
     const hls = MONTH.filter(d => d.highlight).sort((a, b) => b.day - a.day);
-    return memTabs(1)
-      + appBar({ title:'回忆', sub:`${hls.length} 条 · 按日期倒序`, actions:['search'], large:true, xl:true })
+    return memoryHeader(1, { sub:`${hls.length} 条 · 按日期倒序`, actions:['search'] })
       + `<div class="content">
         ${hlChips('ALL')}
         <div class="list hl-list">${hls.map((d, i) => hlCard(d, { cover:ctx.cover, on:i === 0 })).join('')}</div>
@@ -115,8 +116,7 @@ reg({
     const all = MONTH.filter(d => d.highlight);
     const hit = all.filter(d => d.hlType === '高亲密').sort((a, b) => b.day - a.day);
     const shown = hit.length ? hit : all.sort((a, b) => b.day - a.day).slice(0, 2);
-    return memTabs(1)
-      + appBar({ title:'回忆', sub:'按类型筛选', actions:['search'], large:true, xl:true })
+    return memoryHeader(1, { sub:'按类型筛选', actions:['search'] })
       + `<div class="content">
         ${hlChips('INTIMACY')}
         ${listHead('高亲密 · 按日期倒序', shown.length)}
@@ -137,8 +137,7 @@ reg({
   sid:'G4', title:'回忆 · 无高光', nav:'mem', group:G_G,
   note:'空状态向用户暴露具体阈值数字（85 / 70 / 90），数字从配置读取不硬编码——用户看到门槛才知道「为什么我一条都没有」。',
   build(ctx){
-    return memTabs(1)
-      + appBar({ title:'回忆', large:true, xl:true })
+    return memoryHeader(1)
       + `<div class="content">${emptyState({
         kind:'none',
         title:'还没有高光回忆',
@@ -195,8 +194,7 @@ reg({
   sid:'G6', title:'回忆 · 时间线 Tab', nav:'mem', group:G_G,
   note:'底部导航「回忆」的默认落地屏（时间线在前）。竖线纵向贯穿各日期节点，未来纪念日在上显示倒数，按日期倒序的备注在下。只渲染有备注或纪念日的日期；同一天同时有备注与纪念日时合并为一个日期分组。右上角「管理纪念日」进入 G10。',
   build(){
-    return memTabs(0)
-      + appBar({ title:'回忆', sub:'时间线 · 只展示有备注或纪念日的日期', large:true, xl:true })
+    return memoryHeader(0, { sub:'时间线 · 只展示有备注或纪念日的日期' })
       + `<div class="content">
         ${mgmtLink()}
         <div class="timeline">${TIMELINE.map(tlItem).join('')}</div>
@@ -210,8 +208,7 @@ reg({
   sid:'G7', title:'回忆 · 时间线空状态', nav:'mem', group:G_G,
   note:'时间线没有任何条目时（未来 90 天无纪念日且未添加任何备注）。只要存在任意一条备注或纪念日，即展示列表而非空态。「去添加纪念日」直达 G8。',
   build(){
-    return memTabs(0)
-      + appBar({ title:'回忆', large:true, xl:true })
+    return memoryHeader(0)
       + `<div class="content">
         ${mgmtLink()}
         ${emptyState({
@@ -260,8 +257,7 @@ reg({
   note:'由 G6 时间线、G7 空状态或 G10 管理页进入。名称必填 ≤20 字、目标日必填、间隔 x 为正整数。重复为「不重复」时不展示间隔。实时预览按目标日在未来/过去给倒数或正数。编辑态底部多一个删除入口（二次确认）。',
   back:'G6',
   build(){
-    return memTabs(0)
-      + appBar({ title:'新增纪念日', lead:'back', large:true })
+    return appBar({ title:'新增纪念日', lead:'back', large:true })
       + `<div class="content">${annvForm(false)}</div>`
       + formFoot(false);
   }
@@ -273,8 +269,7 @@ reg({
   back:'G8',
   build(){
     /* 表单背景虚化：只铺字段，不挂 formFoot —— 弹窗盖住底部，按钮被遮住没必要画 */
-    return memTabs(0)
-      + appBar({ title:'新增纪念日', lead:'back', large:true })
+    return appBar({ title:'新增纪念日', lead:'back', large:true })
       + `<div class="content">${annvForm(true)}</div>`;
   },
   overlay(){
@@ -321,8 +316,7 @@ reg({
   note:'G6 点「管理纪念日」进入。顶部搜索框按名称查询，为空时展示全部。「＋ 新增纪念日」进 G8。列表按目标日倒序，每项显示名称、目标日（农历加标记）、重复设置与倒数/正数，并提供编辑与删除。纪念日为唯一数据源，改动实时同步到时间线与时间墙标签。',
   back:'G6',
   build(){
-    return memTabs(0)
-      + appBar({ title:'纪念日管理', lead:'back', large:true })
+    return appBar({ title:'纪念日管理', lead:'back', large:true })
       + `<div class="content">
         ${searchBar('搜索纪念日名称')}
         <button class="btn fill wide add-annv">${ic('plus', { size:16 })} 新增纪念日</button>

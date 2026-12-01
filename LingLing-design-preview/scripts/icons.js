@@ -93,6 +93,8 @@ const ICON = {
   chevL:'<path d="M14 6l-6 6 6 6"/>',
   chevD:'<path d="M6 9.6l6 6 6-6"/>',
   back :'<path d="M10.6 5.2 3.8 12l6.8 6.8"/><path d="M3.8 12h16.4"/>',
+  orderDown:'<path d="M12 4.5v15M6.5 14l5.5 5.5 5.5-5.5"/>',
+  orderUp:'<path d="M12 19.5v-15M6.5 10l5.5-5.5 5.5 5.5"/>',
 
   /* — 操作 — */
   more :'<circle class="wx-disc" cx="5.6" cy="12" r="1.7"/><circle class="wx-disc" cx="12" cy="12" r="1.7"/><circle class="wx-disc" cx="18.4" cy="12" r="1.7"/>',

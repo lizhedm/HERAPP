@@ -142,6 +142,32 @@ class AppShellState extends State<AppShell> {
 
   void showWall() => setState(() => _section = AppSection.wall);
 
+  void _openDay(String date) {
+    if (widget.onOpenDay != null) {
+      widget.onOpenDay!(date);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => TimeWall(
+          days: widget.days,
+          anniversaries: widget.anniversaries,
+          theme: widget.theme,
+          client: widget.client,
+          contentHidden: widget.contentHidden,
+          onDayChanged: widget.onDayChanged,
+          onSyncDay: widget.onSyncDay,
+          syncGeneration: widget.syncGeneration,
+          today: widget.today,
+          initialStatsExpanded:
+              widget.displayPreferences?.statsExpanded ?? false,
+          initialRoute: TimeWallRoute.day(date),
+          onExit: () => Navigator.of(routeContext).pop(),
+        ),
+      ),
+    );
+  }
+
   void _select(int index) =>
       setState(() => _section = AppSection.values[index]);
 
@@ -168,7 +194,7 @@ class AppShellState extends State<AppShell> {
             TrendPage(
               days: widget.days,
               onOpenWall: () => setState(() => _section = AppSection.wall),
-              onOpenDay: widget.onOpenDay,
+              onOpenDay: _openDay,
               onOpenWeek: widget.onOpenWeek,
               onOpenMonth: widget.onOpenMonth,
               initialMetric:
@@ -190,7 +216,7 @@ class AppShellState extends State<AppShell> {
               onDeleteAnniversary: widget.onDeleteAnniversary,
               today: DateTime.now(),
               onOpenWall: () => setState(() => _section = AppSection.wall),
-              onOpenDay: (day) => widget.onOpenDay?.call(day.date),
+              onOpenDay: (day) => _openDay(day.date),
               onDeleteHighlight: (day) =>
                   widget.onDayChanged?.call(day.copyWith(highlight: false)),
               contentHidden: widget.contentHidden,

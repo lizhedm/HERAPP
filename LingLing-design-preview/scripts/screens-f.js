@@ -14,6 +14,9 @@ function prefTabs(cur){
     <button class="${cur === 1 ? 'on' : ''}">礼物</button>
   </div>`;
 }
+function prefHeader(cur, actions = []){
+  return appBar({ title:'喜好与礼物', actions, large:true }) + prefTabs(cur);
+}
 /** 搜索条。线框图写「🔍」，这里用同源图标 + 真实 placeholder */
 function searchBar(ph){
   return `<div class="search">${ic('search', { size:16 })}<span>${ph}</span></div>`;
@@ -32,8 +35,7 @@ reg({
   sid:'F1', title:'喜好 Tab · 列表', nav:'pref', group:G_F,
   note:'核心屏。喜欢与不喜欢统一列表、用类型标识区分。默认按星级降序，星级相同按更新时间降序。共同喜好是条目上的标记字段，不是独立页面。',
   build(ctx){
-    return prefTabs(0)
-      + appBar({ title:'喜好与礼物', actions:['search'], large:true, xl:true })
+    return prefHeader(0, ['search'])
       + `<div class="content">
         ${searchBar('搜索喜好名称')}
         ${listHead('按星级降序', PREFS.length)}
@@ -107,8 +109,7 @@ reg({
   note:'长按先出操作面板（编辑 / 删除 / 加入礼物清单 / 取消），选删除再出二次确认。删除后由它生成的礼物条目保留并断开关联，礼物详情显示「来源喜好已删除」。',
   back:'F1',
   build(ctx){
-    return prefTabs(0)
-      + appBar({ title:'喜好与礼物', actions:['search'], large:true, xl:true })
+    return prefHeader(0, ['search'])
       + `<div class="content">
         ${searchBar('搜索喜好名称')}
         ${listHead('按星级降序', PREFS.length)}
@@ -130,8 +131,7 @@ reg({
   note:'常用 3 组（类型 / 分类 / 星级）默认展开，其余 3 项收进「更多筛选」。各维度多选，条件写入 FilterState 跨会话保留。手机为底部浮层（高度上限 88%，底层列表仍可见）；平板与桌面改为右侧常驻面板，非模态、无暗罩，改条件时左侧列表即时重排，因此不需要「查看 N 条结果」按钮。',
   back:'F1',
   build(ctx){
-    return prefTabs(0)
-      + appBar({ title:'喜好与礼物', actions:['search'], large:true, xl:true })
+    return prefHeader(0, ['search'])
       + `<div class="content">
         ${searchBar('搜索喜好名称')}
         ${listHead('按星级降序', PREFS.length, 2)}
@@ -191,8 +191,7 @@ reg({
   sid:'F7', title:'喜好列表 · 空态 / 无匹配', nav:'pref', group:G_F,
   note:'两种空态文案与按钮不同（文档要求区分）。无数据 → 引导添加第一条；筛选无结果 → 引导减少条件。这里同屏展示两种，便于比对措辞。',
   build(ctx){
-    return prefTabs(0)
-      + appBar({ title:'喜好与礼物', large:true, xl:true })
+    return prefHeader(0)
       + `<div class="content">
         <div class="emptypair">
           <div class="ep-case">
@@ -219,8 +218,7 @@ reg({
   sid:'F8', title:'礼物 Tab · 清单', nav:'pref', group:G_F,
   note:'核心屏。分类（用途）与等级（规模）是两个独立字段，列表上分别呈现。默认按计划日期升序，无计划日期排最后。主列表隐藏已取消与已归档。',
   build(ctx){
-    return prefTabs(1)
-      + appBar({ title:'喜好与礼物', actions:['archive','search'], large:true, xl:true })
+    return prefHeader(1, ['archive','search'])
       + `<div class="content">
         ${searchBar('搜索礼物名称')}
         ${listHead('按计划日期升序', GIFTS.length)}
@@ -275,8 +273,7 @@ reg({
   note:'全部 7 个状态直接列出，可任意跳转与回退——不做只能正向流转的限制。切到已送出 / 已收到自动写入送出日期；切到已取消 / 已归档则从主列表移除。手机为底部浮层；平板与桌面锚定在该条礼物的状态标签下方展开，读「已送出 / 已收到」的区别时还能看见自己在改哪一条。',
   back:'F8',
   build(ctx){
-    return prefTabs(1)
-      + appBar({ title:'喜好与礼物', actions:['archive','search'], large:true, xl:true })
+    return prefHeader(1, ['archive','search'])
       + `<div class="content">
         ${listHead('按计划日期升序', GIFTS.length)}
         <div class="list">${GIFTS.map(g => giftItem(g, { on:g.name === '蓝牙耳机' })).join('')}</div>
@@ -324,8 +321,7 @@ reg({
   note:'与 F5 同一个 filterSheet 组件，只换维度，因此断点行为一致：手机底部浮层、宽屏右侧常驻面板。常用 3 组（状态 / 分类 / 优先级）默认展开，更多筛选 4 项（等级 / 场合 / 预算档 / 有无关联喜好）。',
   back:'F8',
   build(ctx){
-    return prefTabs(1)
-      + appBar({ title:'喜好与礼物', actions:['archive','search'], large:true, xl:true })
+    return prefHeader(1, ['archive','search'])
       + `<div class="content">
         ${listHead('按计划日期升序', GIFTS.length, 3)}
         <div class="list">${GIFTS.map(g => giftItem(g)).join('')}</div>
@@ -433,8 +429,7 @@ reg({
   sid:'F14', title:'礼物清单 · 空态 / 无匹配', nav:'pref', group:G_F,
   note:'三种空态（无数据 / 无匹配 / 归档为空）文案各自区分。归档为空的那条在 F13 里。',
   build(ctx){
-    return prefTabs(1)
-      + appBar({ title:'喜好与礼物', large:true, xl:true })
+    return prefHeader(1)
       + `<div class="content">
         <div class="emptypair">
           <div class="ep-case">

@@ -116,6 +116,7 @@ class _MemoryPageState extends State<MemoryPage> {
         bucket: _scrollStorage,
         child: Column(
           children: [
+            const LingAppBarLarge(title: '回忆'),
             _tabs(),
             Expanded(
               child: TimelinePage(
@@ -155,10 +156,8 @@ class _MemoryPageState extends State<MemoryPage> {
         key: const ValueKey('memory-page'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _tabs(),
           LingAppBarLarge(
             title: '回忆',
-            xl: true,
             subtitle: all.isEmpty
                 ? null
                 : hidden
@@ -182,6 +181,7 @@ class _MemoryPageState extends State<MemoryPage> {
                     ),
                   ],
           ),
+          _tabs(),
           Expanded(
             child: ListView(
               key: const PageStorageKey('highlight-list'),

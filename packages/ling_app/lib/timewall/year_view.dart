@@ -23,17 +23,7 @@ class YearView extends StatelessWidget {
     final palette = LingTheme.of(context).palette;
     return Column(
       children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(18, 13, 18, 10),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: palette.outlineVariant)),
-          ),
-          child: const Text(
-            '时间墙',
-            style: TextStyle(fontSize: 27, fontWeight: FontWeight.w700),
-          ),
-        ),
+        const LingAppBarLarge(title: '时间墙'),
         Expanded(
           child: years.isEmpty
               ? YearEmptyState(onOpenSettings: onOpenSettings)

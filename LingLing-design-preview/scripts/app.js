@@ -3,7 +3,7 @@
    =========================================================== */
 
 const LS = 'hera-design-v13';
-const DEFAULTS = { theme:'PAPER_CALENDAR', device:'phone', sid:'B3', cardState:'COVER', cover:'slot', radius:18, density:'comfy', texture:55, grid:false, spec:false };
+const DEFAULTS = { theme:'PAPER_CALENDAR', device:'phone', sid:'B3', cardState:'COVER', cover:'slot', monthDescending:true, radius:18, density:'comfy', texture:55, grid:false, spec:false };
 let S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(LS) || '{}'));
 if (!SCREENS[S.sid]) S.sid = 'B3';
 if (!THEMES.some(t => t.id === S.theme)) S.theme = 'PAPER_CALENDAR';
@@ -284,7 +284,8 @@ function render(){
   document.getElementById('shTheme').innerHTML = `<b>${ti.name}</b>${ti.desc}`;
 
   const ctx = { device:S.device, theme:S.theme, cardState:S.cardState, cover:S.cover,
-    density:S.density, grid:S.grid, spec:S.spec, calendarMonth:S.calendarMonth || 0 };
+    density:S.density, grid:S.grid, spec:S.spec, calendarMonth:S.calendarMonth || 0,
+    enteredDayDetail:!!S.dayReturnSid };
   document.getElementById('frame').innerHTML = renderDevice(S.sid, ctx);
 
   const dims = { phone:'390×844', tablet:'834×1112', desktop:'1280×800' }[S.device];
@@ -341,6 +342,12 @@ function render(){
 }
 
 /* ---------- 框内交互：点卡片切三态、点导航换屏 ---------- */
+function enterDayDetail(){
+  S.dayReturnSid = S.sid;
+  S.sid = 'D1';
+  save(); render();
+}
+
 function bindFrame(){
   const frame = document.getElementById('frame');
   /* 右下角箭头：唯一进详情的入口。先绑定并 stopPropagation，
@@ -354,7 +361,7 @@ function bindFrame(){
          本原型只建了 D1 / D6 两个详情屏，未同步与评估缺失日的箭头保持置灰不跳转，
          免得跳到一个内容对不上的页面。 */
       if (card.classList.contains('is-unsync') || card.dataset.fallback === '1') return;
-      S.sid = 'D1'; save(); render();
+      enterDayDetail();
     });
   });
   /* 卡片主体手势：轻点切两态，长按出动作面板（C5）。
@@ -430,8 +437,15 @@ function bindFrame(){
        从设置页点「上次同步 · 部分成功」跳到一个取消态是错的。
        同步结果现在是 A10。sid 重排最容易漏的就是这种<b>跳转表</b>里的字符串：
        它不会报错，只会悄悄跳到另一屏。 */
-    '封面与天气规则说明':'H5', '关于':'H6', '失败日期列表':'H7', '同步状态':'A10'
+    '封面与天气规则说明':'H5', '关于':'H6', '失败日期列表':'H7', '同步状态':'A10',
+    '检查更新':'H10'
   };
+  /* H10–H12 检查更新 → 下载 → 安装（文档 12.8）。
+     「下载并更新」→ H11 下载中；「取消下载」回 H10；演示用「下载完成」→ H12 安装。
+     安装按钮对应真实系统安装器，原型内为静态，不跳转。 */
+  frame.querySelectorAll('.js-update-dl').forEach(b => b.onclick = () => { S.sid = 'H11'; save(); render(); });
+  frame.querySelectorAll('.js-update-cancel').forEach(b => b.onclick = () => { S.sid = 'H10'; save(); render(); });
+  frame.querySelectorAll('.js-update-done').forEach(b => b.onclick = () => { S.sid = 'H12'; save(); render(); });
   frame.querySelectorAll('.item').forEach(it => {
     const t = it.querySelector('.it-ttl h4');
     const to = t && ROW_GO[t.textContent.trim()];
@@ -440,6 +454,19 @@ function bindFrame(){
   frame.querySelectorAll('.yearcard').forEach(y => y.onclick = () => { S.sid = 'B2'; save(); render(); });
   frame.querySelectorAll('.mcell:not(.off)').forEach(m => m.onclick = () => { S.sid = 'B3'; save(); render(); });
   frame.querySelectorAll('.pn-cur.up').forEach(p => p.onclick = () => { S.sid = 'B2'; save(); render(); });
+  frame.querySelectorAll('.tl-card.note').forEach(card => card.onclick = enterDayDetail);
+  if (/^G[135]$/.test(S.sid)) frame.querySelectorAll('.hlcard').forEach(card => card.onclick = enterDayDetail);
+  if (SCREENS[S.sid].detail) frame.querySelectorAll('.appbar .iconbtn[aria-label="返回"]').forEach(button => {
+    button.onclick = () => {
+      S.sid = SCREENS[S.dayReturnSid] ? S.dayReturnSid : 'B3';
+      delete S.dayReturnSid;
+      save(); render();
+    };
+  });
+  frame.querySelectorAll('.month-sort-toggle').forEach(button => button.onclick = () => {
+    S.monthDescending = !S.monthDescending;
+    save(); render();
+  });
   frame.querySelectorAll('.foldhead').forEach(f => f.onclick = () => {
     S.sid = f.classList.contains('on') ? 'D1' : 'D2'; save(); render();
   });
@@ -449,7 +476,7 @@ function bindFrame(){
       save(); render();
     });
     frame.querySelectorAll('.heat .cell[data-day]').forEach(cell => cell.onclick = () => {
-      S.sid = 'D1'; save(); render();
+      enterDayDetail();
     });
   }
   if (S.sid === 'E1'){

@@ -103,27 +103,11 @@ class MonthView extends StatelessWidget {
           month: month,
           summary: summary,
           palette: palette,
+          descending: descending,
+          onOrderChanged: onOrderChanged,
           onPrevious: onPreviousMonth,
           onNext: onNextMonth,
           onOpenPicker: onOpenMonthPicker,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
-          child: Row(
-            children: [
-              const Text('排列顺序', style: TextStyle(fontSize: 12)),
-              const Spacer(),
-              SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('正序')),
-                  ButtonSegment(value: true, label: Text('倒序')),
-                ],
-                selected: {descending},
-                onSelectionChanged: (value) =>
-                    onOrderChanged?.call(value.first),
-              ),
-            ],
-          ),
         ),
         if (weekFocus != null)
           _WeekBanner(
@@ -183,6 +167,8 @@ class _MonthSwitcher extends StatelessWidget {
     required this.month,
     required this.summary,
     required this.palette,
+    required this.descending,
+    required this.onOrderChanged,
     required this.onPrevious,
     required this.onNext,
     required this.onOpenPicker,
@@ -192,6 +178,8 @@ class _MonthSwitcher extends StatelessWidget {
   final int month;
   final PeriodSummary summary;
   final LingPalette palette;
+  final bool descending;
+  final ValueChanged<bool>? onOrderChanged;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onOpenPicker;
@@ -203,14 +191,31 @@ class _MonthSwitcher extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
       child: Column(
         children: [
-          LingPeriodNav(
-            label: '$year 年 $month 月',
-            onPrevious: onPrevious,
-            onNext: onNext,
-            onLabelTap: onOpenPicker,
-            previousKey: const ValueKey('month-prev'),
-            labelKey: const ValueKey('month-title'),
-            nextKey: const ValueKey('month-next'),
+          Row(
+            children: [
+              Expanded(
+                child: LingPeriodNav(
+                  label: '$year 年 $month 月',
+                  onPrevious: onPrevious,
+                  onNext: onNext,
+                  onLabelTap: onOpenPicker,
+                  previousKey: const ValueKey('month-prev'),
+                  labelKey: const ValueKey('month-title'),
+                  nextKey: const ValueKey('month-next'),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('month-sort-toggle'),
+                tooltip: descending ? '当前倒序，点击切换为正序' : '当前正序，点击切换为倒序',
+                onPressed: onOrderChanged == null
+                    ? null
+                    : () => onOrderChanged!(!descending),
+                icon: Icon(
+                  descending ? Icons.arrow_downward : Icons.arrow_upward,
+                  size: 20,
+                ),
+              ),
+            ],
           ),
           Row(
             key: const ValueKey('month-averages'),

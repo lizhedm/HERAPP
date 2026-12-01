@@ -386,8 +386,6 @@ class _TimeWallScreenState extends State<TimeWallScreen>
           syncGeneration: _syncGeneration,
           today: _loader.today,
           wallKey: _wallKey,
-          onOpenDay: (date) =>
-              _openWall(() => _wallKey.currentState?.openDate(date)),
           onOpenWeek: (monday) =>
               _openWall(() => _wallKey.currentState?.openWeek(monday)),
           onOpenMonth: (month) =>

@@ -25,7 +25,8 @@ reg({
     const gaps = MONTH.filter(d => !d.eval).length;
     const labels = MONTH.map((d, i) => (i % 5 === 0 || i === MONTH.length - 1) ? d.day : '');
     const w = ctx.device === 'phone' ? 322 : 560;
-    return trendTabs(0)
+    return appBar({ title:'趋势', large:true })
+      + trendTabs(0)
       + periodNav({ label:'2026 年 3 月', sub:`${wxIcon(MONTH_WX, { size:13 })} ${WX[MONTH_WX].name} · 月粒度` })
       + `<div class="content">
         <div class="ctrls">
@@ -76,7 +77,8 @@ reg({
       day:i + 1, date:`${year}-${String(month + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`, record:false
     }));
     const firstWeekday = (date.getDay() + 6) % 7;
-    return trendTabs(1)
+    return appBar({ title:'趋势', large:true })
+      + trendTabs(1)
       + periodNav({ label:`${year} 年 ${month + 1} 月`, sub:'情绪类型决定色系 · 情绪分决定明度' })
       + `<div class="content">
         <div class="chartbox">
@@ -136,8 +138,8 @@ reg({
   sid:'E4', title:'趋势 · 无数据', nav:'trend', group:G_E,
   note:'尚无任何评估结果时。Tab 仍然显示（结构稳定），但两个 Tab 下都是空态——不要让 Tab 消失，那会让用户以为功能没了。',
   build(ctx){
-    return trendTabs(0)
-      + appBar({ title:'趋势', large:true })
+    return appBar({ title:'趋势', large:true })
+      + trendTabs(0)
       + `<div class="content">${emptyState({
         kind:'none',
         title:'还没有可用的趋势数据',

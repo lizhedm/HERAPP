@@ -100,8 +100,12 @@ function reg(s){
 function monthBar(){
   const wx = WX[MONTH_WX];
   const hlN = MONTH.filter(d => d.highlight).length;
+  const descending = S.monthDescending !== false;
   return h(`<div class="monthbar">
-    ${periodNav({ label:'2026 年 3 月', sub:`${wxIcon(MONTH_WX)} ${wx.name} · 均分 ${MONTH_AVG} · 亲密度 ${Math.round(EVALED.reduce((a, d) => a + d.intimacyScore, 0) / EVALED.length)}`, upLink:true })}
+    <div class="mb-nav">
+      ${periodNav({ label:'2026 年 3 月', sub:`${wxIcon(MONTH_WX)} ${wx.name} · 均分 ${MONTH_AVG} · 亲密度 ${Math.round(EVALED.reduce((a, d) => a + d.intimacyScore, 0) / EVALED.length)}`, upLink:true })}
+      <button class="month-sort-toggle" type="button" title="当前${descending ? '倒序，点击切换为正序' : '正序，点击切换为倒序'}" aria-label="切换为${descending ? '正序' : '倒序'}">${ic(descending ? 'orderDown' : 'orderUp', { size:19 })}</button>
+    </div>
     <div class="mb-body">
       <div class="mb-wx" title="本月关系天气 ${wx.name} · 天气综合分均值 ${MONTH_WX_AVG}">
         ${wxIcon(MONTH_WX, { size:22 })}
@@ -132,7 +136,8 @@ function wallLegend(state){
   </div>`);
 }
 function wall(state, cover, opts = {}){
-  return h(`<div class="wall">${MONTH.map(d =>
+  const ordered = S.monthDescending === false ? MONTH : [...MONTH].reverse();
+  return h(`<div class="wall">${ordered.map(d =>
       dayCard(d, state, { sel: opts.noSel ? false : d.day === DAY_SEL.day, cover,
         wk: opts.wk ? opts.wk.includes(d.day) : false })).join('')}</div>
     <span class="wspec" style="margin:8px 18px 0">GridView.builder · SliverGrid · crossAxisCount 2</span>`);

@@ -1,14 +1,17 @@
 /* ===========================================================
-   H 组 · 设置（9 屏）
+   H 组 · 设置（12 屏）
    H1 设置首页 · H2 主题选择 · H3 显示偏好
    H4 隐私说明 · H5 规则说明 · H6 关于 · H7 失败日期列表
    H8 内容密码校验 · H9 聊天记录可见性
+   H10 检查更新 · H11 下载中 · H12 下载完成·安装
    ---------------------------------------------------------------
    H2 是这一版的新增重点：四套主题从「设计备选」变成了
    产品功能（文档 12.2 / 枚举 14.26）。H2 即主题选择器，切换后直接返回设置首页，
    主题效果在月视图等真实页面上查看，不单设对照屏。
    H8 / H9 是 12.4：聊天记录可见性由独立的内容密码保护，
    与 A2 的访问密码默认值相同但各自保存、各自计数。
+   H10–H12 是 12.8：关于页「检查更新」→ 展示新版本信息 →
+   应用内下载并展示进度 → 完成后启动系统安装器覆盖升级。
    =========================================================== */
 
 const G_H = '设置';
@@ -18,7 +21,7 @@ reg({
   note:'四个分组：同步 / 偏好 / 说明 / 其他。失败天数不为零时才显示「查看失败日期」。「立即同步」是 A7/A9/A10 重试流程的用户侧唯一落点。聊天记录可见性在偏好组里，当前状态直接写在行上，点进去先过内容密码。',
   build(ctx){
     const cur = THEMES.find(t => t.id === ctx.theme) || THEMES[0];
-    return appBar({ title:'设置', large:true, xl:true })
+    return appBar({ title:'设置', large:true })
       + `<div class="content tight">
         <h3 class="sec-ttl">同步</h3>
         <div class="card">
@@ -249,6 +252,10 @@ reg({
             <div><i>封面资源池版本</i><b class="num">pool-2026.11</b></div>
           </div>
         </div>
+        <h3 class="sec-ttl">更新</h3>
+        <div class="list">
+          ${setRow({ label:'检查更新', value:'发现新版本 1.2.0', ico:'refresh' })}
+        </div>
         ${docSections([
           ['资源来源', '封面采用<b>原创角色或已授权 IP</b> 资源。两级寻址：等级 L1-L5 定主池、池内变体 V1-V4 定子池、日期哈希在子池内轮换。实际排产 <b>18 子池 × 5 张 ＝ 90 张</b>（20 格中 2 格算术上不可达）。'],
           ['数据来源', '聊天记录来自配置的后端服务。', '每日评估由 AI 服务生成，结果缓存在本地。'],
@@ -333,6 +340,89 @@ reg({
           <span class="ic">${ic('info', { size:15 })}</span>
           <div>只影响<b>这一台设备的展示</b>。重启应用后保持当前设置；聊天记录照常同步与保存，AI 评估照常执行。</div>
         </div>
+      </div>`;
+  }
+});
+
+reg({
+  sid:'H10', title:'检查更新', nav:'set', group:G_H,
+  note:'关于页「检查更新」进入（文档 12.8）。发现新版本时展示新版本号、当前版本号、安装包大小与纯文本更新说明；版本相同或更旧、接口 404、请求失败均在本屏以提示态呈现，且不出现下载入口。点击「下载并更新」进入 H11。',
+  build(ctx){
+    return appBar({ title:'检查更新', lead:'back', large:true })
+      + `<div class="content">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div><p class="hint" style="margin:0">发现新版本</p><b class="num" style="font-size:22px">1.2.0</b></div>
+            <span class="chip">当前 1.1.0</span>
+          </div>
+          <p class="hint">安装包大小 <b>28.6 MB</b></p>
+          <button class="btn fill wide js-update-dl">下载并更新</button>
+        </div>
+        <div class="card flat">
+          <h3 class="sec-ttl">更新说明</h3>
+          <ul style="margin:6px 0 0 18px;padding:0;line-height:1.9">
+            <li>新增纪念日农历录入与重复设置</li>
+            <li>优化对话流消息类型展示</li>
+            <li>修复部分设备同步失败的问题</li>
+          </ul>
+          <p class="hint">更新说明仅以<b>纯文本</b>展示，不解析为可点击链接。</p>
+        </div>
+        <div class="card flat">
+          <h3 class="sec-ttl">其它检查结果</h3>
+          <dl class="cmp">
+            <div><dt>已是最新</dt><dd>版本相同或更旧 → 「当前已是最新版本」，不出现下载入口</dd></div>
+            <div><dt>暂无发布</dt><dd>发布接口 404 → 「暂无发布版本」</dd></div>
+            <div><dt>请求失败</dt><dd>「检查更新失败，请稍后重试」</dd></div>
+          </dl>
+        </div>
+        <div class="notice">
+          <span class="ic">${ic('lock', { size:15 })}</span>
+          <div>仅从 <b>HTTPS</b> 地址下载；安装前校验包名与签名与当前应用一致。</div>
+        </div>
+      </div>`;
+  }
+});
+
+reg({
+  sid:'H11', title:'下载中', nav:'set', group:G_H,
+  note:'点击「下载并更新」进入（文档 12.8）。下载在应用内进行，展示进度条、百分比与已下载／总大小；可取消，取消后保留「重新下载」入口；已下载内容本地缓存，可跳过重复下载。点「下载完成」进入 H12。',
+  build(ctx){
+    return appBar({ title:'下载中', sub:'新版本 1.2.0', lead:'back', large:true })
+      + `<div class="content">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <b>正在下载新版本 1.2.0</b><b class="num">62%</b>
+          </div>
+          <div style="height:8px;border-radius:4px;background:var(--surf-c);overflow:hidden;margin:10px 0">
+            <div style="width:62%;height:100%;background:var(--primary)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--on-surface-var)">
+            <span>已下载 17.8 MB / 28.6 MB</span><span>约 6 秒</span>
+          </div>
+          <button class="btn wide js-update-cancel" style="margin-top:12px">取消下载</button>
+          <button class="btn text wide js-update-done">（演示）下载完成 · 前往安装</button>
+        </div>
+        <p class="hint">下载在应用内进行，<b>不跳转外部浏览器</b>；取消后保留「重新下载」入口；已下载内容在本地缓存，再次进入可跳过重复下载。</p>
+      </div>`;
+  }
+});
+
+reg({
+  sid:'H12', title:'下载完成·安装', nav:'set', group:G_H,
+  note:'下载完成后进入（文档 12.8）。展示已下载版本与「已校验包名与签名」状态；点击「安装」启动系统安装器（PackageInstaller）发起覆盖安装，系统授权由系统弹窗处理，应用不静默安装、不绕过系统确认。取消系统弹窗时保持当前版本，保留再次安装入口。',
+  build(ctx){
+    return appBar({ title:'安装', lead:'back', large:true })
+      + `<div class="content">
+        <div class="card">
+          <b style="font-size:15px">新版本 1.2.0 已下载</b>
+          <p class="hint" style="margin:6px 0 0">28.6 MB · 已校验包名与签名</p>
+          <button class="btn fill wide js-update-install" style="margin-top:12px">安装</button>
+        </div>
+        <div class="notice">
+          <span class="ic">${ic('info', { size:15 })}</span>
+          <div>点击「安装」将打开<b>系统安装器</b>；「允许安装未知来源应用」等授权由系统弹窗处理。</div>
+        </div>
+        <p class="hint">应用不静默安装、不绕过系统确认。取消系统弹窗时保持当前版本，保留再次安装入口；安装成功后再次进入「关于」页显示新版本号。</p>
       </div>`;
   }
 });

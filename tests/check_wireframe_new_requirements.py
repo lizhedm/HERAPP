@@ -27,4 +27,9 @@ assert '备注正文' in screen('D9')
 assert '读数区' in screen('E1')
 assert '天气图标' in screen('E2')
 assert '天气图标' in screen('H2')
+for sid, title in [('B1', '时间墙'), ('E1', '趋势'), ('E2', '趋势'), ('F1', '喜好与礼物'), ('G1', '回忆'), ('G6', '回忆'), ('H1', '设置')]:
+    assert f'<div class="ttl"><span>{title}</span>' in screen(sid), sid
+sort_phone = screen('B6').split('<div class="meta">', 1)[0]
+assert 'aria-label="切换为正序"' in sort_phone
+assert '正序</span>' not in sort_phone and '倒序</span>' not in sort_phone
 print('新增需求线框检查通过')

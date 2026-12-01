@@ -428,6 +428,15 @@
   background:var(--surf-c-low); border-bottom:1px solid var(--outline-var);
 }
 .monthbar .pnav{background:transparent; border-bottom:0; padding:5px 8px 2px}
+.mb-nav{display:flex; align-items:center; padding-right:8px}
+.mb-nav .pnav{flex:1 1 auto; min-width:0}
+.month-sort-toggle{
+  flex:0 0 36px; width:36px; height:36px; display:grid; place-items:center;
+  position:relative; appearance:none; border:0;
+  background:transparent; color:var(--on-surface); cursor:pointer;
+}
+.month-sort-toggle::after{content:""; position:absolute; top:50%; left:50%; width:44px; height:44px; transform:translate(-50%,-50%)}
+.month-sort-toggle:hover{background:var(--surf-c)}
 .mb-body{display:flex; align-items:center; gap:13px; padding:2px 18px 8px}
 /* 本月天气：图标 + 名称一体。48px 的盒子里 32px 的图标，
    周围留 8px —— 这是唯一一处允许天气图标大到能看清笔画的地方 */
@@ -1257,11 +1266,6 @@
 }
 .ak-row b{color:var(--on-surface); font-weight:600}
 .ak-row em{margin-left:auto; font-style:normal; color:var(--on-surface-var); font-size:10.5px}
-
-/* ---- B6 正序 / 倒序切换条 ---- */
-.sortbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 16px 2px}
-.sb-lb{font-size:11.5px; color:var(--on-surface-var)}
-.sb-hint{font-size:10.5px; color:var(--on-surface-var); margin-left:auto; opacity:.85}
 
 /* ---- C10 当天卡片可用 / 置灰操作清单 ---- */
 .ops{display:flex; flex-direction:column; gap:8px; margin:2px 0 6px}

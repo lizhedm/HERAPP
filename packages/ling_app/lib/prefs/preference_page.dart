@@ -104,7 +104,6 @@ class _PreferencePageState extends State<PreferencePage> {
                   children: [
                     LingAppBarLarge(
                       title: title,
-                      xl: true,
                       actions: [
                         if (_gifts)
                           IconButton(

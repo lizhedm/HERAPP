@@ -245,7 +245,7 @@ void main() {
         tester.getTopLeft(find.byKey(const ValueKey('day-2026-03-02'))).dx,
       ),
     );
-    await tester.tap(find.text('倒序'));
+    await tester.tap(find.byKey(const ValueKey('month-sort-toggle')));
     await tester.pumpAndSettle();
     expect(
       (await SharedPreferences.getInstance()).getBool('timewall.descending'),

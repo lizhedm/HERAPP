@@ -69,16 +69,6 @@ class TimelinePage extends StatelessWidget {
     );
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(18, 12, 18, 2),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '回忆',
-              style: TextStyle(fontSize: 27, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 0, 12, 4),
           child: Row(

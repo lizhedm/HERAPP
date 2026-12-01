@@ -63,6 +63,7 @@ class TimeWall extends StatefulWidget {
     this.syncGeneration = 0,
     this.today,
     this.initialRoute = const TimeWallRoute.year(),
+    this.onExit,
   });
 
   final int syncGeneration;
@@ -82,6 +83,7 @@ class TimeWall extends StatefulWidget {
   final ValueChanged<DayRecord>? onDayChanged;
   final Future<void> Function(String date)? onSyncDay;
   final TimeWallRoute initialRoute;
+  final VoidCallback? onExit;
 
   @override
   State<TimeWall> createState() => TimeWallState();
@@ -136,7 +138,10 @@ class TimeWallState extends State<TimeWall> {
   void _push(TimeWallRoute route) => setState(() => _stack.add(route));
 
   void _pop() {
-    if (_stack.length == 1) return;
+    if (_stack.length == 1) {
+      widget.onExit?.call();
+      return;
+    }
     final leaving = _stack.last;
     setState(() {
       _stack.removeLast();

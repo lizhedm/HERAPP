@@ -442,6 +442,57 @@
   "testId": "packages/ling_app/integration_test/content_visibility_scope_test.dart::不可见时的操作与范围"
  },
  {
+  "id": "SYS-H-016",
+  "title": "检查更新比较版本并展示发布信息与异常状态",
+  "req": ["REQ-16-72"],
+  "reqSection": ["12.8"],
+  "screens": ["H6", "H10"],
+  "layer": "widget",
+  "priority": "P1",
+  "given": ["关于页已读取当前应用的语义版本号与构建号"],
+  "when": ["点击检查更新，分别收到较新、相同、较旧、404 和请求失败的发布结果"],
+  "then": [
+   "较新版本展示新旧版本号、安装包大小、纯文本更新说明与下载并更新入口",
+   "相同或较旧版本提示当前已是最新版本且不展示下载入口",
+   "404 提示暂无发布版本，请求失败提示检查更新失败，请稍后重试"
+  ],
+  "testId": "packages/ling_app/test/widget/app_update_test.dart::检查更新版本与状态"
+ },
+ {
+  "id": "SYS-H-017",
+  "title": "应用内下载展示进度并支持取消重试与缓存复用",
+  "req": ["REQ-16-73"],
+  "reqSection": ["12.8"],
+  "screens": ["H10", "H11", "H12"],
+  "layer": "integration",
+  "priority": "P1",
+  "given": ["检查更新发现具有 HTTPS 安装包地址的新版本"],
+  "when": ["开始下载，依次验证取消、失败重试和完成后再次进入"],
+  "then": [
+   "应用内显示进度条、百分比及已下载与总大小",
+   "取消后可重新下载，失败后可重试，已完成的安装包从本地缓存复用",
+   "非 HTTPS 地址不得开始下载"
+  ],
+  "testId": "packages/ling_app/integration_test/app_update_download_test.dart::应用内下载与缓存"
+ },
+ {
+  "id": "SYS-H-018",
+  "title": "安装前校验包名与签名并交由系统确认覆盖安装",
+  "req": ["REQ-16-74"],
+  "reqSection": ["12.8"],
+  "screens": ["H12", "H6"],
+  "layer": "integration",
+  "priority": "P0",
+  "given": ["新版本安装包已下载到本地缓存"],
+  "when": ["点击安装，分别使用有效安装包、包名或签名不一致的安装包"],
+  "then": [
+   "包名或签名不一致时拒绝安装并提示安装包校验失败",
+   "有效安装包交由系统安装器发起覆盖安装，授权与确认均由系统弹窗处理",
+   "用户取消系统弹窗后保留当前版本及再次安装入口"
+  ],
+  "testId": "packages/ling_app/integration_test/app_update_install_test.dart::安装包校验与系统安装"
+ },
+ {
   "id": "SYS-PERF-001",
   "title": "启动配置加载、月视图、日详情、趋势页满足性能预算",
   "req": [

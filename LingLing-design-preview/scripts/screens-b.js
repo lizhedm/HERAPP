@@ -24,7 +24,7 @@ reg({
   sid:'B1', title:'时间墙 · 年视图', nav:'wall', group:G_B,
   note:'同步成功后的默认落地屏。年视图不展示年度关系天气（周期天气只在月份格、月视图顶部与趋势页出现）——所以这里用 12 格记录量迷你条代替天气，一眼看出该年哪几个月有数据。',
   build(){
-    return appBar({ title:'时间墙', sub:'按年倒序 · 点年份进入月份选择', actions:['search'], large:true, xl:true })
+    return appBar({ title:'时间墙', sub:'按年倒序 · 点年份进入月份选择', actions:['search'], large:true })
       + `<div class="content">
         ${YEARS.map(y => {
           const ms = yearMonths(y.year);
@@ -139,21 +139,14 @@ reg({
 });
 
 reg({
-  sid:'B6', title:'月视图 · 正序 / 倒序切换', nav:'wall', group:G_B,
-  note:'B3 顶部月份切换器旁切排列顺序。默认倒序（月末在上），与年视图、月份选择页口径一致。排序只改卡片排列顺序，不改每张卡各自的两态状态、纪念日标签与周定位高亮；偏好跨会话保留、不回写后端。',
+  sid:'B6', title:'月视图 · 排序图标切换', nav:'wall', group:G_B,
+  note:'B3 顶部月份切换器右侧用单个方向图标切换排列顺序，向下为倒序、向上为正序。默认倒序（月末在上）。排序只改卡片排列顺序，不改每张卡各自的两态状态、纪念日标签与周定位高亮；偏好跨会话保留、不回写后端。',
   build(ctx){
-    const days = MONTH.slice().reverse();   // 倒序：月末在上
+    const days = S.monthDescending === false ? MONTH : [...MONTH].reverse();
     return monthBar()
-      + `<div class="sortbar">
-        <span class="sb-lb">排列顺序</span>
-        ${segIn(['正序','倒序'], 1)}
-        <span class="sb-hint">默认倒序 · 月末在上</span>
-        <span class="wspec abs">SegmentedButton</span>
-      </div>`
       + `<div class="content flush tight">
         <div class="wall">${days.map(d =>
           dayCard(d, ctx.cardState, { cover:ctx.cover, sel:d.day === DAY_SEL.day })).join('')}</div>
-        <p class="hint" style="margin:8px 18px 0">切到「正序」后月初在上。仅改变排列顺序，卡片状态、纪念日标签与周定位高亮都不变。</p>
       </div>`;
   }
 });
