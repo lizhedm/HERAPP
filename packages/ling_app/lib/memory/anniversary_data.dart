@@ -37,13 +37,19 @@ class TimelineService {
 
     const recurrence = core.AnniversaryService();
     final todayDate = DateTime(today.year, today.month, today.day);
-    final windowEnd = todayDate.add(const Duration(days: 90));
+    final windowEnd = DateTime(today.year, today.month, today.day + 90);
     for (final item in anniversaries) {
       if (item.deleted) continue;
       final upcoming = <DateTime>[];
-      final nextRegular = recurrence.nextRegularOnOrAfter(item, todayDate);
-      if (nextRegular != null && !nextRegular.isAfter(windowEnd)) {
+      var nextRegular = recurrence.nextRegularOnOrAfter(item, todayDate);
+      while (nextRegular != null && !nextRegular.isAfter(windowEnd)) {
         upcoming.add(nextRegular);
+        final followingDay = DateTime(
+          nextRegular.year,
+          nextRegular.month,
+          nextRegular.day + 1,
+        );
+        nextRegular = recurrence.nextRegularOnOrAfter(item, followingDay);
       }
       for (final days in item.milestoneDays) {
         final date = recurrence.milestoneDate(item, days);

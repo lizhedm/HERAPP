@@ -2016,18 +2016,32 @@ class _PreferenceEditorState extends State<_PreferenceEditor> {
                             ),
                             icon: const Icon(Icons.add, size: 18),
                             onPressed: () async {
-                              await Navigator.of(context).push<void>(
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      CategoryPage(store: widget.store),
-                                ),
-                              );
+                              final selected = await Navigator.of(context)
+                                  .push<String>(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          CategoryPage(store: widget.store),
+                                    ),
+                                  );
                               if (mounted) {
                                 setState(() {
+                                  if (selected?.startsWith('custom:') == true) {
+                                    _customCategoryId = selected!.substring(7);
+                                    _category = core.PreferenceCategory.OTHER;
+                                  } else if (selected != null) {
+                                    _customCategoryId = null;
+                                    _category =
+                                        core.enumByName(
+                                          core.PreferenceCategory.values,
+                                          selected,
+                                        ) ??
+                                        core.PreferenceCategory.OTHER;
+                                  }
                                   if (widget.store.visibleCategories.every(
                                     (item) => item.id != _customCategoryId,
-                                  ))
+                                  )) {
                                     _customCategoryId = null;
+                                  }
                                 });
                               }
                             },

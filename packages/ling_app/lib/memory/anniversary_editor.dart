@@ -2,6 +2,8 @@ import 'package:ling_core/ling_core.dart' as core;
 import 'package:material_ui/material_ui.dart';
 import 'package:lunar/lunar.dart' as lunar;
 
+import '../theme/ling_theme.dart';
+import '../widgets/parts/ling_parts.dart';
 import 'anniversary_data.dart';
 import 'timeline_page.dart';
 
@@ -53,6 +55,7 @@ class _AnniversaryManagePageState extends State<AnniversaryManagePage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = LingTheme.of(context).palette;
     final shown =
         _items.where((item) => item.name.contains(_query.trim())).toList()
           ..sort(
@@ -60,66 +63,88 @@ class _AnniversaryManagePageState extends State<AnniversaryManagePage> {
                 .targetSolarDate(b)
                 .compareTo(const core.AnniversaryService().targetSolarDate(a)),
           );
-    return Scaffold(
-      appBar: AppBar(title: const Text('纪念日管理')),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          TextField(
-            decoration: const InputDecoration(
-              hintText: '搜索纪念日名称',
-              prefixIcon: Icon(Icons.search),
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(vertical: 11),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(5)),
-              ),
-            ),
-            onChanged: (value) => setState(() => _query = value),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: () => _edit(),
-            icon: const Icon(Icons.add),
-            label: const Text('新增纪念日'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(44),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            '全部纪念日 · 按目标日倒序 · ${shown.length}',
-            style: Theme.of(context).textTheme.labelMedium,
-          ),
-          const SizedBox(height: 8),
-          for (final item in shown)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-                side: BorderSide(color: Theme.of(context).dividerColor),
-              ),
-              child: ListTile(
-                title: Text(item.name),
-                subtitle: Text(
-                  '${item.targetDate}${item.calendar == core.CalendarSystem.LUNAR
-                      ? item.lunarLeapMonth
-                            ? '（农历闰月）'
-                            : '（农历）'
-                      : ''} · ${anniversaryRepeat(item)} · ${_delta(item)}',
+    return LingWallpaper(
+      child: Scaffold(
+        backgroundColor: palette.pageBackground,
+        appBar: AppBar(
+          title: const Text('纪念日管理'),
+          backgroundColor: palette.pageBackground,
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            TextField(
+              key: const ValueKey('anniversary-manage-search'),
+              decoration: const InputDecoration(
+                hintText: '搜索纪念日名称',
+                prefixIcon: Icon(Icons.search),
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: 11),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(5)),
                 ),
-                onTap: () => _edit(item),
-                trailing: IconButton(
-                  tooltip: '删除',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _confirmDelete(item),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: () => _edit(),
+              icon: const Icon(Icons.add),
+              label: const Text('新增纪念日'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
                 ),
               ),
             ),
-        ],
+            const SizedBox(height: 16),
+            Text(
+              '全部纪念日 · 按目标日倒序 · ${shown.length}',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final item in shown)
+              Card(
+                key: ValueKey('anniversary-manage-row-${item.id}'),
+                margin: const EdgeInsets.only(bottom: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                  side: BorderSide(color: Theme.of(context).dividerColor),
+                ),
+                child: ListTile(
+                  title: Text(item.name),
+                  subtitle: Text(
+                    '${item.targetDate}${item.calendar == core.CalendarSystem.LUNAR
+                        ? item.lunarLeapMonth
+                              ? '（农历闰月）'
+                              : '（农历）'
+                        : ''} · ${anniversaryRepeat(item)} · ${_delta(item)}',
+                  ),
+                  onTap: () => _edit(item),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: '编辑纪念日',
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () => _edit(item),
+                      ),
+                      IconButton(
+                        tooltip: '删除',
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => _confirmDelete(item),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: Text('改动会同步到时间线与时间墙标签。删除不会影响备注和其他纪念日。'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -295,6 +320,7 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = LingTheme.of(context).palette;
     final date = _date;
     final selected = date == null
         ? null
@@ -330,183 +356,194 @@ class _AnniversaryEditorState extends State<AnniversaryEditor> {
                 ),
               )
               .inDays;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.item == null ? '新增纪念日' : '编辑纪念日')),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border(
-              top: BorderSide(color: Theme.of(context).dividerColor),
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      child: const Text('取消'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _saving ? null : _save,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      child: Text(_saving ? '保存中…' : '保存'),
-                    ),
-                  ),
-                ],
-              ),
-              if (widget.item != null)
-                TextButton(onPressed: _delete, child: const Text('删除纪念日')),
-            ],
-          ),
+    return LingWallpaper(
+      child: Scaffold(
+        backgroundColor: palette.pageBackground,
+        appBar: AppBar(
+          title: Text(widget.item == null ? '新增纪念日' : '编辑纪念日'),
+          backgroundColor: palette.pageBackground,
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          const Text('事件名称 *'),
-          TextField(
-            controller: _name,
-            maxLength: 20,
-            decoration: const InputDecoration(
-              hintText: '输入纪念日名称',
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 12,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(5)),
-              ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+            decoration: BoxDecoration(
+              color: palette.navBackground,
+              border: Border(top: BorderSide(color: palette.outline)),
             ),
-          ),
-          const SizedBox(height: 12),
-          const Text('目标日 *'),
-          OutlinedButton(
-            onPressed: _pickDate,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(44),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
-            ),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: Text(
-                    date == null
-                        ? '选择日期'
-                        : '$date（${_calendar == core.CalendarSystem.LUNAR
-                              ? _lunarLeapMonth
-                                    ? '农历闰月'
-                                    : '农历'
-                              : '公历'}）',
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(44),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        child: const Text('取消'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _saving ? null : _save,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(44),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        child: Text(_saving ? '保存中…' : '保存'),
+                      ),
+                    ),
+                  ],
                 ),
-                const Icon(Icons.calendar_month_outlined, size: 18),
+                if (widget.item != null)
+                  TextButton(onPressed: _delete, child: const Text('删除纪念日')),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          const Text('重复设置'),
-          Wrap(
-            spacing: 6,
-            children: [
-              for (final (unit, label) in [
-                (core.AnniversaryRepeatUnit.NONE, '不重复'),
-                (core.AnniversaryRepeatUnit.WEEK, '每周'),
-                (core.AnniversaryRepeatUnit.MONTH, '每月'),
-                (core.AnniversaryRepeatUnit.YEAR, '每年'),
-              ])
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _repeat == unit,
-                  onSelected: (_) => setState(() => _repeat = unit),
-                ),
-            ],
-          ),
-          if (_repeat != core.AnniversaryRepeatUnit.NONE) ...[
-            const SizedBox(height: 12),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            const Text('事件名称 *'),
             TextField(
-              controller: _interval,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
+              controller: _name,
+              maxLength: 20,
+              decoration: const InputDecoration(
+                hintText: '输入纪念日名称',
                 isDense: true,
-                border: const OutlineInputBorder(
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                border: OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(5)),
                 ),
-                labelText:
-                    '每隔多少${switch (_repeat) {
-                      core.AnniversaryRepeatUnit.WEEK => '周',
-                      core.AnniversaryRepeatUnit.MONTH => '月',
-                      _ => '年',
-                    }}重复',
               ),
             ),
-          ],
-          const SizedBox(height: 12),
-          ExpansionTile(
-            title: const Text('固定天数纪念日'),
-            subtitle: _milestoneDays.isEmpty
-                ? null
-                : Text('已选 ${_milestoneDays.length} 项'),
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: 8),
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final days in core.anniversaryMilestoneOptions)
-                      FilterChip(
-                        label: Text('$days天'),
-                        selected: _milestoneDays.contains(days),
-                        onSelected: (selected) => setState(() {
-                          if (selected) {
-                            _milestoneDays.add(days);
-                          } else {
-                            _milestoneDays.remove(days);
-                          }
-                        }),
-                      ),
-                  ],
+            const SizedBox(height: 12),
+            const Text('目标日 *'),
+            OutlinedButton(
+              onPressed: _pickDate,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      date == null
+                          ? '选择日期'
+                          : '$date（${_calendar == core.CalendarSystem.LUNAR
+                                ? _lunarLeapMonth
+                                      ? '农历闰月'
+                                      : '农历'
+                                : '公历'}）',
+                    ),
+                  ),
+                  const Icon(Icons.calendar_month_outlined, size: 18),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text('重复设置'),
+            LingSegmented<core.AnniversaryRepeatUnit>(
+              key: const ValueKey('anniversary-repeat-options'),
+              values: core.AnniversaryRepeatUnit.values,
+              labels: const ['不重复', '每周', '每月', '每年'],
+              selected: _repeat,
+              onChanged: (unit) => setState(() => _repeat = unit),
+            ),
+            if (_repeat != core.AnniversaryRepeatUnit.NONE) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _interval,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(5)),
+                  ),
+                  labelText:
+                      '每隔多少${switch (_repeat) {
+                        core.AnniversaryRepeatUnit.WEEK => '周',
+                        core.AnniversaryRepeatUnit.MONTH => '月',
+                        _ => '年',
+                      }}重复',
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 22),
-          Text('实时预览', style: Theme.of(context).textTheme.titleSmall),
-          Text(days == null ? '请选择目标日' : anniversaryDelta(days)),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+            const SizedBox(height: 12),
+            ExpansionTile(
+              title: const Text('固定天数纪念日'),
+              subtitle: _milestoneDays.isEmpty
+                  ? null
+                  : Text('已选 ${_milestoneDays.length} 项'),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 8),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final days in core.anniversaryMilestoneOptions)
+                        FilterChip(
+                          label: Text('$days天'),
+                          selected: _milestoneDays.contains(days),
+                          onSelected: (selected) => setState(() {
+                            if (selected) {
+                              _milestoneDays.add(days);
+                            } else {
+                              _milestoneDays.remove(days);
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Container(
+              key: const ValueKey('anniversary-live-preview'),
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: palette.surfaceContainerLow,
+                border: Border.all(color: palette.outlineVariant),
+                borderRadius: BorderRadius.circular(palette.cardRadius),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('实时预览', style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Text(days == null ? '请选择目标日' : anniversaryDelta(days)),
+                ],
               ),
             ),
-        ],
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

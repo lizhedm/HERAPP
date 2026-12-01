@@ -150,6 +150,47 @@ void main() {
     expect(groups.single.date, '2026-01-01');
   });
 
+  test('每周重复纪念日在未来90天内的每个发生日都进入时间线', () {
+    final groups = const TimelineService().build(
+      days: const [],
+      anniversaries: const [
+        core.Anniversary(
+          id: 'weekly',
+          name: '每周约会',
+          targetDate: '2026-11-25',
+          repeatUnit: core.AnniversaryRepeatUnit.WEEK,
+        ),
+      ],
+      today: DateTime(2026, 12, 2),
+    );
+    expect(groups.length, 13);
+    expect(groups.last.date, '2026-12-02');
+    expect(groups.first.date, '2027-02-24');
+    expect(
+      groups.every((group) => group.anniversaries.single.item.id == 'weekly'),
+      isTrue,
+    );
+  });
+
+  test('重复日与固定天数节点重合时只显示同一纪念日一次', () {
+    final groups = const TimelineService().build(
+      days: const [],
+      anniversaries: const [
+        core.Anniversary(
+          id: 'weekly-milestone',
+          name: '相识',
+          targetDate: '2026-11-25',
+          repeatUnit: core.AnniversaryRepeatUnit.WEEK,
+          milestoneDays: [7],
+        ),
+      ],
+      today: DateTime(2026, 12, 2),
+    );
+    final today = groups.singleWhere((group) => group.date == '2026-12-02');
+    expect(today.anniversaries, hasLength(1));
+    expect(today.anniversaries.single.milestoneDays, 7);
+  });
+
   test('时间线在不同日期分别展示已选固定天数节点', () {
     const item = core.Anniversary(
       id: 'milestones',
