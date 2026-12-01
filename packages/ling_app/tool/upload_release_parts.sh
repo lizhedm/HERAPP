@@ -13,14 +13,26 @@ repo=lizhedm/HERAPP
 [[ -f "$apk" ]]
 [[ "$(git remote get-url origin)" == "https://github.com/$repo.git" ]]
 
-release_id=$(gh api "repos/$repo/releases?per_page=100" --paginate \
+work=$(mktemp -d)
+trap 'find "$work" -type f -delete; rmdir "$work"' EXIT
+gh_api() {
+  local response="$work/gh-response" attempt
+  for attempt in 1 2 3 4 5; do
+    if gh api "$@" > "$response"; then
+      cat "$response"
+      return 0
+    fi
+    if [[ "$attempt" != 5 ]]; then sleep 2; fi
+  done
+  return 1
+}
+
+release_id=$(gh_api "repos/$repo/releases?per_page=100" --paginate \
   --jq ".[] | select(.tag_name == \"$tag\") | .id" | head -1)
 [[ -n "$release_id" ]]
 
-work=$(mktemp -d)
-trap 'find "$work" -type f -delete; rmdir "$work"' EXIT
 split -b 524288 -d -a 3 "$apk" "$work/app-release.part-"
-gh api "repos/$repo/releases/$release_id/assets?per_page=100" --paginate \
+gh_api "repos/$repo/releases/$release_id/assets?per_page=100" --paginate \
   --jq '.[] | [.name, .state, .id, .size] | @tsv' > "$work/assets.tsv"
 token=$(gh auth token)
 
@@ -34,7 +46,7 @@ for part in "$work"/app-release.part-*; do
   fi
   if [[ -n "$existing" ]]; then
     asset_id=$(awk '{print $2}' <<< "$existing")
-    gh api -X DELETE "repos/$repo/releases/assets/$asset_id" >/dev/null
+    gh_api -X DELETE "repos/$repo/releases/assets/$asset_id" >/dev/null
   fi
 
   for attempt in 1 2 3 4 5; do
@@ -49,10 +61,10 @@ for part in "$work"/app-release.part-*; do
       echo "已上传：$name"
       break
     fi
-    asset_id=$(gh api "repos/$repo/releases/$release_id/assets?per_page=100" --paginate \
+    asset_id=$(gh_api "repos/$repo/releases/$release_id/assets?per_page=100" --paginate \
       --jq ".[] | select(.name == \"$name\") | .id" | head -1)
     if [[ -n "$asset_id" ]]; then
-      gh api -X DELETE "repos/$repo/releases/assets/$asset_id" >/dev/null
+      gh_api -X DELETE "repos/$repo/releases/assets/$asset_id" >/dev/null
     fi
     if [[ "$attempt" == 5 ]]; then
       echo "分片上传失败：$name (HTTP $status)" >&2
@@ -63,7 +75,7 @@ for part in "$work"/app-release.part-*; do
 done
 
 expected=$(find "$work" -type f -name 'app-release.part-*' | wc -l | tr -d ' ')
-uploaded=$(gh api "repos/$repo/releases/$release_id/assets?per_page=100" --paginate \
+uploaded=$(gh_api "repos/$repo/releases/$release_id/assets?per_page=100" --paginate \
   --jq '.[] | select(.name | startswith("app-release.part-")) | select(.state == "uploaded") | .name' |
   wc -l | tr -d ' ')
 [[ "$uploaded" == "$expected" ]]
