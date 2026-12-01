@@ -60,6 +60,8 @@ class TimelineService {
       final occurrences = upcoming.isNotEmpty
           ? upcoming
           : [recurrence.previousOnOrBefore(item, todayDate)];
+      final target = recurrence.targetSolarDate(item);
+      if (!target.isAfter(windowEnd)) occurrences.add(target);
       for (final occurrence in occurrences.whereType<DateTime>().toSet()) {
         final date = occurrence.toIso8601String().substring(0, 10);
         final offset = DateTime.utc(

@@ -34,7 +34,8 @@ void main() {
       ),
     );
     expect(find.text('2026-11-06'), findsOneWidget);
-    expect(find.textContaining('（对应农历9月28日）'), findsOneWidget);
+    expect(find.text('1996-11-08'), findsOneWidget);
+    expect(find.textContaining('（对应农历9月28日）'), findsNWidgets(2));
   });
 
   testWidgets('回忆默认展示时间线，同日备注与纪念日同组显示', (tester) async {

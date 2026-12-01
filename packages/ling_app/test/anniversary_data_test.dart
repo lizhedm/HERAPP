@@ -103,8 +103,9 @@ void main() {
       anniversaries: const [anniversary],
       today: DateTime(2026, 11, 1),
     );
-    expect(groups.single.date, '2026-11-06');
-    expect(groups.single.anniversaries.single.daysFromToday, 5);
+    expect(groups.first.date, '2026-11-06');
+    expect(groups.first.anniversaries.single.daysFromToday, 5);
+    expect(groups.last.date, '1996-11-08');
     expect(anniversary.targetDate, '1996-09-28');
   });
 
@@ -147,7 +148,7 @@ void main() {
       ],
       today: DateTime(2026, 2, 1),
     );
-    expect(groups.single.date, '2026-01-01');
+    expect(groups.map((group) => group.date), ['2026-01-01', '2020-01-01']);
   });
 
   test('每周重复纪念日在未来90天内的每个发生日都进入时间线', () {
@@ -163,13 +164,29 @@ void main() {
       ],
       today: DateTime(2026, 12, 2),
     );
-    expect(groups.length, 13);
-    expect(groups.last.date, '2026-12-02');
+    expect(groups.length, 14);
+    expect(groups.last.date, '2026-11-25');
     expect(groups.first.date, '2027-02-24');
     expect(
       groups.every((group) => group.anniversaries.single.item.id == 'weekly'),
       isTrue,
     );
+  });
+
+  test('有未来重复日时仍保留纪念日原始目标日', () {
+    final groups = const TimelineService().build(
+      days: const [],
+      anniversaries: const [
+        core.Anniversary(
+          id: 'annual',
+          name: '相识',
+          targetDate: '2025-12-01',
+          repeatUnit: core.AnniversaryRepeatUnit.YEAR,
+        ),
+      ],
+      today: DateTime(2026, 11, 1),
+    );
+    expect(groups.map((group) => group.date), ['2026-12-01', '2025-12-01']);
   });
 
   test('重复日与固定天数节点重合时只显示同一纪念日一次', () {
@@ -203,15 +220,17 @@ void main() {
       anniversaries: const [item],
       today: DateTime(2026, 4, 1),
     );
-    expect(first.single.date, '2026-04-11');
-    expect(first.single.anniversaries.single.milestoneDays, 100);
+    expect(first.first.date, '2026-04-11');
+    expect(first.first.anniversaries.single.milestoneDays, 100);
+    expect(first.last.date, '2026-01-01');
     final second = const TimelineService().build(
       days: const [],
       anniversaries: const [item],
       today: DateTime(2026, 5, 1),
     );
-    expect(second.single.date, '2026-07-20');
-    expect(second.single.anniversaries.single.milestoneDays, 200);
+    expect(second.first.date, '2026-07-20');
+    expect(second.first.anniversaries.single.milestoneDays, 200);
+    expect(second.last.date, '2026-01-01');
   });
 
   test('固定天数多选写入并从共享数据恢复', () async {
