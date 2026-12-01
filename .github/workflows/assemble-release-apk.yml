@@ -8,7 +8,15 @@ on:
       tag:
         description: Release 标签
         required: true
-        default: v0.1.11
+      version:
+        description: APK 版本，例如 0.1.12+14
+        required: true
+      expected_size:
+        description: 本地 APK 字节数
+        required: true
+      expected_sha256:
+        description: 本地 APK SHA-256
+        required: true
 
 permissions:
   contents: write
@@ -21,10 +29,21 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
-      EXPECTED_SIZE: '60181531'
-      EXPECTED_SHA256: 6fcd9e84ea2fee31ffd56d72d285d2e8bac0ba93d4e86f6c5e5d2e9dc428aa71
+      VERSION: ${{ inputs.version }}
+      EXPECTED_SIZE: ${{ inputs.expected_size }}
+      EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
 
     steps:
+      - name: 校验发布参数
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]
+          [[ "$TAG" == "v${VERSION%%+*}" ]]
+          [[ "$EXPECTED_SIZE" =~ ^[0-9]+$ ]]
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          name=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq .name)
+          [[ "$name" == *"$VERSION"* ]]
+
       - name: 下载 Release 分片
         run: |
           mkdir -p "$RUNNER_TEMP/parts"
@@ -44,19 +63,37 @@ jobs:
           test "$actual_sha" = "$EXPECTED_SHA256"
           echo "APK 校验通过：${actual_size} bytes，${actual_sha}"
 
-      - name: 清理失败占位和分片资产
+      - name: 清理失败的完整 APK 占位
         run: |
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' |
-            while IFS= read -r name; do
-              case "$name" in
-                app-release.apk|app-release.part-*|herapp-release-probe-*)
-                  gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes
-                  ;;
-              esac
-            done
+          state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | select(.name == "app-release.apk") | .state')
+          if [[ -n "$state" && "$state" != uploaded ]]; then
+            gh release delete-asset "$TAG" app-release.apk --repo "$GITHUB_REPOSITORY" --yes
+          fi
 
       - name: 上传完整 APK
-        run: gh release upload "$TAG" "$RUNNER_TEMP/app-release.apk" --repo "$GITHUB_REPOSITORY" --clobber
+        run: |
+          existing=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | select(.name == "app-release.apk") | [.state, .size, .digest] | @tsv')
+          if [[ -n "$existing" ]]; then
+            [[ "$existing" == $'uploaded\t'"$EXPECTED_SIZE"$'\tsha256:'"$EXPECTED_SHA256" ]]
+          else
+            gh release upload "$TAG" "$RUNNER_TEMP/app-release.apk" --repo "$GITHUB_REPOSITORY"
+          fi
+
+      - name: 核对远端 APK
+        run: |
+          asset=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | select(.name == "app-release.apk") | [.state, .size, .digest] | @tsv')
+          [[ "$asset" == $'uploaded\t'"$EXPECTED_SIZE"$'\tsha256:'"$EXPECTED_SHA256" ]]
+
+      - name: 清理分片资产
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[].name | select(startswith("app-release.part-"))' |
+            while IFS= read -r name; do
+              gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes
+            done
 
       - name: 发布 Release
         run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false

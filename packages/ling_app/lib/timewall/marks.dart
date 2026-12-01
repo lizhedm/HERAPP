@@ -32,19 +32,19 @@ class WeatherIcon extends StatelessWidget {
 
 /// 天气的中文名，用于无障碍提示与摘要行。
 String weatherLabel(core.WeatherType weather) => switch (weather) {
-      core.WeatherType.RAINBOW => '彩虹',
-      core.WeatherType.SUNNY => '晴',
-      core.WeatherType.PARTLY_CLOUDY => '多云',
-      core.WeatherType.CLOUDY => '阴',
-      core.WeatherType.WINDY => '大风',
-      core.WeatherType.LIGHT_RAIN => '小雨',
-      core.WeatherType.RAIN => '中雨',
-      core.WeatherType.HEAVY_RAIN => '大雨',
-      core.WeatherType.THUNDERSTORM => '雷阵雨',
-      core.WeatherType.SNOW => '雪',
-      core.WeatherType.FOG => '雾',
-      core.WeatherType.PENDING => '待评估',
-    };
+  core.WeatherType.RAINBOW => '彩虹',
+  core.WeatherType.SUNNY => '晴',
+  core.WeatherType.PARTLY_CLOUDY => '多云',
+  core.WeatherType.CLOUDY => '阴',
+  core.WeatherType.WINDY => '大风',
+  core.WeatherType.LIGHT_RAIN => '小雨',
+  core.WeatherType.RAIN => '中雨',
+  core.WeatherType.HEAVY_RAIN => '大雨',
+  core.WeatherType.THUNDERSTORM => '雷阵雨',
+  core.WeatherType.SNOW => '雪',
+  core.WeatherType.FOG => '雾',
+  core.WeatherType.PENDING => '待评估',
+};
 
 class _WeatherPainter extends CustomPainter {
   _WeatherPainter(this.weather, this.ink);
@@ -70,7 +70,11 @@ class _WeatherPainter extends CustomPainter {
         canvas.drawCircle(center, radius, paint);
         _rays(canvas, center, size.width * 0.42, size.width * 0.5, paint, 8);
       case core.WeatherType.PARTLY_CLOUDY:
-        canvas.drawCircle(Offset(size.width * 0.38, size.height * 0.34), radius * 0.7, paint);
+        canvas.drawCircle(
+          Offset(size.width * 0.38, size.height * 0.34),
+          radius * 0.7,
+          paint,
+        );
         _cloud(canvas, size, fill, 0.62);
       case core.WeatherType.CLOUDY:
         _cloud(canvas, size, fill, 0.5);
@@ -86,11 +90,16 @@ class _WeatherPainter extends CustomPainter {
       case core.WeatherType.RAIN:
       case core.WeatherType.HEAVY_RAIN:
         _cloud(canvas, size, fill, 0.36);
-        _drops(canvas, size, paint, weather == core.WeatherType.LIGHT_RAIN
-            ? 2
-            : weather == core.WeatherType.RAIN
-                ? 3
-                : 4);
+        _drops(
+          canvas,
+          size,
+          paint,
+          weather == core.WeatherType.LIGHT_RAIN
+              ? 2
+              : weather == core.WeatherType.RAIN
+              ? 3
+              : 4,
+        );
       case core.WeatherType.THUNDERSTORM:
         _cloud(canvas, size, fill, 0.32);
         final bolt = Path()
@@ -131,20 +140,42 @@ class _WeatherPainter extends CustomPainter {
           Offset(center.dx, center.dy + radius * 0.15),
           paint,
         );
-        canvas.drawCircle(Offset(center.dx, center.dy + radius * 0.5), size.width * 0.045, fill);
+        canvas.drawCircle(
+          Offset(center.dx, center.dy + radius * 0.5),
+          size.width * 0.045,
+          fill,
+        );
     }
   }
 
   void _cloud(Canvas canvas, Size size, Paint fill, double top) {
     final path = Path()
-      ..addOval(Rect.fromCircle(
-          center: Offset(size.width * 0.38, size.height * (top + 0.12)), radius: size.width * 0.16))
-      ..addOval(Rect.fromCircle(
-          center: Offset(size.width * 0.56, size.height * top), radius: size.width * 0.2))
-      ..addOval(Rect.fromCircle(
-          center: Offset(size.width * 0.72, size.height * (top + 0.14)), radius: size.width * 0.14))
-      ..addRect(Rect.fromLTWH(size.width * 0.26, size.height * (top + 0.14), size.width * 0.52,
-          size.height * 0.16));
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.38, size.height * (top + 0.12)),
+          radius: size.width * 0.16,
+        ),
+      )
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.56, size.height * top),
+          radius: size.width * 0.2,
+        ),
+      )
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.72, size.height * (top + 0.14)),
+          radius: size.width * 0.14,
+        ),
+      )
+      ..addRect(
+        Rect.fromLTWH(
+          size.width * 0.26,
+          size.height * (top + 0.14),
+          size.width * 0.52,
+          size.height * 0.16,
+        ),
+      );
     canvas.drawPath(path, fill);
   }
 
@@ -159,7 +190,14 @@ class _WeatherPainter extends CustomPainter {
     }
   }
 
-  void _rays(Canvas canvas, Offset center, double inner, double outer, Paint paint, int count) {
+  void _rays(
+    Canvas canvas,
+    Offset center,
+    double inner,
+    double outer,
+    Paint paint,
+    int count,
+  ) {
     for (var i = 0; i < count; i++) {
       final angle = i * 6.2832 / count;
       canvas.drawLine(
@@ -171,7 +209,8 @@ class _WeatherPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WeatherPainter old) => old.weather != weather || old.ink != ink;
+  bool shouldRepaint(_WeatherPainter old) =>
+      old.weather != weather || old.ink != ink;
 }
 
 /// 情绪色点。色相由情绪类型决定，待评估时不绘制（需求 4.6）。
@@ -239,16 +278,20 @@ enum MarkKind {
   final String label;
 
   IconData get icon => switch (this) {
-        MarkKind.highlight => Icons.star,
-        MarkKind.favorite => Icons.bookmark_border,
-        MarkKind.note => Icons.sticky_note_2_outlined,
-        MarkKind.stale => Icons.refresh,
-      };
+    MarkKind.highlight => Icons.star,
+    MarkKind.favorite => Icons.bookmark_border,
+    MarkKind.note => Icons.sticky_note_2_outlined,
+    MarkKind.stale => Icons.refresh,
+  };
 }
 
 /// 进入日详情的箭头按钮。与卡片主体分开，是进入日详情的唯一入口。
 class DetailArrow extends StatelessWidget {
-  const DetailArrow({super.key, required this.onPressed, required this.tooltip});
+  const DetailArrow({
+    super.key,
+    required this.onPressed,
+    required this.tooltip,
+  });
 
   final VoidCallback onPressed;
   final String tooltip;
@@ -260,15 +303,27 @@ class DetailArrow extends StatelessWidget {
       message: tooltip,
       child: Material(
         key: const ValueKey('detail-arrow'),
-        color: palette.surface.withValues(alpha: 0.82),
-        shape: const CircleBorder(),
+        color: Colors.transparent,
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: const SizedBox(
-            width: 36,
-            height: 36,
-            child: Icon(Icons.arrow_forward, size: 16),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: Container(
+                key: const ValueKey('detail-arrow-disc'),
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: palette.surface.withValues(alpha: .82),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: palette.outlineVariant, width: .8),
+                ),
+                child: const Icon(Icons.arrow_forward, size: 15),
+              ),
+            ),
           ),
         ),
       ),

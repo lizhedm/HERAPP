@@ -17,6 +17,9 @@ void main() {
     expect(release.newerThan('0.1.1+3'), isFalse);
     expect(release.newerThan('0.1.1+4'), isFalse);
     expect(release.newerThan('0.2.0+1'), isFalse);
+    const next = AppRelease('0.1.12+14', 'https://example.test/app.apk');
+    expect(next.newerThan('0.1.10+12'), isTrue);
+    expect(next.newerThan('0.1.11+13'), isTrue);
   });
 
   testWidgets('关于页用安装包版本检查更新，而不是固定的版本号', (tester) async {

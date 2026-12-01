@@ -72,9 +72,12 @@ def parse_day_file(path: Path, stamp: tuple[int, int], mtime: float) -> DayEntry
     if not isinstance(file_hash, str) or not HASH_RE.match(file_hash):
         raise ValueError("fileHash 不是 64 位小写十六进制")
     count = sum(1 for m in messages if isinstance(m, dict) and m.get("type") not in NON_COUNTED_TYPES)
-    stats = body.get("stats") if isinstance(body.get("stats"), dict) else {}
-    counts = stats.get("countBySide") if isinstance(stats.get("countBySide"), dict) else {}
-    chars = stats.get("charsBySide") if isinstance(stats.get("charsBySide"), dict) else {}
+    raw_stats = body.get("stats")
+    stats = raw_stats if isinstance(raw_stats, dict) else {}
+    raw_counts = stats.get("countBySide")
+    counts = raw_counts if isinstance(raw_counts, dict) else {}
+    raw_chars = stats.get("charsBySide")
+    chars = raw_chars if isinstance(raw_chars, dict) else {}
     values = {
         "messageCount": stats.get("messageCount", count),
         "charCount": stats.get("charCount"),
@@ -94,7 +97,11 @@ def parse_day_file(path: Path, stamp: tuple[int, int], mtime: float) -> DayEntry
         message_count=count,
         updated_at=updated_at,
         stamp=stamp,
-        interaction={key: value for key, value in values.items() if isinstance(value, int) and not isinstance(value, bool)},
+        interaction={
+            key: value
+            for key, value in values.items()
+            if isinstance(value, int) and not isinstance(value, bool)
+        },
     )
 
 

@@ -8,8 +8,8 @@ import 'marks.dart';
 import '../memory/timeline_page.dart' show anniversaryColor;
 import 'time_wall_data.dart';
 
-/// 卡片宽高比 3:4（需求 4.6）。
-const double kDayCardAspectRatio = 3 / 4;
+/// 为 120 字总结保留完整排版空间的卡片宽高比。
+const double kDayCardAspectRatio = 1 / 1.62;
 
 /// 月视图里一张日卡片的可观察状态，供测试断言。
 enum DayCardFace { cover, summary, unsynced, quiet, today }
@@ -68,14 +68,20 @@ class DayCard extends StatelessWidget {
     return AspectRatio(
       aspectRatio: kDayCardAspectRatio,
       child: Opacity(
-        opacity: quiet ? 0.4 : 1,
+        opacity: quiet
+            ? 0.4
+            : face == DayCardFace.unsynced
+            ? .7
+            : 1,
         child: _card(context, palette, face),
       ),
     );
   }
 
   Widget _card(BuildContext context, LingPalette palette, DayCardFace face) {
-    final radius = BorderRadius.circular(palette.cardRadius);
+    final radius = BorderRadius.circular(
+      palette.cardRadius * (palette.isFrostedGlass ? 1.05 : .72),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
@@ -85,7 +91,9 @@ class DayCard extends StatelessWidget {
       ),
       child: Material(
         key: ValueKey('day-card-${record.date}-${face.name}'),
-        color: palette.surface,
+        color: face == DayCardFace.unsynced
+            ? palette.surfaceContainerLow
+            : palette.surface,
         elevation: 0,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
@@ -105,12 +113,12 @@ class DayCard extends StatelessWidget {
                   children: [
                     Positioned.fill(child: _body(context, palette, face)),
                     if (face != DayCardFace.quiet)
-                      Positioned(top: 8, right: 8, child: _marks(context)),
+                      Positioned(left: 7, bottom: 7, child: _marks(context)),
                     if (anniversaries.isNotEmpty)
                       Positioned(
-                        left: 5,
-                        right: 37,
-                        bottom: 5,
+                        left: 7,
+                        right: 40,
+                        bottom: 28,
                         child: _anniversaryTags(),
                       ),
                   ],
@@ -119,13 +127,25 @@ class DayCard extends StatelessWidget {
             ),
             // 箭头叠在卡片主体之上，点击只进入日详情，不切换卡片状态。
             Positioned(
-              right: 4,
-              bottom: 4,
+              right: 0,
+              bottom: 0,
               child: DetailArrow(
                 tooltip: '进入 ${record.date} 日详情',
                 onPressed: onOpen,
               ),
             ),
+            if (face == DayCardFace.unsynced)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    key: const ValueKey('unsynced-outline'),
+                    painter: _DashedCardOutline(
+                      color: palette.outlineVariant,
+                      radius: radius.topLeft.x,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -134,13 +154,11 @@ class DayCard extends StatelessWidget {
 
   BorderSide _border(LingPalette palette, DayCardFace face) {
     if (highlighted) return BorderSide(color: palette.primary, width: 2.2);
-    if (face == DayCardFace.quiet) return BorderSide.none;
-    if (face == DayCardFace.unsynced) {
-      return BorderSide(
-        color: palette.outlineVariant,
-        style: BorderStyle.solid,
-      );
+    if (face == DayCardFace.today) {
+      return BorderSide(color: palette.onSurface, width: 1.6);
     }
+    if (face == DayCardFace.quiet) return BorderSide.none;
+    if (face == DayCardFace.unsynced) return BorderSide.none;
     return BorderSide(color: palette.outline);
   }
 
@@ -155,50 +173,71 @@ class DayCard extends StatelessWidget {
   }
 
   Widget _today(LingPalette palette) => Padding(
-    padding: const EdgeInsets.all(12),
+    padding: const EdgeInsets.fromLTRB(10, 9, 10, 40),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${record.day}', style: _number(palette, 23)),
-        const SizedBox(height: 5),
-        Text(
-          '今天',
-          style: TextStyle(color: palette.primary, fontWeight: FontWeight.w700),
+        Row(
+          children: [
+            Text('${record.day}日', style: _number(palette, 15)),
+            const SizedBox(width: 6),
+            Container(
+              key: const ValueKey('today-badge'),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+              decoration: BoxDecoration(
+                color: palette.primaryContainer,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                '今天',
+                style: TextStyle(
+                  color: palette.onPrimaryContainer,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const Spacer(),
+            if (record.hasNote) const Icon(Icons.notes, size: 16),
+          ],
         ),
-        const Spacer(),
-        Text('进行中', style: _dim(palette, 12)),
-        if (record.hasNote) const Icon(Icons.notes, size: 16),
+        const SizedBox(height: 16),
+        Text('今天正在进行中', style: _dim(palette, 12)),
       ],
     ),
   );
 
   Widget _anniversaryTags() {
     final visible = anniversaries.take(3).toList();
-    return Wrap(
-      spacing: 3,
-      runSpacing: 3,
+    return Row(
+      key: const ValueKey('anniversary-tags'),
       children: [
         for (final item in visible)
-          Container(
-            constraints: const BoxConstraints(maxWidth: 80),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            color: anniversaryColor(
-              item,
-              allAnniversaries,
-            ).withValues(alpha: .18),
-            child: Text(
-              switch (const core.AnniversaryService().milestoneOn(
-                item,
-                DateTime.parse(record.date),
-              )) {
-                final int days => '${item.name} · $days天',
-                null => item.name,
-              },
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 9,
-                color: anniversaryColor(item, allAnniversaries),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 3),
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 80),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                color: anniversaryColor(
+                  item,
+                  allAnniversaries,
+                ).withValues(alpha: .18),
+                child: Text(
+                  switch (const core.AnniversaryService().milestoneOn(
+                    item,
+                    DateTime.parse(record.date),
+                  )) {
+                    final int days => '${item.name} · $days天',
+                    null => item.name,
+                  },
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: anniversaryColor(item, allAnniversaries),
+                  ),
+                ),
               ),
             ),
           ),
@@ -216,7 +255,8 @@ class DayCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text('${record.day}', style: _number(palette, 32)),
           const SizedBox(height: 4),
@@ -253,7 +293,6 @@ class DayCard extends StatelessWidget {
 
   Widget _cover(BuildContext context, LingPalette palette) {
     final weather = record.weather(const core.WeatherService());
-    final score = record.weatherScore();
     final family = record.emotionType == null
         ? null
         : core.EmotionService.tintOf(
@@ -263,66 +302,111 @@ class DayCard extends StatelessWidget {
           ).family;
     final showVeil =
         core.EmotionService.isColored(record.status) && family != null;
+    final artInset = palette.theme == core.Theme.PAPER_CALENDAR ? 5.0 : 0.0;
     return Stack(
       key: const ValueKey('cover-face'),
       fit: StackFit.expand,
       children: [
-        _coverArt(palette),
-        if (showVeil)
-          ColoredBox(
-            key: const ValueKey('emotion-veil'),
-            color: palette
-                .emotionColor(family)
-                .withValues(alpha: palette.emotionVeil),
+        Padding(
+          padding: EdgeInsets.all(artInset),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(palette.cardRadius * .4),
+            child: _coverArt(palette, family),
           ),
-        Positioned(
-          top: 8,
-          right: 44,
-          child: family == null
-              ? const SizedBox.shrink()
-              : EmotionDot(family: family),
         ),
-        Positioned(
-          left: 8,
-          right: 44,
-          bottom: anniversaries.isEmpty ? 8 : 42,
-          child: Container(
-            key: const ValueKey('cover-info-bar'),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            decoration: BoxDecoration(
-              color: palette.scrim,
-              borderRadius: BorderRadius.circular(
-                palette.chipRadius.clamp(0, 8),
+        if (showVeil)
+          Padding(
+            padding: EdgeInsets.all(artInset),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(palette.cardRadius * .4),
+              child: ColoredBox(
+                key: const ValueKey('emotion-veil'),
+                color: palette
+                    .emotionColor(family)
+                    .withValues(alpha: palette.emotionVeil),
               ),
             ),
-            child: Row(
-              children: [
-                Text(
-                  '${record.day}',
-                  style: _number(palette, 16, color: Colors.white),
+          ),
+        Positioned(
+          top: 7,
+          left: 8,
+          right: 8,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                key: const ValueKey('cover-date-chip'),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                decoration: BoxDecoration(
+                  color: palette.surface.withValues(alpha: .9),
+                  borderRadius: BorderRadius.circular(4),
                 ),
-                const SizedBox(width: 6),
-                WeatherIcon(weather, size: 15),
-                const SizedBox(width: 4),
-                Text(
-                  scoreText(score),
-                  key: const ValueKey('weather-score'),
-                  style: _number(palette, 13, color: Colors.white),
+                child: Text('${record.day}', style: _number(palette, 13)),
+              ),
+              const Spacer(),
+              Container(
+                key: const ValueKey('cover-weather-chip'),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                decoration: BoxDecoration(
+                  color: palette.surface.withValues(alpha: .9),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-              ],
-            ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    WeatherIcon(weather, size: 14),
+                    if (family != null) ...[
+                      const SizedBox(width: 4),
+                      EmotionDot(family: family, size: 8),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _coverArt(LingPalette palette) {
+  Widget _coverArt(LingPalette palette, core.EmotionColorFamily? family) {
     final bytes = record.coverBytes;
     if (bytes == null) {
+      final base = record.evaluated
+          ? palette.emotionColor(family)
+          : palette.surfaceContainerLow;
       return Container(
         key: const ValueKey('cover-placeholder'),
-        color: palette.surfaceContainerLow,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              base.withValues(alpha: .55),
+              base,
+              base.withValues(alpha: .78),
+            ],
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CustomPaint(
+              key: const ValueKey('cover-texture'),
+              painter: _CoverTexturePainter(
+                color: record.evaluated
+                    ? Colors.white.withValues(alpha: palette.coverTexture * .1)
+                    : palette.outlineVariant.withValues(alpha: .15),
+              ),
+            ),
+            CustomPaint(
+              key: const ValueKey('cover-placeholder-guide'),
+              painter: _CoverGuidePainter(
+                color: Colors.white.withValues(alpha: .26),
+              ),
+            ),
+          ],
+        ),
       );
     }
     return Image.memory(
@@ -352,7 +436,7 @@ class DayCard extends StatelessWidget {
         : summary;
     return Padding(
       key: const ValueKey('summary-face'),
-      padding: EdgeInsets.fromLTRB(10, 10, 10, anniversaries.isEmpty ? 40 : 62),
+      padding: EdgeInsets.fromLTRB(9, 4, 9, anniversaries.isEmpty ? 44 : 46),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -364,9 +448,32 @@ class DayCard extends StatelessWidget {
               const SizedBox(width: 4),
               if (family != null) EmotionDot(family: family, size: 9),
               const Spacer(),
+              if (record.evaluated && !record.hidden && !empty)
+                Container(
+                  key: const ValueKey('summary-source'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: record.summaryEdited
+                        ? palette.primaryContainer
+                        : palette.surfaceContainer,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                  child: Text(
+                    record.summaryEdited ? '已编辑' : 'AI',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      color: record.summaryEdited
+                          ? palette.onPrimaryContainer
+                          : palette.onSurfaceVariant,
+                    ),
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 0),
           Expanded(
             child: Text(
               text,
@@ -418,4 +525,89 @@ class DayCard extends StatelessWidget {
 
   TextStyle _dim(LingPalette palette, double size) =>
       TextStyle(fontSize: size, color: palette.onSurfaceVariant);
+}
+
+class _DashedCardOutline extends CustomPainter {
+  const _DashedCardOutline({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(1, 1, size.width - 2, size.height - 2),
+          Radius.circular(radius),
+        ),
+      );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (final metric in path.computeMetrics()) {
+      for (var start = 0.0; start < metric.length; start += 7) {
+        final end = start + 4 < metric.length ? start + 4 : metric.length;
+        canvas.drawPath(metric.extractPath(start, end), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedCardOutline oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
+}
+
+class _CoverTexturePainter extends CustomPainter {
+  const _CoverTexturePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.2;
+    for (var x = -size.height; x < size.width; x += 22) {
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x + size.height, size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CoverTexturePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _CoverGuidePainter extends CustomPainter {
+  const _CoverGuidePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset.zero, Offset(size.width, size.height), line);
+    canvas.drawLine(Offset(size.width, 0), Offset(0, size.height), line);
+    const inset = 5.0;
+    const tick = 9.0;
+    for (final x in [inset, size.width - inset]) {
+      for (final y in [inset, size.height - inset]) {
+        final dx = x == inset ? tick : -tick;
+        final dy = y == inset ? tick : -tick;
+        canvas.drawLine(Offset(x, y), Offset(x + dx, y), line);
+        canvas.drawLine(Offset(x, y), Offset(x, y + dy), line);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CoverGuidePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

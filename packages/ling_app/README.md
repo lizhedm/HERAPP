@@ -43,7 +43,7 @@ adb shell am start -n app.lingling.ling_app/.MainActivity
 
 1. 安装 `build/app/outputs/flutter-apk/app-release.apk`。若同一设备已安装调试包，因签名不同无法覆盖安装；卸载调试包会清除本机缓存、配置和待回写数据，请先确认没有未同步的修改。
 2. 首次启动点「配置后端」，填入手机能访问的 HTTPS 后端地址和访问令牌。发布包不内置连接信息，也不接受 HTTP。连接信息保存在 Android 本机加密存储中，可在设置页修改。
-3. 发布包不使用客户端内置调试密码。后端应先用 `ops/set_password.py` 设置独立的访问门禁和内容门禁密码。版本检查需要后端设置 `LINGLING_APP_VERSION`、`LINGLING_APP_DOWNLOAD_URL`、`LINGLING_APP_SIZE_BYTES` 和 `LINGLING_APP_RELEASE_NOTES`，详见 [后端配置](../../docs/config-reference.md)。
+3. 发布包不使用客户端内置调试密码。后端应先用 `ops/set_password.py` 设置独立的访问门禁和内容门禁密码。版本检查配置及每次发布的验收步骤见 [Android 发布流程](../../docs/android-release.md)。
 
 重新打包时，沿用同一发布签名，并递增 `pubspec.yaml` 中的构建号以支持覆盖升级。通过本机的 `android/key.properties` 指定 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`；签名密钥和密码文件均不能提交到 Git。不要把访问令牌通过 `--dart-define` 打入发布包，也不要在同一工作区并行运行 Flutter 测试与 APK 构建。
 

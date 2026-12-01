@@ -23,7 +23,7 @@ class YearView extends StatelessWidget {
     final palette = LingTheme.of(context).palette;
     return Column(
       children: [
-        const LingAppBarLarge(title: '时间墙'),
+        const LingAppBarLarge(title: '时间墙', subtitle: '按年倒序 · 点年份进入月份选择'),
         Expanded(
           child: years.isEmpty
               ? YearEmptyState(onOpenSettings: onOpenSettings)
@@ -207,6 +207,8 @@ class MonthPickerPage extends StatelessWidget {
     required this.year,
     required this.months,
     this.today,
+    this.onPreviousYear,
+    this.onNextYear,
     required this.onOpenMonth,
     required this.onBack,
   });
@@ -214,6 +216,8 @@ class MonthPickerPage extends StatelessWidget {
   final int year;
   final List<MonthCell> months;
   final DateTime? today;
+  final VoidCallback? onPreviousYear;
+  final VoidCallback? onNextYear;
   final ValueChanged<int> onOpenMonth;
   final VoidCallback onBack;
 
@@ -224,7 +228,21 @@ class MonthPickerPage extends StatelessWidget {
     return Column(
       key: const ValueKey('month-picker'),
       children: [
-        _PageHeader(title: '选择月份', subtitle: '$year 年', onBack: onBack),
+        Container(
+          key: const ValueKey('picker-year-nav'),
+          decoration: BoxDecoration(
+            color: palette.surfaceContainerLow,
+            border: Border(bottom: BorderSide(color: palette.outlineVariant)),
+          ),
+          child: LingPeriodNav(
+            label: '$year 年',
+            subtitle:
+                '有记录 ${months.where((cell) => cell.hasRecords).length} 个月 · 共 ${months.fold<int>(0, (total, cell) => total + cell.recordedDays)} 天',
+            onPrevious: onPreviousYear,
+            onNext: onNextYear,
+          ),
+        ),
+        _PageHeader(title: '选择月份', subtitle: '点击有记录的月份进入月视图', onBack: onBack),
         Expanded(
           child: GridView.builder(
             key: const ValueKey('month-grid'),
@@ -370,48 +388,48 @@ class _DashedOutline extends CustomPainter {
 }
 
 class _PageHeader extends StatelessWidget {
-  const _PageHeader({
-    required this.title,
-    required this.subtitle,
-    required this.onBack,
-  });
+  const _PageHeader({required this.title, this.subtitle, required this.onBack});
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 18, 10),
+      padding: const EdgeInsets.fromLTRB(12, 4, 18, 4),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: Theme.of(context).dividerColor),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
+          IconButton(
+            key: const ValueKey('back'),
+            tooltip: '返回',
+            onPressed: onBack,
+            icon: const Icon(Icons.arrow_back),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconButton(
-                key: const ValueKey('back'),
-                tooltip: '返回',
-                onPressed: onBack,
-                icon: const Icon(Icons.arrow_back),
-              ),
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 23,
+                  fontSize: 19,
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: LingTheme.of(context).palette.onSurfaceVariant,
+                  ),
+                ),
             ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
           ),
         ],
       ),

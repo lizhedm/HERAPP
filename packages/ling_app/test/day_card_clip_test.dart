@@ -35,7 +35,7 @@ void main() {
       expect(card.clipBehavior, Clip.antiAlias);
       expect(
         (card.shape! as RoundedRectangleBorder).borderRadius,
-        BorderRadius.circular(paperCalendar.cardRadius),
+        BorderRadius.circular(paperCalendar.cardRadius * .72),
       );
     }
 

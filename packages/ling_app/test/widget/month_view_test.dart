@@ -115,7 +115,7 @@ void main() {
         of: find.byKey(const ValueKey('month-summary')),
         matching: find.byKey(const ValueKey('weather-PENDING')),
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
   });
 
@@ -163,14 +163,14 @@ void main() {
     expect(
       find.descendant(
         of: cover,
-        matching: find.byKey(const ValueKey('cover-info-bar')),
+        matching: find.byKey(const ValueKey('cover-date-chip')),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: cover,
-        matching: find.byKey(const ValueKey('weather-score')),
+        matching: find.byKey(const ValueKey('cover-weather-chip')),
       ),
       findsOneWidget,
     );

@@ -226,16 +226,30 @@ class TimeWallState extends State<TimeWall> {
         onOpenYear: (year) => _push(TimeWallRoute.monthPicker(year)),
         onOpenSettings: widget.onOpenSettings ?? () {},
       ),
-      TimeWallLevel.monthPicker => MonthPickerPage(
-        year: route.year!,
-        months: _aggregator.monthsOf(route.year!, _days),
-        today: DateTime.now(),
-        onOpenMonth: (month) => _push(TimeWallRoute.month(route.year, month)),
-        onBack: _pop,
-      ),
+      TimeWallLevel.monthPicker => _monthPicker(route.year!),
       TimeWallLevel.month => _month(route.year!, route.month!),
       TimeWallLevel.day => _day(route.date!),
     };
+  }
+
+  Widget _monthPicker(int year) {
+    final years = _aggregator.years(_days).map((item) => item.year).toList()
+      ..sort();
+    final index = years.indexOf(year);
+    void selectYear(int selected) => setState(() {
+      _stack[_stack.length - 1] = TimeWallRoute.monthPicker(selected);
+    });
+    return MonthPickerPage(
+      year: year,
+      months: _aggregator.monthsOf(year, _days),
+      today: DateTime.now(),
+      onPreviousYear: index > 0 ? () => selectYear(years[index - 1]) : null,
+      onNextYear: index >= 0 && index < years.length - 1
+          ? () => selectYear(years[index + 1])
+          : null,
+      onOpenMonth: (month) => _push(TimeWallRoute.month(year, month)),
+      onBack: _pop,
+    );
   }
 
   List<DayRecord> get _days => [

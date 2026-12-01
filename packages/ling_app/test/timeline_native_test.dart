@@ -541,6 +541,10 @@ void main() {
       150,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(
+      find.byKey(ValueKey('month-cell-${today.month}')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('month-cell-${today.month}')));
     expect(opened, today.month);
   });
