@@ -1,8 +1,9 @@
 /* ===========================================================
-   C 组 · 日卡片（9 屏）
+   C 组 · 日卡片（10 屏）
    C1 封面态 · C2 一句话总结态 · C3 评估缺失降级 · C4 未同步日
    C5 长按动作面板 · C6 编辑总结 · C7 编辑备注 · C8 当日无消息
    C9 聊天记录不可见（总结态显示「内容已隐藏」，长按只剩收藏）
+   C10 当天卡片（今天进行中，仅收藏与备注可用）
    ---------------------------------------------------------------
    V1.1 把卡片从<b>三态</b>改成<b>两态</b>：封面态 ⇄ 一句话总结态，
    原先居中的「日期数字态」整个取消了。这不只是少一屏 ——
@@ -312,6 +313,51 @@ reg({
         <span><b class="cr-k">未同步</b>服务端有 · 本地无 · 显示「未同步」</span>
         <span><b class="cr-k">已写入</b>有总结或备注 · 恢复全不透明</span>
       </div>`
+    });
+  }
+});
+
+reg({
+  sid:'C10', title:'日卡片 · 当天进行中', nav:'wall', group:G_C,
+  note:'月视图中「今天」这张卡。今天还没结束，所以不展示总结、天气评分、情绪、互动统计与对话流——任何「一天」的结论此刻都立不住。可用操作仅收藏与备注，其余在长按面板里置灰。跨入次日并完成同步与评估后，该卡片转为普通日卡片、按两态正常展示。',
+  build(ctx){
+    const today = { day:1, date:'2026-12-01', dateLabel:'12月1日', note:true, annv:['恋爱三周年'] };
+    return periodNav({ label:'2026 年 12 月', sub:`${wxIcon('PARTLY_CLOUDY', { size:13 })} 多云 · 均分 80 · 亲密度 78` })
+      + `<div class="content flush tight">
+        <div class="daywall-demo">
+          ${todayCard(today)}
+          <div class="daycard is-yesterday" data-day="30" title="11月30日 · 昨天">
+            <div class="dc-body"><span class="dc-big num">30</span><span class="dc-flag">昨天</span></div>
+            ${cardGo({ day:30, date:'11月30日' }, true)}
+          </div>
+        </div>
+        <div class="card flat" style="margin:12px 16px 0">
+          <h3 class="sec-ttl">当天卡片可用操作</h3>
+          <div class="ops">
+            <div class="ops-avail">
+              <b>可用</b>
+              <span class="op">${ic('mark', { size:13 })} 收藏 / 取消收藏</span>
+              <span class="op">${ic('note', { size:13 })} 添加备注</span>
+            </div>
+            <div class="ops-off">
+              <b>置灰</b>
+              <span class="op">编辑总结</span><span class="op">重新评估</span>
+              <span class="op">互动统计</span><span class="op">对话流</span>
+            </div>
+          </div>
+          <p class="hint">「今天」按设备本地日期判定。跨入次日并完成同步与评估后，该卡片转为普通日卡片、按两态正常展示。置灰项只影响操作入口，不影响卡片上的纪念日标签与备注图标。</p>
+        </div>
+      </div>`;
+  },
+  overlay(ctx){
+    return sheet(ctx, {
+      anchor:'.st-TODAY', place:'card',
+      title:'12 月 1 日 · 今天',
+      sub:'今天进行中 · 仅收藏与备注可用',
+      rows:[
+        { icon:'mark', label:'收藏这一天', sub:'写入 DayCardUserData.favorite' },
+        { icon:'note', label:'添加备注', sub:'上限 200 字 · 非空时卡片显示备注标记', go:true }
+      ]
     });
   }
 });

@@ -70,7 +70,17 @@ void main() {
     );
 
     // 右下角箭头进入日详情，不改变卡片状态。
-    await tester.tap(find.byKey(const ValueKey('detail-arrow')).last);
+    await tester.drag(
+      find.byKey(const ValueKey('day-grid')),
+      const Offset(0, -180),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('day-card-2026-03-02-cover')),
+        matching: find.byKey(const ValueKey('detail-arrow')),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('day-detail-2026-03-02')), findsOneWidget);
 
@@ -225,6 +235,20 @@ void main() {
     ];
     await pumpWall(tester, days, route: const TimeWallRoute.month(2026, 3));
 
+    expect(find.byKey(const ValueKey('unsynced-summary')), findsOneWidget);
+    expect(find.text('已编辑'), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('day-card-2026-03-04-unsynced')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.drag(
+      find.byKey(const ValueKey('day-grid')),
+      const Offset(0, -260),
+    );
+    await tester.pumpAndSettle();
+
     expect(
       find.byKey(const ValueKey('day-card-2026-03-04-unsynced')),
       findsOneWidget,
@@ -237,12 +261,14 @@ void main() {
       findsOneWidget,
     );
 
-    expect(find.byKey(const ValueKey('unsynced-summary')), findsOneWidget);
-    expect(find.text('已编辑'), findsNothing);
-
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('day-card-2026-03-06-quiet')),
+      -200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.drag(
       find.byKey(const ValueKey('day-grid')),
-      const Offset(0, -800),
+      const Offset(0, 800),
     );
     await tester.pumpAndSettle();
     expect(
@@ -258,7 +284,17 @@ void main() {
     );
 
     // 无消息日的箭头仍进入日详情。
-    await tester.tap(find.byKey(const ValueKey('detail-arrow')));
+    await tester.drag(
+      find.byKey(const ValueKey('day-grid')),
+      const Offset(0, -180),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('day-card-2026-03-06-quiet')),
+        matching: find.byKey(const ValueKey('detail-arrow')),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('day-detail-2026-03-06')), findsOneWidget);
   });

@@ -4,7 +4,7 @@
 每条需求验收标准至少对应一条用例，每条用例对应一个可定位的测试标识。
 `tests/validate.py` 在 CI 中强制这两条性质，覆盖缺口会阻断合并。
 
-需求验收标准 70 条，用例 180 条，测试标识 180 个。
+需求验收标准 71 条，用例 181 条，测试标识 181 个。
 
 ## 需求 → 用例 → 屏幕 → 测试
 
@@ -207,6 +207,7 @@
 | REQ-16-68 | SYS-C-011 | P0 | widget | C10, C5 | 当天卡片可用操作与置灰项 | `packages/ling_app/test/widget/today_card_test.dart::当天卡片可用操作` |
 | REQ-16-69 | SYS-B-017 | P1 | widget | B6 | 月视图正序倒序切换 | `packages/ling_app/test/widget/month_sort_test.dart::月视图正序倒序切换` |
 | REQ-16-70 | SYS-G-009 | P1 | widget | G9, G8 | 选择日期弹窗切换公历农历 | `packages/ling_app/test/widget/anniversary_form_test.dart::选择日期弹窗公历农历切换` |
+| REQ-16-71 | SYS-G-010 | P1 | widget | G10, G6 | 纪念日管理增删改查并联动时间线 | `packages/ling_app/test/widget/anniversary_manage_test.dart::纪念日管理增删改查并联动时间线` |
 
 ## 屏幕 → 用例
 
@@ -274,10 +275,11 @@
 | G3 | SYS-G-002, SYS-RULE-021 |
 | G4 | SYS-G-005 |
 | G5 | SYS-H-015 |
-| G6 | SYS-G-006, SYS-G-008 |
+| G6 | SYS-G-006, SYS-G-008, SYS-G-010 |
 | G7 | SYS-G-007 |
 | G8 | SYS-G-008, SYS-G-009 |
 | G9 | SYS-G-009 |
+| G10 | SYS-G-010 |
 | H1 | SYS-A-010, SYS-A-017, SYS-A-019, SYS-A-020, SYS-F-013, SYS-H-001, SYS-H-002, SYS-H-010, SYS-H-012, SYS-RULE-053 |
 | H2 | SYS-COVER-001, SYS-H-003, SYS-H-004, SYS-H-006 |
 | H3 | SYS-A-018, SYS-B-008, SYS-H-005, SYS-H-006 |
@@ -292,7 +294,7 @@
 
 | 层 | 用例数 | P0 | P1 | P2 |
 | --- | --- | --- | --- | --- |
-| widget | 76 | 41 | 25 | 10 |
+| widget | 77 | 41 | 26 | 10 |
 | integration | 42 | 33 | 9 | 0 |
 | rule | 25 | 23 | 2 | 0 |
 | backend | 22 | 17 | 5 | 0 |
@@ -301,4 +303,4 @@
 | dao | 4 | 4 | 0 | 0 |
 | contract | 1 | 1 | 0 | 0 |
 | golden | 1 | 1 | 0 | 0 |
-| **合计** | **180** | **124** | **46** | **10** |
+| **合计** | **181** | **124** | **47** | **10** |

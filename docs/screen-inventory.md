@@ -1,4 +1,4 @@
-# 屏幕清单（75 屏）
+# 屏幕清单（76 屏）
 
 来源：`LingLing-design-preview/scripts/screens-{a..h}.js`；测试列取自 `tests/registry/*.json`。
 本文件用于分批实现与进度勾选。
@@ -8,14 +8,14 @@
 - 每个批次的 agent 只勾自己批次的行；状态列写 `未开始 / 进行中 / 截图通过 / 存疑`。
 - `现有实现` 是功能骨架的参考位置，**以设计稿视觉为准重做**，不要照抄现有布局数值。
 - 清单里没有的编号（D7、C0）在设计稿中不存在，不要补造；D7 已拆为 D7a / D7b。
-- 新增需求补入的 B5 / B6 / C10 / G6 / G7 / G8 / G9 目前只存在于低保真线框图与 `tests/registry`，高保真设计稿（`LingLing-design-preview/`）尚未补图，实现时以线框图结构为准。
+- 新增需求补入的 B5 / B6 / C10 / G6 / G7 / G8 / G9 / G10 目前只存在于低保真线框图与 `tests/registry`，高保真设计稿（`LingLing-design-preview/`）尚未补图，实现时以线框图结构为准。
 
 ## 编号口径（已统一）
 
-- 设计稿、低保真线框图、`tests/registry` 现使用同一套屏幕编号：A1–A10、B0–B6、C1–C10、D1 / D1a / D1b、D2–D6、D7a / D7b、D8 / D9、E1–E4、F1–F14、G1–G9、H1–H9。
+- 设计稿、低保真线框图、`tests/registry` 现使用同一套屏幕编号：A1–A10、B0–B6、C1–C10、D1 / D1a / D1b、D2–D6、D7a / D7b、D8 / D9、E1–E4、F1–F14、G1–G10、H1–H9。
 - H 组统一为 9 屏：H1 设置首页、H2 主题、H3 显示偏好、H4 隐私、H5 封面与天气规则、H6 关于、H7 失败日期、H8 内容密码校验、H9 聊天记录可见性。
 - 原设计稿多出的 C9（日卡片·聊天记录不可见）与 G5（回忆·聊天记录不可见）已补入低保真线框图与测试注册表：C9 由 `day_detail_hidden_test.dart`（SYS-H-014）覆盖，G5 由 `content_visibility_scope_test.dart`（SYS-H-015）覆盖。
-- 全量屏数 75，与 `tests/validate.py` 的「屏幕覆盖 75 / 75」一致。
+- 全量屏数 76，与 `tests/validate.py` 的「屏幕覆盖 76 / 76」一致。
 
 ## 批次总览
 
@@ -30,7 +30,7 @@
 | P7 | E1–E4 趋势 | 4 |
 | P8 | F1–F7 喜好 | 7 |
 | P9 | F8–F14 礼物 | 7 |
-| P10 | G1–G9 回忆 | 9 |
+| P10 | G1–G10 回忆 | 10 |
 | P11 | H1–H9 设置 | 9 |
 
 ## 明细
@@ -103,6 +103,7 @@
 | P10 | G7 | 回忆 · 时间线空状态 | 回忆 | 带底部导航 | `lib/memory/memory_page.dart` | `memory_timeline_test.dart` | 未开始 |
 | P10 | G8 | 新增 / 编辑纪念日 | 回忆 | 带底部导航 · 表单页 | `lib/memory/memory_page.dart` | `anniversary_form_test.dart` | 未开始 |
 | P10 | G9 | 选择日期 · 公历 / 农历 | 回忆 | 带底部导航 · 模态弹窗 | `lib/memory/memory_page.dart` | `anniversary_form_test.dart` | 未开始 |
+| P10 | G10 | 纪念日管理 | 回忆 | 带返回 · 列表页 | `lib/memory/memory_page.dart` | `anniversary_manage_test.dart` | 未开始 |
 | P11 | H1 | 设置首页 | 设置 | 带底部导航 | `lib/settings/settings_page.dart`, `lib/settings/visibility.dart` | `background_sync_test.dart`、`content_visibility_test.dart`、`failed_dates_test.dart` 等 10 个 | 存疑 |
 | P11 | H2 | 主题选择 | 设置 | 带底部导航 | `lib/settings/settings_page.dart`, `lib/settings/visibility.dart` | `cover_overlay_test.dart`、`theme_golden_test.dart`、`theme_test.dart` 等 4 个 | 存疑 |
 | P11 | H3 | 显示偏好 | 设置 | 带底部导航 | `lib/settings/settings_page.dart`, `lib/settings/visibility.dart` | `card_state_test.dart`、`display_preference_test.dart`、`user_preference_dao_test.dart` 等 4 个 | 存疑 |

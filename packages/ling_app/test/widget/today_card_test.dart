@@ -3,6 +3,10 @@
 // 实现一条用例时删除该条的 skip 参数。
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ling_app/timewall/time_wall.dart';
+import 'package:ling_app/timewall/time_wall_data.dart';
+import 'package:ling_core/ling_core.dart' as core;
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   // SYS-C-011 [P0] 当天卡片可用操作与置灰项
@@ -16,7 +20,55 @@ void main() {
   // then: 长按面板只启用收藏与备注两项
   // then: 当天有备注时展示备注图标，命中纪念日时展示纪念日标签
   testWidgets('当天卡片可用操作', (tester) async {
-    // 实现 SYS-C-011 的断言
-  }, skip: 'SYS-C-011 待实现');
-
+    final today = DateTime.now();
+    final date = today.toIso8601String().substring(0, 10);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TimeWall(
+          theme: core.Theme.PAPER_CALENDAR,
+          initialRoute: TimeWallRoute.month(today.year, today.month),
+          days: [
+            DayRecord(
+              date: date,
+              synced: true,
+              messageCount: 8,
+              note: '今天的备注',
+              hasNote: true,
+              overallScore: 92,
+            ),
+          ],
+          anniversaries: [
+            core.Anniversary(id: 'today', name: '今天的纪念日', targetDate: date),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('今天'), findsOneWidget);
+    expect(find.text('今天的纪念日'), findsOneWidget);
+    expect(find.byKey(const ValueKey('weather-score')), findsNothing);
+    await tester.longPress(find.byKey(ValueKey('day-card-body-$date')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ListTile>(find.byKey(const ValueKey('action-favorite')))
+          .onTap,
+      isNotNull,
+    );
+    expect(
+      tester.widget<ListTile>(find.byKey(const ValueKey('action-note'))).onTap,
+      isNotNull,
+    );
+    expect(
+      tester
+          .widget<ListTile>(find.byKey(const ValueKey('action-summary')))
+          .onTap,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<ListTile>(find.byKey(const ValueKey('action-reevaluate')))
+          .onTap,
+      isNull,
+    );
+  });
 }

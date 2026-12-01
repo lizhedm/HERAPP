@@ -80,7 +80,7 @@ w(f'''<!DOCTYPE html>
   <div class="idx">
     <a href="#ga">A 启动与同步（10 屏）</a><a href="#gb">B 时间墙 年→月份→月（7 屏）</a><a href="#gc">C 日卡片两态与长按（10 屏）</a>
     <a href="#gd">D 日详情与评估（12 屏）</a><a href="#ge">E 趋势与热力图（4 屏）</a><a href="#gf">F 喜好与礼物（14 屏）</a>
-    <a href="#gg">G 回忆（高光与时间线）（9 屏）</a><a href="#gh">H 设置（9 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
+    <a href="#gg">G 回忆（时间线与高光）（10 屏）</a><a href="#gh">H 设置（9 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
   </div>
 </div>
 
@@ -2001,14 +2001,17 @@ endgrp()
 print("F 组完成：14 屏")
 
 # ═══════════════════════════════════════════════ G 回忆
-grp("gg", "G · 回忆（高光）（需求 8 / 12.4）",
-    "自动触发：总分≥85 且情绪分≥70，或总分≥90。类型按综合高光 → 高亲密 → 高情绪 → 有趣对话 → 高总分的优先级判定。"
-    "日详情可手动标记高光。长按删除；该日期重新评估并仍达标时重新生成高光记录。"
-    "聊天记录设为不可见时，类型标签与总结隐藏，按 G5 呈现。")
+grp("gg", "G · 回忆（时间线与高光）（需求 8 / 12.4）",
+    "顶部「时间线」「高光」两个 Tab，默认落「时间线」，时间线在前。"
+    "时间线汇总备注与未来 90 天内的纪念日，按日期倒序并以竖线贯穿；纪念日可经「管理纪念日」页集中增删改查（G10），改动实时反映到时间线与时间墙标签。"
+    "高光 Tab 自动触发：总分≥85 且情绪分≥70，或总分≥90。类型按综合高光 → 高亲密 → 高情绪 → 有趣对话 → 高总分的优先级判定。"
+    "聊天记录设为不可见时，高光类型标签与总结隐藏，按 G5 呈现。")
 
 # G1 高光列表
-w(screen("G1", "回忆 · 高光列表（正常）", "底部导航「回忆」",
-  phone("回忆", '''<div style="font-size:8.5px">
+w(screen("G1", "回忆 · 高光列表（正常）", "底部导航「回忆」→ 高光 Tab（默认落在时间线，此为其后切换的高光 Tab）",
+  phone("回忆", '''<div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
+      <span class="chip">时间线</span><span class="chip on">高光</span></div>
+    <div style="font-size:8.5px">
       <span class="chip on">全部</span><span class="chip">综合</span><span class="chip">高亲密</span>
       <span class="chip">高情绪</span><span class="chip">有趣</span><span class="chip">高总分</span></div>
     <div class="lbl">按日期倒序 · 7 条</div>
@@ -2070,7 +2073,9 @@ w(screen("G2", "删除高光确认（弹窗）", "G1 长按条目后",
 
 # G3 类型筛选态
 w(screen("G3", "回忆 · 类型筛选态", "G1 点击类型筛选条后",
-  phone("回忆", '''<div style="font-size:8.5px">
+  phone("回忆", '''<div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
+      <span class="chip">时间线</span><span class="chip on">高光</span></div>
+    <div style="font-size:8.5px">
       <span class="chip">全部</span><span class="chip">综合</span><span class="chip on">高亲密</span>
       <span class="chip">高情绪</span><span class="chip">有趣</span><span class="chip">高总分</span></div>
     <div class="lbl">高亲密 · 2 条</div>
@@ -2124,7 +2129,9 @@ w(screen("G4", "回忆 · 无高光（空状态）", "尚无满足阈值的日�
 
 # G5 聊天记录不可见
 w(screen("G5", "回忆 · 聊天记录不可见", "设置中将聊天记录设为不可见后 · 高光列表隐藏类型与总结",
-  phone("回忆", '''<div style="font-size:8.5px">
+  phone("回忆", '''<div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
+      <span class="chip">时间线</span><span class="chip on">高光</span></div>
+    <div style="font-size:8.5px">
       <span class="chip on">全部</span><span class="chip">综合</span><span class="chip">高亲密</span>
       <span class="chip">高情绪</span><span class="chip">有趣</span><span class="chip">高总分</span></div>
     <div class="box d" style="font-size:8.4px;padding:3px;line-height:1.5">
@@ -2164,9 +2171,10 @@ w(screen("G5", "回忆 · 聊天记录不可见", "设置中将聊天记录设�
      "隐藏不影响高光记录本身，也不影响同步与评估。"])))
 
 # G6 回忆 · 时间线 Tab
-w(screen("G6", "回忆 · 时间线 Tab", "底部导航「回忆」→ 时间线 Tab",
+w(screen("G6", "回忆 · 时间线 Tab", "底部导航「回忆」（默认落在时间线 Tab）",
   phone("回忆", '''<div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
-      <span class="chip">高光</span><span class="chip on">时间线</span></div>
+      <span class="chip on">时间线</span><span class="chip">高光</span></div>
+    <div style="display:flex;justify-content:flex-end;font-size:8px;color:#5a8fd6;margin-bottom:3px">管理纪念日 ›</div>
     <div style="border-left:2px solid #c9b8d6;margin-left:6px;padding-left:10px">
       <div style="margin-bottom:5px;display:flex;gap:4px;align-items:flex-start">
         <span style="width:7px;height:7px;border-radius:50%;background:#c0392b;margin-left:-14px;margin-top:6px;flex:none"></span>
@@ -2195,17 +2203,19 @@ w(screen("G6", "回忆 · 时间线 Tab", "底部导航「回忆」→ 时间线
     <div class="box d" style="font-size:7.8px;color:#888;margin-top:3px">
       只展示有备注或纪念日的日期 · 纪念日收录未来 90 天</div>''', nav="回忆"),
   meta(
-    ["顶部两个 Tab：高光 / 时间线，当前选中「时间线」",
+    ["顶部两个 Tab：时间线 / 高光，默认选中「时间线」",
+     "右上角「管理纪念日」入口进入纪念日管理页",
      "竖线纵向贯穿各日期节点，节点圆点连接日期",
      "未来发生的纪念日在上并显示倒数",
      "按日期倒序的条目列表：备注条目显示备注正文摘要，纪念日条目显示名称与倒数或正数",
      "同一天同时有备注与纪念日时合并为一个日期分组",
      "只展示有备注或纪念日的日期"],
-    ["切换高光 / 时间线 Tab", "点击备注条目进入日详情", "点击纪念日条目进入纪念日编辑"],
+    ["切换时间线 / 高光 Tab", "点击备注条目进入日详情", "点击纪念日条目进入纪念日编辑", "点击「管理纪念日」进入管理页"],
     [f"切换 {to('G1 高光列表')}",
      f"点击备注条目 {to('D1 日详情')}",
      f"点击纪念日 {to('G8 新增 / 编辑纪念日')}",
-     f"新增纪念日 {to('G8 新增 / 编辑纪念日')}"],
+     f"新增纪念日 {to('G8 新增 / 编辑纪念日')}",
+     f"管理纪念日 {to('G10 纪念日管理')}"],
     ["时间线按日期倒序；未来发生的纪念日在上显示倒数，今天及过去的备注与已过纪念日在下。",
      "纪念日只纳入今天及未来 90 天内的发生日；备注展示全部已填写备注的日期。",
      "只渲染有备注或纪念日的日期，其他日期不出现。",
@@ -2215,7 +2225,8 @@ w(screen("G6", "回忆 · 时间线 Tab", "底部导航「回忆」→ 时间线
 # G7 回忆 · 时间线空状态
 w(screen("G7", "回忆 · 时间线空状态", "时间线无任何条目",
   phone("回忆", '''<div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
-      <span class="chip">高光</span><span class="chip on">时间线</span></div>
+      <span class="chip on">时间线</span><span class="chip">高光</span></div>
+    <div style="display:flex;justify-content:flex-end;font-size:8px;color:#5a8fd6;margin-bottom:3px">管理纪念日 ›</div>
     <div class="ctr">
       <div class="img" style="width:48px;height:48px">空</div>
       <div style="font-size:10.5px;font-weight:700">这段时间没有即将到来的纪念日</div>
@@ -2234,7 +2245,7 @@ w(screen("G7", "回忆 · 时间线空状态", "时间线无任何条目",
      "只要时间线存在任意一条备注或纪念日，即展示列表情形而非空状态。"])))
 
 # G8 新增 / 编辑纪念日
-w(screen("G8", "新增 / 编辑纪念日", "G6 时间线或 G7 空状态进入 · 表单页",
+w(screen("G8", "新增 / 编辑纪念日", "G6 时间线、G7 空状态或 G10 管理页进入 · 表单页",
   phone("新增纪念日", '''<div class="lbl">事件名称</div>
     <div class="inp" style="font-size:9.5px">恋爱纪念日</div>
     <div class="lbl">目标日</div>
@@ -2307,8 +2318,45 @@ w(screen("G9", "选择日期 · 公历 / 农历", "G8 点击『选择日期』�
     ["公历模式下按公历日期选择；农历模式下按农历日期选择。",
      "农历所选日期在确定时换算为公历日期存储，回填到 G8 的目标日字段。",
      "取消不改变原有目标日。"])))
+
+# G10 纪念日管理
+w(screen("G10", "纪念日管理", "G6 时间线点击『管理纪念日』进入 · 列表页",
+  phone("纪念日管理", '''<div class="inp" style="font-size:8.6px;color:#999">🔍 搜索纪念日名称</div>
+    <div class="btn pri" style="width:100%;font-size:9px">＋ 新增纪念日</div>
+    <div class="lbl">全部纪念日 · 按目标日倒序 · 4 条</div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>恋爱三周年</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">12月13日 · 每年 · 距离还有 12 天</div></div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>结婚纪念日</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">11月28日 · 每年 · 已过 3 天</div></div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>初次见面</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">10月01日 · 农历 · 不重复</div></div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>每月纪念</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">每月 · 距离还有 8 天</div></div>
+    <div class="box d" style="font-size:7.6px;color:#888;margin-top:3px">
+      改动实时同步到时间线与时间墙标签</div>''', nav="回忆"),
+  meta(
+    ["顶部搜索框按名称查询，为空时展示全部",
+     "「＋ 新增纪念日」进入新增表单",
+     "列表按目标日倒序，每项显示名称、目标日（农历录入加标记）、重复设置与倒数或正数",
+     "每项提供「编辑」与「删除」"],
+    ["输入名称搜索", "清空搜索恢复全部", "新增纪念日", "编辑纪念日", "删除纪念日（二次确认）", "左滑删除"],
+    [f"新增 {to('G8 新增 / 编辑纪念日')}",
+     f"编辑 {to('G8 新增 / 编辑纪念日')}",
+     f"删除后返回 {to('G6 时间线（条目已移除）')}"],
+    ["纪念日为唯一数据源：新增、编辑、删除后时间线（8.6）与时间墙 / 月视图纪念日标签（8.7）实时更新。",
+     "删除纪念日只移除该纪念日及其标签，备注、评估与其他纪念日不受影响。",
+     "搜索只过滤列表展示，不改变纪念日数据与时间线。",
+     "农历录入的纪念日在此统一展示换算后的公历日期并加「农历」标记。"])))
 endgrp()
-print("G 组完成：9 屏")
+print("G 组完成：10 屏")
 
 # ═══════════════════════════════════════════════ H 设置
 grp("gh", "H · 设置（需求 12）",
@@ -2808,8 +2856,8 @@ print("封面图分配与缓存完成")
 
 # ═══════════════════════════════════════════════ 页脚
 w('''<footer>
-<p><b>屏幕统计</b>：A 启动与同步 10 屏 · B 时间墙 5 屏 · C 日卡片 8 屏 · D 日详情 12 屏 ·
-E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 4 屏 · H 设置 9 屏 ——<b>共 66 屏</b>。</p>
+<p><b>屏幕统计</b>：A 启动与同步 10 屏 · B 时间墙 7 屏 · C 日卡片 10 屏 · D 日详情 12 屏 ·
+E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 10 屏 · H 设置 9 屏 ——<b>共 76 屏</b>。</p>
 <p><b>手机壳内外的分工</b>：手机壳内＝最终界面呈现内容；手机壳外的「关键元素 / 用户可执行操作 / 操作后去向 / 规则」＝给开发看的实现说明，不绘制到界面上。</p>
 <p>配套文档：《LingLing 需求描述文档》。两份交付物中的阈值、文案、字段、优先级规则一一对应，需求文档全 16 章无未定项。</p>
 </footer>

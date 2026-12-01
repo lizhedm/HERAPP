@@ -12,6 +12,68 @@ import 'trend_chart.dart';
 import 'trend_data.dart';
 import 'trend_design.dart';
 
+// E2 uses the same 24 opaque oklch swatches as the design calendar.
+const _calendarTones = <core.EmotionColorFamily, List<Color>>{
+  core.EmotionColorFamily.WARM_YELLOW: [
+    Color(0xFF5D5233),
+    Color(0xFF806B30),
+    Color(0xFFB5963E),
+    Color(0xFFDEB63B),
+  ],
+  core.EmotionColorFamily.PINK: [
+    Color(0xFF69484C),
+    Color(0xFF955A61),
+    Color(0xFFD37D88),
+    Color(0xFFFC9AA6),
+  ],
+  core.EmotionColorFamily.LIGHT_GREEN: [
+    Color(0xFF425946),
+    Color(0xFF4E7957),
+    Color(0xFF6BAB79),
+    Color(0xFF7AD28E),
+  ],
+  core.EmotionColorFamily.LIGHT_BLUE: [
+    Color(0xFF3E5668),
+    Color(0xFF497292),
+    Color(0xFF62A1D1),
+    Color(0xFF7AC3FB),
+  ],
+  core.EmotionColorFamily.ORANGE_RED: [
+    Color(0xFF744433),
+    Color(0xFFA1553A),
+    Color(0xFFE27852),
+    Color(0xFFFC9F7F),
+  ],
+  core.EmotionColorFamily.GRAY_BROWN: [
+    Color(0xFF57514A),
+    Color(0xFF756B60),
+    Color(0xFFA79785),
+    Color(0xFFCCB79E),
+  ],
+};
+
+const _calendarHue = <core.EmotionColorFamily, int>{
+  core.EmotionColorFamily.WARM_YELLOW: 90,
+  core.EmotionColorFamily.PINK: 12,
+  core.EmotionColorFamily.LIGHT_GREEN: 150,
+  core.EmotionColorFamily.LIGHT_BLUE: 243,
+  core.EmotionColorFamily.ORANGE_RED: 40,
+  core.EmotionColorFamily.GRAY_BROWN: 72,
+};
+
+int _toneIndex(core.EmotionBrightness brightness) => 3 - brightness.index;
+
+Color _calendarColor(core.EmotionTint tint, LingPalette palette) =>
+    tint.isNeutral
+    ? palette.emotionNeutral
+    : _calendarTones[tint.family]![_toneIndex(tint.brightness!)];
+
+Color _calendarInk(core.EmotionTint tint, LingPalette palette) => tint.isNeutral
+    ? palette.onSurface
+    : _toneIndex(tint.brightness!) <= 1
+    ? const Color(0xFFFCFCFC)
+    : const Color(0xFF1B150F);
+
 /// 趋势页。没有评估结果时给空状态，否则在曲线与情绪日历之间切换（需求 9）。
 class TrendPage extends StatefulWidget {
   const TrendPage({
@@ -78,14 +140,20 @@ class _TrendPageState extends State<TrendPage> {
   Widget build(BuildContext context) {
     final palette = LingTheme.of(context).palette;
     if (useDesignSurface) return _design(palette);
-    if (!_series.hasAny(widget.days)) return _empty(palette);
+    if (_legend) return _emotionKeyPage(palette);
     return Column(
       key: const ValueKey('trend-page'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const LingAppBarLarge(title: '趋势'),
         _tabs(palette),
-        Expanded(child: _calendar ? _calendarView(palette) : _curve(palette)),
+        Expanded(
+          child: !_series.hasAny(widget.days)
+              ? _empty(palette)
+              : _calendar
+              ? _calendarView(palette)
+              : _curve(palette),
+        ),
       ],
     );
   }
@@ -450,13 +518,12 @@ class _TrendPageState extends State<TrendPage> {
       final tint = day == null
           ? const core.EmotionTint.neutral()
           : dayTint(day);
-      final color = tint.isNeutral
-          ? palette.emotionNeutral.withValues(alpha: .25)
-          : palette
-                .emotionColor(tint.family)
-                .withValues(
-                  alpha: (day!.emotionScore ?? 100).clamp(25, 100) / 100,
-                );
+      final color = day == null
+          ? palette.surfaceContainerLow
+          : _calendarColor(tint, palette);
+      final ink = day == null
+          ? palette.onSurfaceVariant
+          : _calendarInk(tint, palette);
       final dateText =
           '${_calendarMonth.year}-'
           '${_calendarMonth.month.toString().padLeft(2, '0')}-'
@@ -466,26 +533,35 @@ class _TrendPageState extends State<TrendPage> {
         onTap: day == null ? null : () => widget.onOpenDay?.call(day.date),
         child: Container(
           key: day == null ? null : ValueKey('emotion-cell-$dateText'),
-          margin: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             color: color,
-            border: Border.all(color: palette.outlineVariant),
-            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: palette.isColorField
+                  ? palette.outline
+                  : palette.outlineVariant.withValues(alpha: .35),
+            ),
+            borderRadius: BorderRadius.circular(palette.cardRadius * .35),
           ),
-          child: Stack(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Center(
-                child: Text('$date', style: const TextStyle(fontSize: 11)),
-              ),
-              if (day != null)
-                Positioned(
-                  right: 2,
-                  bottom: 2,
-                  child: WeatherIcon(
-                    day.weather(const core.WeatherService()),
-                    size: 11,
-                  ),
+              Text(
+                '$date',
+                style: TextStyle(
+                  fontFamily: palette.numberFont,
+                  fontSize: 10,
+                  fontWeight: palette.numberWeight,
+                  color: ink,
                 ),
+              ),
+              if (day != null) ...[
+                const SizedBox(height: 1),
+                WeatherIcon(
+                  day.weather(const core.WeatherService()),
+                  size: 12,
+                  color: ink,
+                ),
+              ],
             ],
           ),
         ),
@@ -494,13 +570,20 @@ class _TrendPageState extends State<TrendPage> {
 
     return KeyedSubtree(
       key: const ValueKey('emotion-calendar'),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(palette.space(2)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LingPeriodNav(
+      child: Column(
+        children: [
+          Container(
+            key: const ValueKey('calendar-period-band'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: palette.isFrostedGlass
+                  ? Colors.transparent
+                  : palette.surface,
+              border: Border(bottom: BorderSide(color: palette.outlineVariant)),
+            ),
+            child: LingPeriodNav(
               label: '${_calendarMonth.year} 年 ${_calendarMonth.month} 月',
+              subtitle: '情绪类型决定色系 · 情绪分决定明度',
               previousKey: const ValueKey('calendar-prev'),
               nextKey: const ValueKey('calendar-next'),
               onPrevious: () => setState(
@@ -516,85 +599,402 @@ class _TrendPageState extends State<TrendPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                border: Border.all(color: palette.outline),
-                borderRadius: BorderRadius.circular(palette.cardRadius),
-              ),
-              child: GridView.count(
-                key: const ValueKey('calendar-month-grid'),
-                crossAxisCount: 7,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(palette.space(2)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final label in const ['一', '二', '三', '四', '五', '六', '日'])
-                    Center(
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: palette.onSurfaceVariant,
-                        ),
-                      ),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(12, 13, 12, 8),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      border: Border.all(color: palette.outline),
+                      borderRadius: BorderRadius.circular(palette.cardRadius),
+                      boxShadow: palette.elevation,
                     ),
-                  for (var index = 0; index < firstWeekday; index++)
-                    const SizedBox.shrink(),
-                  for (var date = 1; date <= count; date++) dateCell(date),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            for (final (index, label) in const [
+                              '一',
+                              '二',
+                              '三',
+                              '四',
+                              '五',
+                              '六',
+                              '日',
+                            ].indexed) ...[
+                              if (index > 0) const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  label,
+                                  key: ValueKey('calendar-weekday-$index'),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: palette.numberFont,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    color: palette.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        GridView.count(
+                          key: const ValueKey('calendar-month-grid'),
+                          crossAxisCount: 7,
+                          crossAxisSpacing: 5,
+                          mainAxisSpacing: 5,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            for (var index = 0; index < firstWeekday; index++)
+                              SizedBox.shrink(
+                                key: ValueKey('calendar-leading-$index'),
+                              ),
+                            for (var date = 1; date <= count; date++)
+                              dateCell(date),
+                            for (
+                              var index = 0;
+                              index < (7 - (firstWeekday + count) % 7) % 7;
+                              index++
+                            )
+                              SizedBox.shrink(
+                                key: ValueKey('calendar-trailing-$index'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    key: const ValueKey('calendar-legend-section'),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: palette.surfaceContainerLow,
+                      border: Border.all(color: palette.outline),
+                      borderRadius: BorderRadius.circular(palette.cardRadius),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '色系图例 · 6 系 / 30 情绪',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: palette.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        Wrap(
+                          spacing: 11,
+                          runSpacing: 6,
+                          children: [
+                            for (final entry in emotionFamilies.entries)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    key: ValueKey(
+                                      'calendar-legend-ramp-${entry.key.name}',
+                                    ),
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      for (final tone
+                                          in _calendarTones[entry.key]!)
+                                        Container(
+                                          width: 13,
+                                          height: 11,
+                                          color: tone,
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    entry.value.$2,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: palette.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 11,
+                                  height: 11,
+                                  color: palette.emotionNeutral,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  '待评估',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: palette.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: () => setState(() => _legend = true),
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(Icons.chevron_right, size: 14),
+                          label: const Text('查看完整映射表'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    key: const ValueKey('calendar-brightness-section'),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: palette.surfaceContainerLow,
+                      border: Border.all(color: palette.outline),
+                      borderRadius: BorderRadius.circular(palette.cardRadius),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '明度 4 档',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: palette.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Column(
+                          key: const ValueKey('calendar-brightness-scale'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final (index, label) in const [
+                              '76-100',
+                              '51-75',
+                              '26-50',
+                              '0-25',
+                            ].indexed)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 3),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 40,
+                                      height: 15,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            _calendarTones[core
+                                                .EmotionColorFamily
+                                                .WARM_YELLOW]![3 - index],
+                                        borderRadius: BorderRadius.circular(
+                                          palette.isColorField ? 0 : 3,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 9),
+                                    SizedBox(
+                                      width: 52,
+                                      child: Text(
+                                        label,
+                                        style: TextStyle(
+                                          fontFamily: palette.numberFont,
+                                          fontSize: 11,
+                                          fontWeight: palette.numberWeight,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      const ['最鲜艳', '中高', '中低', '最灰暗'][index],
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        color: palette.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '以暖黄系为例。颜色越鲜艳明亮代表情绪越好，越灰暗代表越差。',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: palette.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            Text(
-              '情绪图例',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: palette.onSurface,
-              ),
-            ),
-            const SizedBox(height: 9),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                for (final entry in emotionFamilies.entries)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emotionKeyPage(LingPalette palette) {
+    return Column(
+      key: const ValueKey('emotion-key-page'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LingAppBarLarge(
+          title: '情绪色系',
+          subtitle: '6 色系 · 30 种情绪 · 4 档明度',
+          leading: IconButton(
+            tooltip: '返回情绪日历',
+            onPressed: () => setState(() => _legend = false),
+            icon: const Icon(Icons.arrow_back),
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              for (final entry in emotionFamilies.entries)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: palette.outlineVariant),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        color: palette.emotionColor(entry.key),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          palette.isColorField ? 0 : 5,
+                        ),
+                        child: Row(
+                          key: ValueKey('emotion-key-ramp-${entry.key.name}'),
+                          children: [
+                            for (final tier in const [3, 2, 1, 0])
+                              Container(
+                                width: 17,
+                                height: 34,
+                                color: _calendarTones[entry.key]![tier],
+                              ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        entry.value.$2,
-                        style: const TextStyle(fontSize: 11),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              entry.value.$2,
+                              style: TextStyle(
+                                fontFamily: palette.displayFont,
+                                fontSize: 13,
+                                fontWeight: palette.displayWeight,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              core.EmotionService.familyOf.entries
+                                  .where((item) => item.value == entry.key)
+                                  .map((item) => item.key.label)
+                                  .join(' · '),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: palette.onSurface,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${core.EmotionService.familyOf.values.where((family) => family == entry.key).length} 种 · H ${_calendarHue[entry.key]}',
+                              style: TextStyle(
+                                fontFamily: palette.numberFont,
+                                fontSize: 9,
+                                color: palette.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton(
-              onPressed: () => setState(() => _legend = !_legend),
-              child: Text(_legend ? '收起情绪色系' : '完整情绪色系'),
-            ),
-            if (_legend)
-              for (final entry in emotionFamilies.entries)
-                ListTile(
-                  leading: WeatherIcon(
-                    core.WeatherType.PENDING,
-                    key: ValueKey('legend-${entry.key.name}'),
-                  ),
-                  title: Text(entry.value.$2),
                 ),
-          ],
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 2,
+                  vertical: 11,
+                ),
+                child: Row(
+                  children: [
+                    CustomPaint(
+                      key: const ValueKey('emotion-key-neutral-outline'),
+                      foregroundPainter: _CalendarDashedOutline(
+                        palette.outlineVariant,
+                        palette.isColorField ? 0 : 5,
+                      ),
+                      child: Container(
+                        width: 68,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: palette.emotionNeutral,
+                          borderRadius: BorderRadius.circular(
+                            palette.isColorField ? 0 : 5,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          '中性灰',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Text('待评估', style: TextStyle(fontSize: 11)),
+                        Text(
+                          '不参与色系统计',
+                          style: TextStyle(
+                            fontSize: 9,
+                            color: palette.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '色相表情绪类型，明度与饱和度表情绪分。同类型情绪同色系。左侧色带从左到右对应 76-100 / 51-75 / 26-50 / 0-25 四档。',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: palette.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -614,4 +1014,35 @@ class _TrendPageState extends State<TrendPage> {
       ),
     );
   }
+}
+
+class _CalendarDashedOutline extends CustomPainter {
+  const _CalendarDashedOutline(this.color, this.radius);
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    for (final metric in path.computeMetrics()) {
+      for (var start = 0.0; start < metric.length; start += 7) {
+        canvas.drawPath(
+          metric.extractPath(start, (start + 4).clamp(0, metric.length)),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CalendarDashedOutline old) =>
+      old.color != color || old.radius != radius;
 }

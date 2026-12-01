@@ -5,13 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/ling_theme.dart';
 import 'marks.dart';
+import '../memory/timeline_page.dart' show anniversaryColor;
 import 'time_wall_data.dart';
 
 /// 卡片宽高比 3:4（需求 4.6）。
 const double kDayCardAspectRatio = 3 / 4;
 
 /// 月视图里一张日卡片的可观察状态，供测试断言。
-enum DayCardFace { cover, summary, unsynced, quiet }
+enum DayCardFace { cover, summary, unsynced, quiet, today }
 
 /// 一张日卡片。
 ///
@@ -24,11 +25,17 @@ class DayCard extends StatelessWidget {
     required this.face,
     required this.onToggle,
     required this.onOpen,
+    this.anniversaries = const [],
+    this.allAnniversaries = const [],
+    this.isToday = false,
     this.onLongPress,
     this.highlighted = false,
   });
 
   final DayRecord record;
+  final List<core.Anniversary> anniversaries;
+  final List<core.Anniversary> allAnniversaries;
+  final bool isToday;
 
   /// 当前展示状态。封面与总结之外的取值由卡片按记录自行决定：
   /// 未同步与无消息日忽略传入的状态。
@@ -42,6 +49,7 @@ class DayCard extends StatelessWidget {
   final bool highlighted;
 
   DayCardFace get visibleFace {
+    if (isToday) return DayCardFace.today;
     if (!record.synced) return DayCardFace.unsynced;
     if (record.isQuiet) return DayCardFace.quiet;
     return face == core.CardState.SUMMARY
@@ -96,6 +104,13 @@ class DayCard extends StatelessWidget {
                     Positioned.fill(child: _body(context, palette, face)),
                     if (face != DayCardFace.quiet)
                       Positioned(top: 8, right: 8, child: _marks(context)),
+                    if (anniversaries.isNotEmpty)
+                      Positioned(
+                        left: 5,
+                        right: 37,
+                        bottom: 5,
+                        child: _anniversaryTags(),
+                      ),
                   ],
                 ),
               ),
@@ -133,7 +148,59 @@ class DayCard extends StatelessWidget {
       DayCardFace.quiet => _quiet(palette),
       DayCardFace.summary => _summary(palette),
       DayCardFace.cover => _cover(context, palette),
+      DayCardFace.today => _today(palette),
     };
+  }
+
+  Widget _today(LingPalette palette) => Padding(
+    padding: const EdgeInsets.all(12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('${record.day}', style: _number(palette, 23)),
+        const SizedBox(height: 5),
+        Text(
+          '今天',
+          style: TextStyle(color: palette.primary, fontWeight: FontWeight.w700),
+        ),
+        const Spacer(),
+        Text('进行中', style: _dim(palette, 12)),
+        if (record.hasNote) const Icon(Icons.notes, size: 16),
+      ],
+    ),
+  );
+
+  Widget _anniversaryTags() {
+    final visible = anniversaries.take(3).toList();
+    return Wrap(
+      spacing: 3,
+      runSpacing: 3,
+      children: [
+        for (final item in visible)
+          Container(
+            constraints: const BoxConstraints(maxWidth: 80),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            color: anniversaryColor(
+              item,
+              allAnniversaries,
+            ).withValues(alpha: .18),
+            child: Text(
+              item.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9,
+                color: anniversaryColor(item, allAnniversaries),
+              ),
+            ),
+          ),
+        if (anniversaries.length > 3)
+          Text(
+            '+${anniversaries.length - 3}',
+            style: const TextStyle(fontSize: 9),
+          ),
+      ],
+    );
   }
 
   Widget _unsynced(LingPalette palette) {
@@ -210,7 +277,7 @@ class DayCard extends StatelessWidget {
         Positioned(
           left: 8,
           right: 44,
-          bottom: 8,
+          bottom: anniversaries.isEmpty ? 8 : 42,
           child: Container(
             key: const ValueKey('cover-info-bar'),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -277,7 +344,7 @@ class DayCard extends StatelessWidget {
         : summary;
     return Padding(
       key: const ValueKey('summary-face'),
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 40),
+      padding: EdgeInsets.fromLTRB(10, 10, 10, anniversaries.isEmpty ? 40 : 62),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

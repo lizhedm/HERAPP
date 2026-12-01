@@ -10,6 +10,7 @@ import '../theme/ling_theme.dart';
 import '../timewall/marks.dart';
 import '../timewall/time_wall_data.dart';
 import '../widgets/parts/ling_parts.dart';
+import 'timeline_page.dart';
 
 /// 一条高光。自动生成的按需求 8.1 判定类型，手动标记固定为综合高光。
 class HighlightEntry {
@@ -59,6 +60,10 @@ class MemoryPage extends StatefulWidget {
   const MemoryPage({
     super.key,
     required this.days,
+    this.anniversaries = const [],
+    this.today,
+    this.onSaveAnniversary,
+    this.onDeleteAnniversary,
     this.onOpenDay,
     this.onOpenWall,
     this.onDeleteHighlight,
@@ -66,6 +71,10 @@ class MemoryPage extends StatefulWidget {
   });
 
   final List<DayRecord> days;
+  final List<core.Anniversary> anniversaries;
+  final DateTime? today;
+  final Future<core.Anniversary> Function(core.Anniversary)? onSaveAnniversary;
+  final Future<void> Function(core.Anniversary)? onDeleteAnniversary;
   final ValueChanged<DayRecord>? onOpenDay;
   final VoidCallback? onOpenWall;
 
@@ -80,6 +89,10 @@ class MemoryPage extends StatefulWidget {
 }
 
 class _MemoryPageState extends State<MemoryPage> {
+  int _tab = 0;
+  final ScrollController _timelineScroll = ScrollController();
+  final ScrollController _highlightScroll = ScrollController();
+  final PageStorageBucket _scrollStorage = PageStorageBucket();
   core.HighlightType? _filter;
   bool _searching = false;
   String _query = '';
@@ -88,9 +101,38 @@ class _MemoryPageState extends State<MemoryPage> {
   });
 
   @override
+  void dispose() {
+    _timelineScroll.dispose();
+    _highlightScroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palette = LingTheme.of(context).palette;
     final all = autoHighlights(widget.days);
+    if (_tab == 0) {
+      return PageStorage(
+        bucket: _scrollStorage,
+        child: Column(
+          children: [
+            _tabs(),
+            Expanded(
+              child: TimelinePage(
+                scrollController: _timelineScroll,
+                days: widget.days,
+                anniversaries: widget.anniversaries,
+                today: widget.today ?? DateTime.now(),
+                contentHidden: widget.contentHidden,
+                onOpenDay: widget.onOpenDay,
+                onSave: widget.onSaveAnniversary,
+                onDelete: widget.onDeleteAnniversary,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     if (useDesignSurface) return _design(palette, all);
     final hidden = widget.contentHidden;
     final active = hidden ? null : _filter;
@@ -107,101 +149,157 @@ class _MemoryPageState extends State<MemoryPage> {
                       ))),
         )
         .toList();
-    return Column(
-      key: const ValueKey('memory-page'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LingAppBarLarge(
-          title: '回忆',
-          xl: true,
-          subtitle: all.isEmpty
-              ? null
-              : hidden
-              ? '${shown.length} 条 · 内容已隐藏'
-              : active != null
-              ? '按类型筛选'
-              : '${shown.length} 条 · 按日期倒序',
-          actions: all.isEmpty
-              ? []
-              : [
-                  IconButton(
-                    tooltip: _searching ? '关闭搜索' : '搜索',
-                    icon: Icon(
-                      _searching ? Icons.close : Icons.search,
-                      size: 20,
-                    ),
-                    onPressed: () => setState(() {
-                      _searching = !_searching;
-                      if (!_searching) _query = '';
-                    }),
-                  ),
-                ],
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
-            children: [
-              if (all.isEmpty)
-                _empty(palette)
-              else ...[
-                if (_searching)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: TextField(
-                      autofocus: true,
-                      onChanged: (value) => setState(() => _query = value),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.search, size: 18),
-                        hintText: hidden ? '搜索日期' : '搜索日期或摘要',
+    return PageStorage(
+      bucket: _scrollStorage,
+      child: Column(
+        key: const ValueKey('memory-page'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _tabs(),
+          LingAppBarLarge(
+            title: '回忆',
+            xl: true,
+            subtitle: all.isEmpty
+                ? null
+                : hidden
+                ? '${shown.length} 条 · 内容已隐藏'
+                : active != null
+                ? '按类型筛选'
+                : '${shown.length} 条 · 按日期倒序',
+            actions: all.isEmpty
+                ? []
+                : [
+                    IconButton(
+                      tooltip: _searching ? '关闭搜索' : '搜索',
+                      icon: Icon(
+                        _searching ? Icons.close : Icons.search,
+                        size: 20,
                       ),
+                      onPressed: () => setState(() {
+                        _searching = !_searching;
+                        if (!_searching) _query = '';
+                      }),
                     ),
-                  ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _chip(
-                        palette,
-                        '全部',
-                        active == null,
-                        () => setState(() => _filter = null),
-                      ),
-                      if (!hidden)
-                        for (final type in core.HighlightType.values)
-                          _chip(
-                            palette,
-                            highlightTypeLabels[type]!,
-                            active == type,
-                            () => setState(() => _filter = type),
-                          ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 9),
-                if (hidden)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 9),
-                    child: LingStatusBanner(
-                      title: '聊天记录当前设为不可见',
-                      description: '总结与类型标签已隐藏，日期、分数、天气与情绪照常展示。',
-                      icon: Icons.lock_outline,
-                    ),
-                  ),
-                if (active != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 9),
-                    child: Text(
-                      '${highlightTypeLabels[active]} · 按日期倒序 · ${shown.length} 条',
-                    ),
-                  ),
-                if (shown.isEmpty) _noMatch(palette),
-                for (final entry in shown) _tile(palette, entry),
-                if (active != null) _priority(palette),
-              ],
-            ],
+                  ],
           ),
-        ),
-      ],
+          Expanded(
+            child: ListView(
+              key: const PageStorageKey('highlight-list'),
+              controller: _highlightScroll,
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
+              children: [
+                if (all.isEmpty)
+                  _empty(palette)
+                else ...[
+                  if (_searching)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: TextField(
+                        autofocus: true,
+                        onChanged: (value) => setState(() => _query = value),
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(Icons.search, size: 18),
+                          hintText: hidden ? '搜索日期' : '搜索日期或摘要',
+                        ),
+                      ),
+                    ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _chip(
+                          palette,
+                          '全部',
+                          active == null,
+                          () => setState(() => _filter = null),
+                        ),
+                        if (!hidden)
+                          for (final type in core.HighlightType.values)
+                            _chip(
+                              palette,
+                              highlightTypeLabels[type]!,
+                              active == type,
+                              () => setState(() => _filter = type),
+                            ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  if (hidden)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 9),
+                      child: LingStatusBanner(
+                        title: '聊天记录当前设为不可见',
+                        description: '总结与类型标签已隐藏，日期、分数、天气与情绪照常展示。',
+                        icon: Icons.lock_outline,
+                      ),
+                    ),
+                  if (active != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 9),
+                      child: Text(
+                        '${highlightTypeLabels[active]} · 按日期倒序 · ${shown.length} 条',
+                      ),
+                    ),
+                  if (shown.isEmpty) _noMatch(palette),
+                  for (final entry in shown) _tile(palette, entry),
+                  if (active != null) _priority(palette),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabs() {
+    final palette = LingTheme.of(context).palette;
+    return Container(
+      padding: const EdgeInsets.only(left: 18),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border(bottom: BorderSide(color: palette.outlineVariant)),
+      ),
+      child: Row(
+        children: [
+          for (final (index, label) in [(0, '时间线'), (1, '高光')])
+            Padding(
+              padding: const EdgeInsets.only(right: 22),
+              child: InkWell(
+                onTap: () => setState(() => _tab = index),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 42,
+                      child: Center(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: _tab == index
+                                ? palette.onSurface
+                                : palette.onSurfaceVariant,
+                            fontWeight: _tab == index
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      height: 2.5,
+                      width: 39,
+                      color: _tab == index
+                          ? palette.primary
+                          : Colors.transparent,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

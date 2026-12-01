@@ -96,6 +96,8 @@ void main() {
       ),
     );
     await render();
+    await tester.tap(find.text('高光'));
+    await tester.pumpAndSettle();
     expect(
       tester.getSize(find.byKey(const ValueKey('memory-cover'))).width,
       86,
@@ -103,6 +105,8 @@ void main() {
     expect(find.text('11 月 21 日'), findsOneWidget);
     expect(find.text('私密摘要'), findsOneWidget);
     await render(hidden: true);
+    await tester.tap(find.text('高光'));
+    await tester.pumpAndSettle();
     expect(find.text('私密摘要'), findsNothing);
     expect(find.text('已隐藏'), findsOneWidget);
     expect(find.text('内容已隐藏'), findsOneWidget);

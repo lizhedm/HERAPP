@@ -190,6 +190,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('grain-MONTH')));
     await tester.pumpAndSettle();
+    final monthsBack =
+        (DateTime.now().year - 2026) * 12 + DateTime.now().month - 11;
+    for (var i = 0; i < monthsBack; i++) {
+      await tester.tap(find.byKey(const ValueKey('trend-prev')));
+      await tester.pump();
+    }
     final chart = find.byType(TrendChart).first;
     await tester.ensureVisible(chart);
     final rect = tester.getRect(chart);
@@ -218,6 +224,8 @@ void main() {
         ),
       ),
     );
+    await tester.tap(find.text('高光'));
+    await tester.pumpAndSettle();
     expect(find.text('内容已隐藏'), findsOneWidget);
     expect(find.textContaining('AI 总结'), findsNothing);
   });

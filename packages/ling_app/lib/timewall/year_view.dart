@@ -20,23 +20,49 @@ class YearView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (years.isEmpty) return YearEmptyState(onOpenSettings: onOpenSettings);
     final palette = LingTheme.of(context).palette;
-    return ListView.separated(
-      key: const ValueKey('year-view'),
-      padding: const EdgeInsets.all(16),
-      itemCount: years.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final year = years[index];
-        return _YearCard(year: year, palette: palette, onTap: () => onOpenYear(year.year));
-      },
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(18, 13, 18, 10),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: palette.outlineVariant)),
+          ),
+          child: const Text(
+            '时间墙',
+            style: TextStyle(fontSize: 27, fontWeight: FontWeight.w700),
+          ),
+        ),
+        Expanded(
+          child: years.isEmpty
+              ? YearEmptyState(onOpenSettings: onOpenSettings)
+              : ListView.separated(
+                  key: const ValueKey('year-view'),
+                  padding: const EdgeInsets.all(18),
+                  itemCount: years.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final year = years[index];
+                    return _YearCard(
+                      year: year,
+                      palette: palette,
+                      onTap: () => onOpenYear(year.year),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }
 
 class _YearCard extends StatelessWidget {
-  const _YearCard({required this.year, required this.palette, required this.onTap});
+  const _YearCard({
+    required this.year,
+    required this.palette,
+    required this.onTap,
+  });
 
   final YearSummary year;
   final LingPalette palette;
@@ -66,7 +92,10 @@ class _YearCard extends StatelessWidget {
                   children: [
                     Text(
                       '有记录 ${year.monthsWithRecords} 个月 · 共 ${year.totalDays} 天',
-                      style: TextStyle(fontSize: 11, color: palette.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: palette.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Row(
@@ -81,7 +110,11 @@ class _YearCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, size: 17, color: palette.onSurfaceVariant),
+              Icon(
+                Icons.chevron_right,
+                size: 17,
+                color: palette.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -107,14 +140,20 @@ class _YearCard extends StatelessWidget {
   }
 
   Widget _bar(LingPalette palette, int days) {
-    final height = days == 0 ? 3.0 : (6 + (days / 31) * 12).clamp(6, 18).toDouble();
+    final height = days == 0
+        ? 3.0
+        : (6 + (days / 31) * 12).clamp(6, 18).toDouble();
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: days == 0 ? palette.surfaceContainer : palette.primaryContainer,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(palette.chipRadius == 0 ? 0 : 1.5)),
+          color: days == 0
+              ? palette.surfaceContainer
+              : palette.primaryContainer,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(palette.chipRadius == 0 ? 0 : 1.5),
+          ),
         ),
       ),
     );
@@ -124,18 +163,25 @@ class _YearCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: 9.5, color: palette.onSurfaceVariant)),
-        Text(scoreText(value), key: ValueKey('year-${year.year}-$label'), style: _number(palette, 15)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 9.5, color: palette.onSurfaceVariant),
+        ),
+        Text(
+          scoreText(value),
+          key: ValueKey('year-${year.year}-$label'),
+          style: _number(palette, 15),
+        ),
       ],
     );
   }
 
   TextStyle _number(LingPalette palette, double size) => TextStyle(
-        fontFamily: palette.numberFont,
-        fontWeight: palette.numberWeight,
-        fontSize: size,
-        color: palette.onSurface,
-      );
+    fontFamily: palette.numberFont,
+    fontWeight: palette.numberWeight,
+    fontSize: size,
+    color: palette.onSurface,
+  );
 }
 
 /// 年视图空状态。手动同步的唯一入口在设置页，这里只提供跳转（需求 4.2）。
@@ -170,12 +216,14 @@ class MonthPickerPage extends StatelessWidget {
     super.key,
     required this.year,
     required this.months,
+    this.today,
     required this.onOpenMonth,
     required this.onBack,
   });
 
   final int year;
   final List<MonthCell> months;
+  final DateTime? today;
   final ValueChanged<int> onOpenMonth;
   final VoidCallback onBack;
 
@@ -186,7 +234,7 @@ class MonthPickerPage extends StatelessWidget {
     return Column(
       key: const ValueKey('month-picker'),
       children: [
-        _PageHeader(title: '$year 年', onBack: onBack),
+        _PageHeader(title: '选择月份', subtitle: '$year 年', onBack: onBack),
         Expanded(
           child: GridView.builder(
             key: const ValueKey('month-grid'),
@@ -203,7 +251,12 @@ class MonthPickerPage extends StatelessWidget {
               return _MonthCellView(
                 cell: month,
                 palette: palette,
-                onTap: month.hasRecords ? () => onOpenMonth(month.month) : null,
+                isToday: today?.year == year && today?.month == month.month,
+                onTap:
+                    month.hasRecords ||
+                        (today?.year == year && today?.month == month.month)
+                    ? () => onOpenMonth(month.month)
+                    : null,
               );
             },
           ),
@@ -214,62 +267,83 @@ class MonthPickerPage extends StatelessWidget {
 }
 
 class _MonthCellView extends StatelessWidget {
-  const _MonthCellView({required this.cell, required this.palette, required this.onTap});
+  const _MonthCellView({
+    required this.cell,
+    required this.palette,
+    required this.isToday,
+    required this.onTap,
+  });
 
   final MonthCell cell;
   final LingPalette palette;
+  final bool isToday;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    return Material(
-      key: ValueKey('month-cell-${cell.month}'),
-      color: enabled ? palette.surface : palette.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(palette.cardRadius * 0.8),
-        side: BorderSide(
-          color: enabled ? palette.outline : palette.outlineVariant,
-          style: enabled ? BorderStyle.solid : BorderStyle.solid,
+    return CustomPaint(
+      foregroundPainter: enabled
+          ? null
+          : _DashedOutline(palette.outlineVariant),
+      child: Material(
+        key: ValueKey('month-cell-${cell.month}'),
+        color: enabled ? palette.surface : palette.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(palette.cardRadius * 0.8),
+          side: enabled ? BorderSide(color: palette.outline) : BorderSide.none,
         ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(palette.cardRadius * 0.8),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 11, 10, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${cell.month}月',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(palette.cardRadius * 0.8),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 11, 10, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${cell.month}月',
                   style: TextStyle(
                     fontFamily: palette.numberFont,
                     fontWeight: palette.numberWeight,
                     fontSize: 17,
-                    color: enabled ? palette.onSurface : palette.onSurfaceVariant,
-                  )),
-              const SizedBox(height: 2),
-              Text(
-                enabled ? '${cell.recordedDays} 天' : '无记录',
-                key: ValueKey('month-days-${cell.month}'),
-                style: TextStyle(fontSize: 9.5, color: palette.onSurfaceVariant),
-              ),
-              const Spacer(),
-              if (enabled)
-                Row(
-                  children: [
-                    WeatherIcon(cell.weather, size: 17),
-                    const SizedBox(width: 5),
-                    Text(scoreText(cell.averageOverall),
+                    color: enabled
+                        ? palette.onSurface
+                        : palette.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  cell.recordedDays == 0 && isToday
+                      ? '今天'
+                      : enabled
+                      ? '${cell.recordedDays} 天'
+                      : '无记录',
+                  key: ValueKey('month-days-${cell.month}'),
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    color: palette.onSurfaceVariant,
+                  ),
+                ),
+                const Spacer(),
+                if (enabled)
+                  Row(
+                    children: [
+                      WeatherIcon(cell.weather, size: 17),
+                      const SizedBox(width: 5),
+                      Text(
+                        scoreText(cell.averageOverall),
                         key: ValueKey('month-score-${cell.month}'),
                         style: TextStyle(
                           fontFamily: palette.numberFont,
                           fontWeight: palette.numberWeight,
                           fontSize: 13,
-                        )),
-                  ],
-                ),
-            ],
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -277,25 +351,78 @@ class _MonthCellView extends StatelessWidget {
   }
 }
 
+class _DashedOutline extends CustomPainter {
+  const _DashedOutline(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    const dash = 4.0;
+    const gap = 3.0;
+    for (var x = 8.0; x < size.width - 8; x += dash + gap) {
+      final end = (x + dash).clamp(0.0, size.width - 8);
+      canvas.drawLine(Offset(x, 0), Offset(end, 0), paint);
+      canvas.drawLine(Offset(x, size.height), Offset(end, size.height), paint);
+    }
+    for (var y = 8.0; y < size.height - 8; y += dash + gap) {
+      final end = (y + dash).clamp(0.0, size.height - 8);
+      canvas.drawLine(Offset(0, y), Offset(0, end), paint);
+      canvas.drawLine(Offset(size.width, y), Offset(size.width, end), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedOutline oldDelegate) =>
+      oldDelegate.color != color;
+}
+
 class _PageHeader extends StatelessWidget {
-  const _PageHeader({required this.title, required this.onBack});
+  const _PageHeader({
+    required this.title,
+    required this.subtitle,
+    required this.onBack,
+  });
 
   final String title;
+  final String subtitle;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 16, 4),
-      child: Row(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 18, 10),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            key: const ValueKey('back'),
-            tooltip: '返回',
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back),
+          Row(
+            children: [
+              IconButton(
+                key: const ValueKey('back'),
+                tooltip: '返回',
+                onPressed: onBack,
+                icon: const Icon(Icons.arrow_back),
+              ),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Padding(
+            padding: const EdgeInsets.only(left: 6),
+            child: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+          ),
         ],
       ),
     );

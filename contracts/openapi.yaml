@@ -642,6 +642,7 @@ components:
       - PREFERENCE_CATEGORY_CUSTOM
       - GIFT_ITEM
       - USER_PREFERENCE
+      - ANNIVERSARY
       title: WriteBackEntity
       type: string
   securitySchemes:

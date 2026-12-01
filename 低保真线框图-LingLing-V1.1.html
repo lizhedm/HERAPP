@@ -92,7 +92,7 @@ table.tb th{background:#ededed}
   <div class="idx">
     <a href="#ga">A 启动与同步（10 屏）</a><a href="#gb">B 时间墙 年→月份→月（7 屏）</a><a href="#gc">C 日卡片两态与长按（10 屏）</a>
     <a href="#gd">D 日详情与评估（12 屏）</a><a href="#ge">E 趋势与热力图（4 屏）</a><a href="#gf">F 喜好与礼物（14 屏）</a>
-    <a href="#gg">G 回忆（高光与时间线）（9 屏）</a><a href="#gh">H 设置（9 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
+    <a href="#gg">G 回忆（时间线与高光）（10 屏）</a><a href="#gh">H 设置（9 屏）</a><a href="#rules">规则速查</a><a href="#coverimg">封面图分配与缓存</a>
   </div>
 </div>
 
@@ -1555,14 +1555,16 @@ table.tb th{background:#ededed}
 </div>
 </div>
 <div class="grp" id="gg">
-<h2>G · 回忆（高光）（需求 8 / 12.4）</h2>
-<div class="gnote">自动触发：总分≥85 且情绪分≥70，或总分≥90。类型按综合高光 → 高亲密 → 高情绪 → 有趣对话 → 高总分的优先级判定。日详情可手动标记高光。长按删除；该日期重新评估并仍达标时重新生成高光记录。聊天记录设为不可见时，类型标签与总结隐藏，按 G5 呈现。</div>
+<h2>G · 回忆（时间线与高光）（需求 8 / 12.4）</h2>
+<div class="gnote">顶部「时间线」「高光」两个 Tab，默认落「时间线」，时间线在前。时间线汇总备注与未来 90 天内的纪念日，按日期倒序并以竖线贯穿；纪念日可经「管理纪念日」页集中增删改查（G10），改动实时反映到时间线与时间墙标签。高光 Tab 自动触发：总分≥85 且情绪分≥70，或总分≥90。类型按综合高光 → 高亲密 → 高情绪 → 有趣对话 → 高总分的优先级判定。聊天记录设为不可见时，高光类型标签与总结隐藏，按 G5 呈现。</div>
 <div class="screens">
 <div class="screen">
   <div class="sc-head"><span class="sid">G1</span><h3>回忆 · 高光列表（正常）</h3>
-  <span class="pos">流程位置：底部导航「回忆」</span></div>
+  <span class="pos">流程位置：底部导航「回忆」→ 高光 Tab（默认落在时间线，此为其后切换的高光 Tab）</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="font-size:8.5px">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
+      <span class="chip">时间线</span><span class="chip on">高光</span></div>
+    <div style="font-size:8.5px">
       <span class="chip on">全部</span><span class="chip">综合</span><span class="chip">高亲密</span>
       <span class="chip">高情绪</span><span class="chip">有趣</span><span class="chip">高总分</span></div>
     <div class="lbl">按日期倒序 · 7 条</div>
@@ -1613,7 +1615,9 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">G3</span><h3>回忆 · 类型筛选态</h3>
   <span class="pos">流程位置：G1 点击类型筛选条后</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="font-size:8.5px">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
+      <span class="chip">时间线</span><span class="chip on">高光</span></div>
+    <div style="font-size:8.5px">
       <span class="chip">全部</span><span class="chip">综合</span><span class="chip on">高亲密</span>
       <span class="chip">高情绪</span><span class="chip">有趣</span><span class="chip">高总分</span></div>
     <div class="lbl">高亲密 · 2 条</div>
@@ -1658,7 +1662,9 @@ table.tb th{background:#ededed}
   <div class="sc-head"><span class="sid">G5</span><h3>回忆 · 聊天记录不可见</h3>
   <span class="pos">流程位置：设置中将聊天记录设为不可见后 · 高光列表隐藏类型与总结</span></div>
   <div class="sc-body">
-    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="font-size:8.5px">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
+      <span class="chip">时间线</span><span class="chip on">高光</span></div>
+    <div style="font-size:8.5px">
       <span class="chip on">全部</span><span class="chip">综合</span><span class="chip">高亲密</span>
       <span class="chip">高情绪</span><span class="chip">有趣</span><span class="chip">高总分</span></div>
     <div class="box d" style="font-size:8.4px;padding:3px;line-height:1.5">
@@ -1687,10 +1693,11 @@ table.tb th{background:#ededed}
 </div>
 <div class="screen">
   <div class="sc-head"><span class="sid">G6</span><h3>回忆 · 时间线 Tab</h3>
-  <span class="pos">流程位置：底部导航「回忆」→ 时间线 Tab</span></div>
+  <span class="pos">流程位置：底部导航「回忆」（默认落在时间线 Tab）</span></div>
   <div class="sc-body">
     <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
-      <span class="chip">高光</span><span class="chip on">时间线</span></div>
+      <span class="chip on">时间线</span><span class="chip">高光</span></div>
+    <div style="display:flex;justify-content:flex-end;font-size:8px;color:#5a8fd6;margin-bottom:3px">管理纪念日 ›</div>
     <div style="border-left:2px solid #c9b8d6;margin-left:6px;padding-left:10px">
       <div style="margin-bottom:5px;display:flex;gap:4px;align-items:flex-start">
         <span style="width:7px;height:7px;border-radius:50%;background:#c0392b;margin-left:-14px;margin-top:6px;flex:none"></span>
@@ -1718,7 +1725,7 @@ table.tb th{background:#ededed}
     </div>
     <div class="box d" style="font-size:7.8px;color:#888;margin-top:3px">
       只展示有备注或纪念日的日期 · 纪念日收录未来 90 天</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="on">回忆</span><span class="">设置</span></div></div>
-    <div class="meta"><h4>关键元素</h4><ul><li>顶部两个 Tab：高光 / 时间线，当前选中「时间线」</li><li>竖线纵向贯穿各日期节点，节点圆点连接日期</li><li>未来发生的纪念日在上并显示倒数</li><li>按日期倒序的条目列表：备注条目显示备注正文摘要，纪念日条目显示名称与倒数或正数</li><li>同一天同时有备注与纪念日时合并为一个日期分组</li><li>只展示有备注或纪念日的日期</li></ul><h4>用户可执行操作</h4><ul><li>切换高光 / 时间线 Tab</li><li>点击备注条目进入日详情</li><li>点击纪念日条目进入纪念日编辑</li></ul><h4>操作后去向</h4><ul><li>切换 <span class="to">→ G1 高光列表</span></li><li>点击备注条目 <span class="to">→ D1 日详情</span></li><li>点击纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>新增纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li></ul><div class="tbd"><b>规则</b>时间线按日期倒序；未来发生的纪念日在上显示倒数，今天及过去的备注与已过纪念日在下。</div><div class="tbd"><b>规则</b>纪念日只纳入今天及未来 90 天内的发生日；备注展示全部已填写备注的日期。</div><div class="tbd"><b>规则</b>只渲染有备注或纪念日的日期，其他日期不出现。</div><div class="tbd"><b>规则</b>时间线以竖线纵向贯穿各日期节点，节点圆点与竖线相连。</div><div class="tbd"><b>规则</b>聊天记录设为不可见时，备注条目隐藏正文并显示「内容已隐藏」，纪念日条目照常展示。</div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>顶部两个 Tab：时间线 / 高光，默认选中「时间线」</li><li>右上角「管理纪念日」入口进入纪念日管理页</li><li>竖线纵向贯穿各日期节点，节点圆点连接日期</li><li>未来发生的纪念日在上并显示倒数</li><li>按日期倒序的条目列表：备注条目显示备注正文摘要，纪念日条目显示名称与倒数或正数</li><li>同一天同时有备注与纪念日时合并为一个日期分组</li><li>只展示有备注或纪念日的日期</li></ul><h4>用户可执行操作</h4><ul><li>切换时间线 / 高光 Tab</li><li>点击备注条目进入日详情</li><li>点击纪念日条目进入纪念日编辑</li><li>点击「管理纪念日」进入管理页</li></ul><h4>操作后去向</h4><ul><li>切换 <span class="to">→ G1 高光列表</span></li><li>点击备注条目 <span class="to">→ D1 日详情</span></li><li>点击纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>新增纪念日 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>管理纪念日 <span class="to">→ G10 纪念日管理</span></li></ul><div class="tbd"><b>规则</b>时间线按日期倒序；未来发生的纪念日在上显示倒数，今天及过去的备注与已过纪念日在下。</div><div class="tbd"><b>规则</b>纪念日只纳入今天及未来 90 天内的发生日；备注展示全部已填写备注的日期。</div><div class="tbd"><b>规则</b>只渲染有备注或纪念日的日期，其他日期不出现。</div><div class="tbd"><b>规则</b>时间线以竖线纵向贯穿各日期节点，节点圆点与竖线相连。</div><div class="tbd"><b>规则</b>聊天记录设为不可见时，备注条目隐藏正文并显示「内容已隐藏」，纪念日条目照常展示。</div></div>
   </div>
 </div>
 <div class="screen">
@@ -1726,7 +1733,8 @@ table.tb th{background:#ededed}
   <span class="pos">流程位置：时间线无任何条目</span></div>
   <div class="sc-body">
     <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>回忆</span></div><div class="body"><div style="display:flex;gap:4px;font-size:9px;margin-bottom:3px">
-      <span class="chip">高光</span><span class="chip on">时间线</span></div>
+      <span class="chip on">时间线</span><span class="chip">高光</span></div>
+    <div style="display:flex;justify-content:flex-end;font-size:8px;color:#5a8fd6;margin-bottom:3px">管理纪念日 ›</div>
     <div class="ctr">
       <div class="img" style="width:48px;height:48px">空</div>
       <div style="font-size:10.5px;font-weight:700">这段时间没有即将到来的纪念日</div>
@@ -1739,7 +1747,7 @@ table.tb th{background:#ededed}
 </div>
 <div class="screen">
   <div class="sc-head"><span class="sid">G8</span><h3>新增 / 编辑纪念日</h3>
-  <span class="pos">流程位置：G6 时间线或 G7 空状态进入 · 表单页</span></div>
+  <span class="pos">流程位置：G6 时间线、G7 空状态或 G10 管理页进入 · 表单页</span></div>
   <div class="sc-body">
     <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>新增纪念日</span></div><div class="body"><div class="lbl">事件名称</div>
     <div class="inp" style="font-size:9.5px">恋爱纪念日</div>
@@ -1792,6 +1800,34 @@ table.tb th{background:#ededed}
       <div class="row"><div class="btn">取消</div><div class="btn pri">确定</div></div>
     </div></div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="on">回忆</span><span class="">设置</span></div></div>
     <div class="meta"><h4>关键元素</h4><ul><li>居中日期选择弹窗，底部遮罩覆盖表单</li><li>弹窗顶部「公历／农历」分段切换，默认公历</li><li>月份切换与星期表头，选中日高亮</li><li>确定后把所选日期回填到目标日字段</li></ul><h4>用户可执行操作</h4><ul><li>切换公历／农历</li><li>切换月份</li><li>点选日期</li><li>确定回填</li><li>取消关闭</li></ul><h4>操作后去向</h4><ul><li>确定 <span class="to">→ G8 新增 / 编辑纪念日（目标日已回填）</span></li><li>取消 <span class="to">→ G8 新增 / 编辑纪念日</span></li></ul><div class="tbd"><b>规则</b>公历模式下按公历日期选择；农历模式下按农历日期选择。</div><div class="tbd"><b>规则</b>农历所选日期在确定时换算为公历日期存储，回填到 G8 的目标日字段。</div><div class="tbd"><b>规则</b>取消不改变原有目标日。</div></div>
+  </div>
+</div>
+<div class="screen">
+  <div class="sc-head"><span class="sid">G10</span><h3>纪念日管理</h3>
+  <span class="pos">流程位置：G6 时间线点击『管理纪念日』进入 · 列表页</span></div>
+  <div class="sc-body">
+    <div class="ph"><div class="pbar"><span>09:41</span><span>▮▮▮</span></div><div class="ttl"><span>纪念日管理</span></div><div class="body"><div class="inp" style="font-size:8.6px;color:#999">🔍 搜索纪念日名称</div>
+    <div class="btn pri" style="width:100%;font-size:9px">＋ 新增纪念日</div>
+    <div class="lbl">全部纪念日 · 按目标日倒序 · 4 条</div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>恋爱三周年</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">12月13日 · 每年 · 距离还有 12 天</div></div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>结婚纪念日</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">11月28日 · 每年 · 已过 3 天</div></div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>初次见面</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">10月01日 · 农历 · 不重复</div></div>
+    <div class="box" style="font-size:9px;padding:4px">
+      <div style="display:flex;justify-content:space-between">
+        <b>每月纪念</b><span style="font-size:7.5px;color:#5a8fd6">编辑 · 删除</span></div>
+      <div style="font-size:8px;color:#666">每月 · 距离还有 8 天</div></div>
+    <div class="box d" style="font-size:7.6px;color:#888;margin-top:3px">
+      改动实时同步到时间线与时间墙标签</div></div><div class="pnav"><span class="">时间墙</span><span class="">趋势</span><span class="">喜好礼物</span><span class="on">回忆</span><span class="">设置</span></div></div>
+    <div class="meta"><h4>关键元素</h4><ul><li>顶部搜索框按名称查询，为空时展示全部</li><li>「＋ 新增纪念日」进入新增表单</li><li>列表按目标日倒序，每项显示名称、目标日（农历录入加标记）、重复设置与倒数或正数</li><li>每项提供「编辑」与「删除」</li></ul><h4>用户可执行操作</h4><ul><li>输入名称搜索</li><li>清空搜索恢复全部</li><li>新增纪念日</li><li>编辑纪念日</li><li>删除纪念日（二次确认）</li><li>左滑删除</li></ul><h4>操作后去向</h4><ul><li>新增 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>编辑 <span class="to">→ G8 新增 / 编辑纪念日</span></li><li>删除后返回 <span class="to">→ G6 时间线（条目已移除）</span></li></ul><div class="tbd"><b>规则</b>纪念日为唯一数据源：新增、编辑、删除后时间线（8.6）与时间墙 / 月视图纪念日标签（8.7）实时更新。</div><div class="tbd"><b>规则</b>删除纪念日只移除该纪念日及其标签，备注、评估与其他纪念日不受影响。</div><div class="tbd"><b>规则</b>搜索只过滤列表展示，不改变纪念日数据与时间线。</div><div class="tbd"><b>规则</b>农历录入的纪念日在此统一展示换算后的公历日期并加「农历」标记。</div></div>
   </div>
 </div>
 </div>
@@ -2192,8 +2228,8 @@ table.tb th{background:#ededed}
 </table>
 </div>
 <footer>
-<p><b>屏幕统计</b>：A 启动与同步 10 屏 · B 时间墙 5 屏 · C 日卡片 8 屏 · D 日详情 12 屏 ·
-E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 4 屏 · H 设置 9 屏 ——<b>共 66 屏</b>。</p>
+<p><b>屏幕统计</b>：A 启动与同步 10 屏 · B 时间墙 7 屏 · C 日卡片 10 屏 · D 日详情 12 屏 ·
+E 趋势 4 屏 · F 喜好与礼物 14 屏 · G 回忆 10 屏 · H 设置 9 屏 ——<b>共 76 屏</b>。</p>
 <p><b>手机壳内外的分工</b>：手机壳内＝最终界面呈现内容；手机壳外的「关键元素 / 用户可执行操作 / 操作后去向 / 规则」＝给开发看的实现说明，不绘制到界面上。</p>
 <p>配套文档：《LingLing 需求描述文档》。两份交付物中的阈值、文案、字段、优先级规则一一对应，需求文档全 16 章无未定项。</p>
 </footer>

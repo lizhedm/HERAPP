@@ -7,10 +7,11 @@ import '../theme/ling_theme.dart';
 
 /// 关系天气图标。形状按天气类型区分，不依赖颜色传达含义。
 class WeatherIcon extends StatelessWidget {
-  const WeatherIcon(this.weather, {super.key, this.size = 18});
+  const WeatherIcon(this.weather, {super.key, this.size = 18, this.color});
 
   final core.WeatherType weather;
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,7 @@ class WeatherIcon extends StatelessWidget {
         width: size,
         height: size,
         child: CustomPaint(
-          painter: _WeatherPainter(weather, palette.onSurface),
+          painter: _WeatherPainter(weather, color ?? palette.onSurface),
         ),
       ),
     );

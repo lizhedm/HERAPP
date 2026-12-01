@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api/ling_client.dart';
 import '../edit/day_user_data.dart';
 import '../gate/password_gate.dart';
+import '../memory/anniversary_repository.dart';
 import '../settings/display_preferences.dart';
 import '../settings/settings_page.dart';
 import '../settings/visibility.dart';
@@ -61,6 +62,9 @@ class _TimeWallScreenState extends State<TimeWallScreen>
       );
   late final TimeWallLoader _loader = TimeWallLoader(_client);
   late final DayUserDataStore _userData = DayUserDataStore(_client);
+  late final AnniversaryRepository _anniversaryRepository =
+      AnniversaryRepository(_client);
+  List<core.Anniversary> _anniversaries = const [];
   late PasswordGate _gate = PasswordGate()..grant(widget.startUnlocked);
   DeviceCredentials? _credentials;
   bool _initialized = false;
@@ -137,6 +141,7 @@ class _TimeWallScreenState extends State<TimeWallScreen>
     }
     if (!mounted) return;
     setState(() {
+      _anniversaries = AnniversaryRepository.fromPage(local);
       _days = _days?.map(_userData.apply).toList();
       _syncGeneration++;
     });
@@ -218,13 +223,22 @@ class _TimeWallScreenState extends State<TimeWallScreen>
       await _client.flushPending();
       await _credentials?.refresh();
       final loaded = await _loader.load(dates: dates);
+      List<core.Anniversary>? anniversaries;
       try {
         if (dates == null) await _userData.load();
       } on ApiException {
         // 用户编辑拉取失败时先展示评估数据，编辑时再回写。
       }
+      if (dates == null) {
+        try {
+          anniversaries = await _anniversaryRepository.load();
+        } on ApiException {
+          // 纪念日拉取失败时保留已显示的本地列表。
+        }
+      }
       if (!mounted) return;
       setState(() {
+        if (anniversaries != null) _anniversaries = anniversaries;
         final records = {
           if (dates != null)
             for (final day in _days ?? const <DayRecord>[])
@@ -266,6 +280,7 @@ class _TimeWallScreenState extends State<TimeWallScreen>
     setState(() {
       _days = [
         for (final current in _days!) current.date == day.date ? day : current,
+        if (!_days!.any((current) => current.date == day.date)) day,
       ];
     });
     try {
@@ -273,6 +288,30 @@ class _TimeWallScreenState extends State<TimeWallScreen>
     } on ApiException {
       // 回写失败保留本地结果，下次进入时以服务端为准。
     }
+  }
+
+  Future<core.Anniversary> _saveAnniversary(core.Anniversary item) async {
+    final saved = await _anniversaryRepository.save(item);
+    if (mounted)
+      setState(() {
+        _anniversaries = [
+          for (final current in _anniversaries)
+            if (current.id != saved.id) current,
+          saved,
+        ];
+      });
+    return saved;
+  }
+
+  Future<void> _deleteAnniversary(core.Anniversary item) async {
+    await _anniversaryRepository.delete(item);
+    if (mounted)
+      setState(
+        () => _anniversaries = [
+          for (final current in _anniversaries)
+            if (current.id != item.id) current,
+        ],
+      );
   }
 
   @override
@@ -332,6 +371,9 @@ class _TimeWallScreenState extends State<TimeWallScreen>
         builder: (context, _) => AppShell(
           key: _shellKey,
           days: days,
+          anniversaries: _anniversaries,
+          onSaveAnniversary: _saveAnniversary,
+          onDeleteAnniversary: _deleteAnniversary,
           theme: _theme,
           client: _client,
           gate: _gate,

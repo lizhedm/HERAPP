@@ -21,7 +21,9 @@ class MonthCardStates {
 
   /// 封面 → 一句话总结 → 封面。
   void toggle(String date) {
-    _overrides[date] = of(date) == core.CardState.COVER ? core.CardState.SUMMARY : core.CardState.COVER;
+    _overrides[date] = of(date) == core.CardState.COVER
+        ? core.CardState.SUMMARY
+        : core.CardState.COVER;
   }
 
   bool get hasBulkToggle => false;
@@ -52,6 +54,10 @@ class MonthView extends StatelessWidget {
     required this.year,
     required this.month,
     required this.days,
+    this.anniversaries = const [],
+    this.today,
+    this.descending = true,
+    this.onOrderChanged,
     required this.summary,
     required this.states,
     required this.onToggle,
@@ -69,6 +75,10 @@ class MonthView extends StatelessWidget {
   final int year;
   final int month;
   final List<DayRecord> days;
+  final List<core.Anniversary> anniversaries;
+  final DateTime? today;
+  final bool descending;
+  final ValueChanged<bool>? onOrderChanged;
   final PeriodSummary summary;
   final MonthCardStates states;
   final ValueChanged<DayRecord> onToggle;
@@ -97,6 +107,24 @@ class MonthView extends StatelessWidget {
           onNext: onNextMonth,
           onOpenPicker: onOpenMonthPicker,
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
+          child: Row(
+            children: [
+              const Text('排列顺序', style: TextStyle(fontSize: 12)),
+              const Spacer(),
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('正序')),
+                  ButtonSegment(value: true, label: Text('倒序')),
+                ],
+                selected: {descending},
+                onSelectionChanged: (value) =>
+                    onOrderChanged?.call(value.first),
+              ),
+            ],
+          ),
+        ),
         if (weekFocus != null)
           _WeekBanner(
             focus: weekFocus!,
@@ -116,15 +144,30 @@ class MonthView extends StatelessWidget {
             ),
             itemCount: days.length,
             itemBuilder: (context, index) {
-              final day = days[index];
+              final day = descending
+                  ? days[days.length - 1 - index]
+                  : days[index];
+              final date = DateTime.parse(day.date);
+              final matching = [
+                for (final item in anniversaries)
+                  if (const core.AnniversaryService().occursOn(item, date))
+                    item,
+              ];
               return DayCard(
                 key: ValueKey('day-${day.date}'),
                 record: contentHidden ? day.copyWith(hidden: true) : day,
+                anniversaries: matching,
+                allAnniversaries: anniversaries,
+                isToday:
+                    today != null &&
+                    day.date == today!.toIso8601String().substring(0, 10),
                 face: states.of(day.date),
                 highlighted: weekFocus?.dates.contains(day.date) ?? false,
                 onToggle: () => onToggle(day),
                 onOpen: () => onOpenDay(day),
-                onLongPress: onLongPress == null ? null : () => onLongPress!(day),
+                onLongPress: onLongPress == null
+                    ? null
+                    : () => onLongPress!(day),
               );
             },
           ),
@@ -171,29 +214,79 @@ class _MonthSwitcher extends StatelessWidget {
           ),
           Row(
             key: const ValueKey('month-averages'),
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              WeatherIcon(summary.weather, size: 20),
-              const SizedBox(width: 6),
-              Text(weatherLabel(summary.weather),
-                  key: const ValueKey('month-weather'),
-                  style: TextStyle(fontSize: 12, color: palette.onSurfaceVariant)),
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: palette.primaryContainer,
+                  border: Border.all(color: palette.outlineVariant),
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    WeatherIcon(summary.weather, size: 24),
+                    Text(
+                      weatherLabel(summary.weather),
+                      key: const ValueKey('month-weather'),
+                      style: TextStyle(fontSize: 11, color: palette.onSurface),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(width: 14),
-              Text('均分 ${scoreText(summary.averageOverall)}',
-                  key: const ValueKey('month-overall')),
-              const SizedBox(width: 14),
-              Text('亲密度 ${scoreText(summary.averageIntimacy)}',
-                  key: const ValueKey('month-intimacy')),
+              _metric(
+                '平均总分',
+                scoreText(summary.averageOverall),
+                const ValueKey('month-overall'),
+              ),
+              const SizedBox(width: 16),
+              _metric(
+                '平均亲密度',
+                scoreText(summary.averageIntimacy),
+                const ValueKey('month-intimacy'),
+              ),
+              const SizedBox(width: 16),
+              _metric(
+                '已评估',
+                '${summary.evaluatedDays}',
+                const ValueKey('month-evaluated'),
+              ),
             ],
           ),
         ],
       ),
     );
   }
+
+  Widget _metric(String label, String value, Key key) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: TextStyle(fontSize: 10, color: palette.onSurfaceVariant),
+      ),
+      Text(
+        value,
+        key: key,
+        style: TextStyle(
+          fontSize: 15,
+          fontFamily: palette.numberFont,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ],
+  );
 }
 
 class _WeekBanner extends StatelessWidget {
-  const _WeekBanner({required this.focus, required this.palette, required this.onShowWholeMonth});
+  const _WeekBanner({
+    required this.focus,
+    required this.palette,
+    required this.onShowWholeMonth,
+  });
 
   final WeekFocus focus;
   final LingPalette palette;

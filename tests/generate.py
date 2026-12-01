@@ -96,7 +96,7 @@ def render_dart(path: str, items: list) -> str:
         sig = "(tester) async {" if widget_style else "() {"
         lines.append(f"  {fn}('{dart_escape(name)}', {sig}")
         lines.append(f"    // 实现 {case['id']} 的断言")
-        lines.append(f"  }}, skip: '{case['id']} 待实现');")
+        lines.append("  }, skip: true);")
         lines.append("")
 
     lines.append("}")

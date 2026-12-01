@@ -34,6 +34,28 @@ function coverVars(d){
    只在当前月视图生命周期内有效，切屏即清（对应文档「离开后回到
    设置页的默认态」）。 */
 const CARD_FLIP = new Map();
+
+/* ---------- 纪念日标签（B5 / C10 / G6 共用） ----------
+   一个标签就是一粒彩色胶囊，颜色由纪念日在 ANNIVERSARIES 里的 color 下标
+   决定 —— 同一纪念日在所有屏颜色一致，不同纪念日不同色。
+   卡片上最多 3 个，超出折叠成「+N」：卡片只有 173pt 宽，
+   超过 3 个标签会换行把信息条挤走，折叠是版式硬约束不是提示。 */
+function annvTagHTML(name){
+  const c = annvColorOf(annvByName(name));
+  /* 玻璃底 + 前置色点：底色与文字沿用封面角标同一套 --art-chip / --art-ink
+     （深封面深片白字、浅封面浅片深字），纪念日的「颜色」只由这粒小圆点承载。
+     名称单独包一层 span，窄卡上让文字先省略、色点与 +N 不被挤掉。 */
+  return `<span class="annv-tag" style="--av:${c.dot}"><i class="annv-dot"></i><span class="annv-nm">${esc(name)}</span></span>`;
+}
+function annvStrip(names, opts = {}){
+  if (!names || !names.length) return '';
+  const max = opts.max || 3;
+  const shown = names.slice(0, max);
+  const extra = names.length - shown.length;
+  const more = extra > 0 ? `<span class="annv-tag more">+${extra}</span>` : '';
+  return `<div class="dc-annv">${shown.map(annvTagHTML).join('')}${more}</div>`;
+}
+
 function dayCard(d, state, opts = {}){
   const cover = opts.cover || 'slot';
   /* base = 这张卡「没被用户翻过时」该是什么态。它不等于 S.cardState：
@@ -48,11 +70,14 @@ function dayCard(d, state, opts = {}){
      那屏要对比的恰好是「同时看到不同态」，功能就被自己的交互毁掉了。 */
   if (!opts.static && CARD_FLIP.has(d.day)) state = CARD_FLIP.get(d.day);
 
-  /* C4 未同步：置灰占位，两态不适用，箭头降级 */
+  /* C4 未同步：置灰占位，两态不适用，箭头降级。
+     纪念日标签照常展示 —— 标签是日历属性，与该日是否同步、有无消息无关
+     （B5 明确：当天卡、无消息日、未同步日上均可展示）。 */
   if (d.unsync){
-    return h(`<div class="daycard is-unsync" data-day="${d.day}" title="${d.date} · 未同步">
+    const annv = annvStrip(opts.annv);
+    return h(`<div class="daycard is-unsync${annv ? ' has-annv' : ''}" data-day="${d.day}" title="${d.date} · 未同步">
       <div class="dc-body"><span class="dc-big num">${d.day}</span><span class="dc-flag">未同步</span></div>
-      ${cardGo(d, true)}
+      ${annv}${cardGo(d, true)}
     </div>`);
   }
 
@@ -66,16 +91,21 @@ function dayCard(d, state, opts = {}){
      写入总结或备注后弱化解除（.on），恢复全不透明并显示标记。 */
   if (d.noMsg){
     const woke = !!(d.note || d.summary);
-    return h(`<div class="daycard is-nomsg${woke ? ' on' : ''}" data-day="${d.day}"
+    const annv = annvStrip(opts.annv);
+    return h(`<div class="daycard is-nomsg${woke ? ' on' : ''}${annv ? ' has-annv' : ''}" data-day="${d.day}"
       title="${d.date} · ${woke ? '无消息 · 已写入内容' : '已同步 · 当日无消息'}">
       <div class="dc-body"><span class="dc-big num">${d.day}</span></div>
       ${woke && d.note ? `<div class="dc-marks"><span class="mk note" title="有备注">${ic('note', { size:11 })}</span></div>` : ''}
-      ${cardGo(d)}
+      ${annv}${cardGo(d)}
       <span class="wspec abs">${woke ? 'Opacity 1' : 'Opacity .4'}</span>
     </div>`);
   }
 
   const fallback = !d.eval;                       // C3 评估缺失降级
+  /* 封面角标的墨色 / 贴片色提到卡片根节点上挂，而不是只挂在顶行 .dc-head ——
+     底部纪念日标签要用同一套 --art-chip / --art-ink 才像同一材质。
+     总结态无封面，留空，回落到 CSS 里的 surface/on-surface 兜底值。 */
+  const inkV = (!fallback && state !== 'SUMMARY') ? artVars(d.emotionScore) : '';
   const wxType = fallback ? 'PENDING' : d.weather;
   const marks = [];
   /* 线框图用 ★ ● 📝 示意三种标记。换成同源图标，并保证三者可一眼区分：
@@ -111,18 +141,44 @@ function dayCard(d, state, opts = {}){
     /* C1：封面铺满，角标浮在上面 */
     cls += fallback ? '' : ' has-art';
     /* 角标的墨色跟着蒙层后的封面明度翻转（见 data.js 的 emoInk）。
-       原先无条件白字 + 阴影，在浅色封面上实测只有 1.9 —— 阴影救不了对比度。 */
-    const inkV = fallback ? '' : artVars(d.emotionScore);
+       原先无条件白字 + 阴影，在浅色封面上实测只有 1.9 —— 阴影救不了对比度。
+       inkV 已在上面算好并挂到卡片根节点，顶行与底部标签一起继承。 */
     body = `${fallback ? `<div class="dc-art ph"><span>默认占位封面</span></div>` : coverArt(d, cover)}
       <div class="dc-veil"></div>
-      <div class="dc-head on-art" style="${inkV}"><span class="dc-date num">${d.day}</span>${wxZone}</div>
+      <div class="dc-head on-art"><span class="dc-date num">${d.day}</span>${wxZone}</div>
       ${fallback ? `<div class="dc-body end"><span class="dc-flag">${emptyHint(d)}</span></div>` : ''}`;
   }
 
-  return h(`<div class="${cls}${opts.sel ? ' sel' : ''}${opts.wk ? ' wk' : ''}${opts.wk === false && opts.dimOut ? ' wk-out' : ''}" data-lv="${d.level}" data-day="${d.day}" data-base="${base}"${fallback ? ' data-fallback="1"' : ''}
+  /* 纪念日标签：封面态与总结态都展示（B5）。绝对定位在卡片底部，
+     避开左下的标记区与右下的箭头 —— 两态位置不变，切态时不跳动。 */
+  const annv = annvStrip(opts.annv);
+  return h(`<div class="${cls}${opts.sel ? ' sel' : ''}${opts.wk ? ' wk' : ''}${opts.wk === false && opts.dimOut ? ' wk-out' : ''}${annv ? ' has-annv' : ''}" style="${inkV}" data-lv="${d.level}" data-day="${d.day}" data-base="${base}"${fallback ? ' data-fallback="1"' : ''}
     title="${d.date}${fallback ? ' · ' + emptyHint(d) : ` · ${WX[d.weather].name} · 总分 ${d.overallScore} · L${d.level}`}">
-    ${body}${markZone}${cardGo(d, fallback)}
+    ${body}${markZone}${annv}${cardGo(d, fallback)}
     <span class="wspec abs">InkWell</span>
+  </div>`);
+}
+
+/* ---------- C10 当天卡片 ----------
+   今天这张卡与普通日卡片长得刻意不同：
+   · 不展示封面、天气、情绪、分数、总结 —— 今天还没结束，任何「一天」的结论都还立不住
+   · 顶行日期 + 「今天」徽标，右上备注图标（有备注时）
+   · 中间一句「今天正在进行中」占位
+   · 命中纪念日则贴标签，操作只剩「收藏 / 备注」（其余在面板里置灰）
+   边框加粗是唯一与普通卡的视觉区分信号 —— 不能再借分数或天气来区分，
+   这两样恰好是今天卡不显示的东西。 */
+function todayCard(d){
+  return h(`<div class="daycard st-TODAY" data-day="${d.day}" title="${d.date} · 今天正在进行中">
+    <div class="dc-body">
+      <div class="dc-today-row">
+        <span class="dc-today-date num">${d.dateLabel || d.day + '日'}<span class="dc-today-badge">今天</span></span>
+        ${d.note ? `<span class="dc-note-ic">${ic('note', { size:12 })}</span>` : ''}
+      </div>
+      <p class="dc-ongoing">今天正在进行中</p>
+    </div>
+    ${annvStrip(d.annv)}
+    ${cardGo(d)}
+    <span class="wspec abs">InkWell · Today</span>
   </div>`);
 }
 

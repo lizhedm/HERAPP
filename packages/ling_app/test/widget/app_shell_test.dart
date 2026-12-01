@@ -53,6 +53,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('nav-memory')));
     await tester.pumpAndSettle();
+    expect(find.text('这段时间没有即将到来的纪念日'), findsOneWidget);
+    await tester.tap(find.text('高光'));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('memory-empty')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('nav-settings')));

@@ -384,7 +384,8 @@
     "PREFERENCE_ITEM",
     "PREFERENCE_CATEGORY_CUSTOM",
     "GIFT_ITEM",
-    "USER_PREFERENCE"
+    "USER_PREFERENCE",
+    "ANNIVERSARY"
    ]
   },
   "GateStatus": {

@@ -1,6 +1,7 @@
 /* ===========================================================
-   B 组 · 时间墙（5 屏）
+   B 组 · 时间墙（7 屏）
    B0 无数据 · B1 年视图 · B2 月份宫格 · B3 月视图卡片墙 · B4 周定位态
+   B5 月视图 · 纪念日标签 · B6 月视图 · 正序/倒序切换
    =========================================================== */
 
 const G_B = '时间墙';
@@ -102,6 +103,57 @@ reg({
       + `<div class="content flush tight">
         ${wall(ctx.cardState, ctx.cover, { wk:wkDays, noSel:true })}
         <p class="hint" style="margin:8px 18px 0">周摘要行的天气按该周有评估日期的天气综合分平均值映射。点「显示全月」清除高亮与周摘要行，回到 B3。</p>
+      </div>`;
+  }
+});
+
+reg({
+  sid:'B5', title:'月视图 · 纪念日标签', nav:'wall', group:G_B,
+  note:'B3 当月某日命中纪念日时，日卡片底部贴彩色标签。同一纪念日在所有日期、所有屏颜色一致；单卡最多 3 个，超出折叠为「+N」；封面态与总结态都展示，当天卡、无消息日、未同步日同样可展示。',
+  build(ctx){
+    return monthBar()
+      + `<div class="content">
+        <div class="cardrule">
+          <div class="cr-tx">纪念日以彩色标签贴在日卡片底部。同一纪念日处处同色，单卡最多 <b>3</b> 个、超出折叠为「+N」，封面态与总结态都展示。</div>
+          <span class="wspec abs">—</span>
+        </div>
+        <div class="annv-demo">
+          ${/* static:true —— 两张是版式示意、共用同一 MONTH，避免轻点把两张一起翻 */''}
+          ${dayCard(MONTH[10], 'COVER',   { cover:ctx.cover, static:true, annv:['恋爱三周年','每月纪念'] })}
+          ${dayCard(MONTH[11], 'SUMMARY', { cover:ctx.cover, static:true, annv:['结婚纪念日','初次见面','每月纪念','恋爱三周年'] })}
+        </div>
+        <div class="card flat">
+          <h3 class="sec-ttl">标签配色 · 同一纪念日恒同色</h3>
+          <div class="annv-key">${ANNIVERSARIES.map(a => {
+            const c = annvColorOf(a);
+            return `<span class="ak-row">
+              <i style="background:${c.bg};color:${c.fg}">${esc(a.name.slice(0, 1))}</i>
+              <b>${esc(a.name)}</b>
+              <em>${annvMeta(a).slice(1).join(' · ')}</em>
+            </span>`;
+          }).join('')}</div>
+          <p class="hint">颜色按创建顺序从预置调色板轮转分配，与时间线（G6）读取同一份纪念日数据、保持一致。标签只读、点击不跳转；进入日详情仍走卡片右下角箭头。</p>
+        </div>
+      </div>`;
+  }
+});
+
+reg({
+  sid:'B6', title:'月视图 · 正序 / 倒序切换', nav:'wall', group:G_B,
+  note:'B3 顶部月份切换器旁切排列顺序。默认倒序（月末在上），与年视图、月份选择页口径一致。排序只改卡片排列顺序，不改每张卡各自的两态状态、纪念日标签与周定位高亮；偏好跨会话保留、不回写后端。',
+  build(ctx){
+    const days = MONTH.slice().reverse();   // 倒序：月末在上
+    return monthBar()
+      + `<div class="sortbar">
+        <span class="sb-lb">排列顺序</span>
+        ${segIn(['正序','倒序'], 1)}
+        <span class="sb-hint">默认倒序 · 月末在上</span>
+        <span class="wspec abs">SegmentedButton</span>
+      </div>`
+      + `<div class="content flush tight">
+        <div class="wall">${days.map(d =>
+          dayCard(d, ctx.cardState, { cover:ctx.cover, sel:d.day === DAY_SEL.day })).join('')}</div>
+        <p class="hint" style="margin:8px 18px 0">切到「正序」后月初在上。仅改变排列顺序，卡片状态、纪念日标签与周定位高亮都不变。</p>
       </div>`;
   }
 });

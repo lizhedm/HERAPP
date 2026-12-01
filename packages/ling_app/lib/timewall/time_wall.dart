@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:ling_core/ling_core.dart' as core;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/ling_client.dart';
 import '../design/design_page.dart';
@@ -50,6 +51,7 @@ class TimeWall extends StatefulWidget {
   const TimeWall({
     super.key,
     required this.days,
+    this.anniversaries = const [],
     required this.theme,
     this.defaultCardState = core.CardState.COVER,
     this.initialStatsExpanded = false,
@@ -66,6 +68,7 @@ class TimeWall extends StatefulWidget {
   final int syncGeneration;
   final String? today;
   final List<DayRecord> days;
+  final List<core.Anniversary> anniversaries;
   final core.Theme theme;
   final core.CardState defaultCardState;
   final bool initialStatsExpanded;
@@ -98,11 +101,20 @@ class TimeWallState extends State<TimeWall> {
 
   /// 月视图的卡片状态按「年-月」保存，离开该月后丢弃（需求 4.6）。
   final Map<String, MonthCardStates> _cardStates = {};
+  bool _descending = true;
 
   @override
   void initState() {
     super.initState();
     _stack = [widget.initialRoute];
+    SharedPreferences.getInstance()
+        .then((prefs) {
+          if (mounted)
+            setState(
+              () => _descending = prefs.getBool('timewall.descending') ?? true,
+            );
+        })
+        .catchError((Object _) {});
   }
 
   @override
@@ -212,6 +224,7 @@ class TimeWallState extends State<TimeWall> {
       TimeWallLevel.monthPicker => MonthPickerPage(
         year: route.year!,
         months: _aggregator.monthsOf(route.year!, _days),
+        today: DateTime.now(),
         onOpenMonth: (month) => _push(TimeWallRoute.month(route.year, month)),
         onBack: _pop,
       ),
@@ -230,8 +243,12 @@ class TimeWallState extends State<TimeWall> {
     for (final day in widget.days) {
       if (day.date == date) return day;
     }
+    if (date == _localToday)
+      return DayRecord(date: date, synced: true, messageCount: 0);
     return null;
   }
+
+  String get _localToday => DateTime.now().toIso8601String().substring(0, 10);
 
   void _commit(DayRecord day) {
     setState(() => _overrides[day.date] = day);
@@ -241,6 +258,50 @@ class TimeWallState extends State<TimeWall> {
   Widget _day(String date) {
     final record = _recordOf(date);
     final client = widget.client;
+    if (date == _localToday && record != null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('$date · 今天'),
+          leading: IconButton(
+            onPressed: _pop,
+            icon: const Icon(Icons.arrow_back),
+            tooltip: '返回月视图',
+          ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            const Text(
+              '今天还在进行中',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              widget.contentHidden
+                  ? '内容已隐藏'
+                  : (record.note?.trim().isNotEmpty == true
+                        ? record.note!
+                        : '还没有备注'),
+            ),
+            const SizedBox(height: 16),
+            if (!widget.contentHidden)
+              OutlinedButton.icon(
+                onPressed: () => _editNote(record),
+                icon: const Icon(Icons.edit_note),
+                label: Text(record.hasNote ? '编辑备注' : '添加备注'),
+              ),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  _commit(record.copyWith(favorite: !record.favorite)),
+              icon: Icon(
+                record.favorite ? Icons.bookmark : Icons.bookmark_border,
+              ),
+              label: Text(record.favorite ? '取消收藏' : '收藏这一天'),
+            ),
+          ],
+        ),
+      );
+    }
     if (record == null || client == null) {
       return _DayPlaceholder(date: date, onBack: _pop);
     }
@@ -320,6 +381,17 @@ class TimeWallState extends State<TimeWall> {
 
   Widget _month(int year, int month) {
     final days = _aggregator.daysOf(year, month, _days);
+    final today = DateTime.now();
+    final todayKey = _localToday;
+    if (year == today.year &&
+        month == today.month &&
+        !days.any((day) => day.date == todayKey)) {
+      days.add(
+        _overrides[todayKey] ??
+            DayRecord(date: todayKey, synced: true, messageCount: 0),
+      );
+      days.sort((a, b) => a.date.compareTo(b.date));
+    }
     final states = _states(year, month);
     void toggle(DayRecord day) => setState(() => states.toggle(day.date));
     void open(DayRecord day) => _push(TimeWallRoute.day(day.date));
@@ -349,6 +421,15 @@ class TimeWallState extends State<TimeWall> {
       year: year,
       month: month,
       days: days,
+      anniversaries: widget.anniversaries,
+      today: today,
+      descending: _descending,
+      onOrderChanged: (value) {
+        setState(() => _descending = value);
+        SharedPreferences.getInstance().then(
+          (prefs) => prefs.setBool('timewall.descending', value),
+        );
+      },
       summary: _aggregator.summarize(days),
       states: states,
       scrollController: _scroller('month-$year-$month'),
@@ -377,6 +458,7 @@ class TimeWallState extends State<TimeWall> {
 
   Future<void> _openActions(DayRecord day) async {
     final current = _recordOf(day.date) ?? day;
+    final isToday = current.date == _localToday;
     if (useDesignSurface) {
       final action = await _overlay.show<String>(
         (page, close) => designActionPanel(
@@ -394,7 +476,7 @@ class TimeWallState extends State<TimeWall> {
               detail: null,
               danger: false,
             ),
-            if (!widget.contentHidden) ...[
+            if (!widget.contentHidden && !isToday) ...[
               (
                 value: 'summary',
                 label: '编辑一句话总结',
@@ -409,7 +491,14 @@ class TimeWallState extends State<TimeWall> {
                 detail: '上限 200 字',
                 danger: false,
               ),
-            ],
+            ] else if (!widget.contentHidden)
+              (
+                value: 'note',
+                label: current.hasNote ? '编辑备注' : '添加备注',
+                icon: 'note',
+                detail: '上限 200 字',
+                danger: false,
+              ),
           ],
         ),
       );
@@ -441,7 +530,7 @@ class TimeWallState extends State<TimeWall> {
                 _commit(current.copyWith(favorite: !current.favorite));
               },
             ),
-            if (!widget.contentHidden) ...[
+            if (!widget.contentHidden && !isToday) ...[
               ListTile(
                 key: const ValueKey('action-summary'),
                 title: const Text('编辑总结'),
@@ -460,6 +549,28 @@ class TimeWallState extends State<TimeWall> {
                   _editNote(current);
                 },
               ),
+            ] else if (!widget.contentHidden)
+              ListTile(
+                key: const ValueKey('action-note'),
+                title: Text(current.hasNote ? '编辑备注' : '添加备注'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _editNote(current);
+                },
+              ),
+            if (isToday) ...[
+              const ListTile(
+                key: ValueKey('action-summary'),
+                title: Text('编辑总结'),
+                onTap: null,
+              ),
+              const ListTile(
+                key: ValueKey('action-reevaluate'),
+                title: Text('重新评估'),
+                onTap: null,
+              ),
+              const ListTile(title: Text('互动统计'), onTap: null),
+              const ListTile(title: Text('对话流'), onTap: null),
             ],
             ListTile(
               key: const ValueKey('action-cancel'),

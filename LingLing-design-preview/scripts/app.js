@@ -390,8 +390,10 @@ function bindFrame(){
       render();
     });
   });
-  /* 底部导航 / 侧边轨道 → 各自的默认落地屏（文档指定，不是「第一个匹配的屏」） */
-  const NAV_HOME = { wall:'B1', trend:'E1', pref:'F1', mem:'G1', set:'H1' };
+  /* 底部导航 / 侧边轨道 → 各自的默认落地屏（文档指定，不是「第一个匹配的屏」）
+     回忆的默认落地是<b>时间线 Tab</b>（G6），不是高光（G1）—— 时间线在 Tab 里排在前面、
+     默认选中，点「回忆」应先到它。 */
+  const NAV_HOME = { wall:'B1', trend:'E1', pref:'F1', mem:'G6', set:'H1' };
   frame.querySelectorAll('.navbar button, .rail-nav button').forEach(b => {
     b.onclick = () => {
       const t = NAV_HOME[b.dataset.navk];
@@ -401,9 +403,21 @@ function bindFrame(){
   frame.querySelectorAll('.tabs button').forEach(b => {
     b.onclick = () => {
       const t = b.textContent.trim();
-      const map = { '曲线':'E1', '情绪日历':'E2', '喜好':'F1', '礼物':'F8' };
+      const map = { '曲线':'E1', '情绪日历':'E2', '喜好':'F1', '礼物':'F8', '时间线':'G6', '高光':'G1' };
       if (map[t]){ S.sid = map[t]; save(); render(); }
     };
+  });
+  /* 回忆 · 时间线 / 纪念日：管理入口 → G10，新增/编辑 → G8，日期字段 → G9 弹窗，
+     弹窗确定/取消 → 回 G8。删除不在原型里真删，只做展示（对应文档的二次确认，可后续补）。 */
+  frame.querySelectorAll('.mgmt-link').forEach(b => b.onclick = () => { S.sid = 'G10'; save(); render(); });
+  frame.querySelectorAll('.add-annv, .mgmt-edit').forEach(b => b.onclick = () => { S.sid = 'G8'; save(); render(); });
+  frame.querySelectorAll('.js-date').forEach(b => b.onclick = () => { S.sid = 'G9'; save(); render(); });
+  frame.querySelectorAll('.pk-ok, .pk-cancel').forEach(b => b.onclick = () => { S.sid = 'G8'; save(); render(); });
+  // 时间线空状态的「去添加纪念日」只在这一屏指向 G8（G4 的同名空态按钮仍指向时间墙，不强绑）
+  if (S.sid === 'G7') frame.querySelectorAll('.em-acts .btn').forEach(b => b.onclick = () => { S.sid = 'G8'; save(); render(); });
+  // C10 长按面板里「添加备注」→ C7（收藏不可点，其余操作已置灰）
+  if (S.sid === 'C10') frame.querySelectorAll('.sheet-row').forEach(r => {
+    if (r.textContent.includes('备注')) r.onclick = () => { S.sid = 'C7'; save(); render(); };
   });
   /* H2 的主题瓦片：点击立即应用并返回设置首页（对应 UserPreference.theme 写入 + 返回即生效） */
   frame.querySelectorAll('[data-theme-pick]').forEach(b => {

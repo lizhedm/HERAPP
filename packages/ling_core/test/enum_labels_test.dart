@@ -8,8 +8,9 @@ import 'package:ling_core/ling_core.dart';
 import 'package:test/test.dart';
 
 void main() {
-  final snapshot = jsonDecode(File('../../tests/enum_snapshot.json').readAsStringSync())
-      as Map<String, dynamic>;
+  final snapshot =
+      jsonDecode(File('../../tests/enum_snapshot.json').readAsStringSync())
+          as Map<String, dynamic>;
   final docEnums = (snapshot['enums'] as Map).cast<String, dynamic>();
 
   List<String> docMembers(String name) =>
@@ -24,7 +25,6 @@ void main() {
     'BudgetRange': [for (final v in BudgetRange.values) v.label],
     'EmotionType': [for (final v in EmotionType.values) v.label],
     'MessageType': [for (final v in MessageType.values) v.label],
-    'CalendarSystem': [for (final v in CalendarSystem.values) v.label],
   };
 
   for (final entry in labelled.entries) {
@@ -32,6 +32,11 @@ void main() {
       expect(entry.value, docMembers(entry.key));
     });
   }
+
+  test('CalendarSystem 的成员名与需求文档逐项一致', () {
+    expect([for (final value in CalendarSystem.values) value.name],
+        docMembers('CalendarSystem'));
+  });
 
   test('中文枚举可按 label 反查', () {
     for (final v in EmotionType.values) {

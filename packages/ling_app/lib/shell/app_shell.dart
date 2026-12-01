@@ -29,6 +29,9 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.days,
+    this.anniversaries = const [],
+    this.onSaveAnniversary,
+    this.onDeleteAnniversary,
     required this.theme,
     this.client,
     this.onTheme,
@@ -54,6 +57,9 @@ class AppShell extends StatefulWidget {
   final int syncGeneration;
   final String? today;
   final List<DayRecord> days;
+  final List<core.Anniversary> anniversaries;
+  final Future<core.Anniversary> Function(core.Anniversary)? onSaveAnniversary;
+  final Future<void> Function(core.Anniversary)? onDeleteAnniversary;
   final core.Theme theme;
   final LingClient? client;
   final ValueChanged<core.Theme>? onTheme;
@@ -144,6 +150,7 @@ class AppShellState extends State<AppShell> {
       AppSection.wall => TimeWall(
         key: widget.wallKey,
         days: widget.days,
+        anniversaries: widget.anniversaries,
         theme: widget.theme,
         client: widget.client,
         contentHidden: widget.contentHidden,
@@ -178,6 +185,10 @@ class AppShellState extends State<AppShell> {
         widget.memory ??
             MemoryPage(
               days: widget.days,
+              anniversaries: widget.anniversaries,
+              onSaveAnniversary: widget.onSaveAnniversary,
+              onDeleteAnniversary: widget.onDeleteAnniversary,
+              today: DateTime.now(),
               onOpenWall: () => setState(() => _section = AppSection.wall),
               onOpenDay: (day) => widget.onOpenDay?.call(day.date),
               onDeleteHighlight: (day) =>

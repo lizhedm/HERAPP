@@ -1,10 +1,21 @@
 /* ===========================================================
-   G 组 · 回忆（5 屏）
+   G 组 · 回忆（10 屏）
+   顶部两个 Tab：时间线 / 高光，默认落在「时间线」。
    G1 高光列表 · G2 删除确认 · G3 类型筛选态 · G4 无高光
    G5 聊天记录不可见（隐藏总结与类型标签）
+   G6 时间线 Tab · G7 时间线空状态 · G8 新增/编辑纪念日
+   G9 选择日期（公历/农历） · G10 纪念日管理
    =========================================================== */
 
 const G_G = '回忆';
+
+/** 回忆页顶部 Tab。时间线在前、默认选中——它是回忆模块的默认落地。 */
+function memTabs(cur){
+  return `<div class="tabs">
+    <button class="${cur === 0 ? 'on' : ''}">时间线</button>
+    <button class="${cur === 1 ? 'on' : ''}">高光</button>
+  </div>`;
+}
 
 /** 高光条目。封面缩略图用的是日卡片同一套 coverVars —— 列表因此自带一条情绪色带 */
 function hlCard(d, opts = {}){
@@ -40,7 +51,8 @@ reg({
   note:'按日期倒序。每条含封面缩略、日期、类型标签、天气、总分/亲密度、情绪与总结摘要——高光快照的全部字段。长按删除，删除后原始日数据保持完整。',
   build(ctx){
     const hls = MONTH.filter(d => d.highlight).sort((a, b) => b.day - a.day);
-    return appBar({ title:'回忆', sub:`${hls.length} 条 · 按日期倒序`, actions:['search'], large:true, xl:true })
+    return memTabs(1)
+      + appBar({ title:'回忆', sub:`${hls.length} 条 · 按日期倒序`, actions:['search'], large:true, xl:true })
       + `<div class="content">
         ${hlChips('ALL')}
         <div class="list hl-list">${hls.map(d => hlCard(d, { cover:ctx.cover })).join('')}</div>
@@ -55,7 +67,8 @@ reg({
   note:'12.4 本机把聊天记录设为不可见后的高光列表。高光类型由总结与亮点判定（综合高光、有趣对话），条目里的总结也是原文的概括，所以类型标签和总结一起去掉，只留日期、分数、天气与情绪。封面保留：它由情绪分生成，不含原文。',
   build(ctx){
     const hls = MONTH.filter(d => d.highlight).sort((a, b) => b.day - a.day);
-    return appBar({ title:'回忆', sub:`${hls.length} 条 · 内容已隐藏`, actions:['search'], large:true, xl:true })
+    return memTabs(1)
+      + appBar({ title:'回忆', sub:`${hls.length} 条 · 内容已隐藏`, actions:['search'], large:true, xl:true })
       + `<div class="content">
         ${hlChips('ALL')}
         <div class="notice">
@@ -73,7 +86,8 @@ reg({
   back:'G1',
   build(ctx){
     const hls = MONTH.filter(d => d.highlight).sort((a, b) => b.day - a.day);
-    return appBar({ title:'回忆', sub:`${hls.length} 条 · 按日期倒序`, actions:['search'], large:true, xl:true })
+    return memTabs(1)
+      + appBar({ title:'回忆', sub:`${hls.length} 条 · 按日期倒序`, actions:['search'], large:true, xl:true })
       + `<div class="content">
         ${hlChips('ALL')}
         <div class="list hl-list">${hls.map((d, i) => hlCard(d, { cover:ctx.cover, on:i === 0 })).join('')}</div>
@@ -101,7 +115,8 @@ reg({
     const all = MONTH.filter(d => d.highlight);
     const hit = all.filter(d => d.hlType === '高亲密').sort((a, b) => b.day - a.day);
     const shown = hit.length ? hit : all.sort((a, b) => b.day - a.day).slice(0, 2);
-    return appBar({ title:'回忆', sub:'按类型筛选', actions:['search'], large:true, xl:true })
+    return memTabs(1)
+      + appBar({ title:'回忆', sub:'按类型筛选', actions:['search'], large:true, xl:true })
       + `<div class="content">
         ${hlChips('INTIMACY')}
         ${listHead('高亲密 · 按日期倒序', shown.length)}
@@ -122,7 +137,8 @@ reg({
   sid:'G4', title:'回忆 · 无高光', nav:'mem', group:G_G,
   note:'空状态向用户暴露具体阈值数字（85 / 70 / 90），数字从配置读取不硬编码——用户看到门槛才知道「为什么我一条都没有」。',
   build(ctx){
-    return appBar({ title:'回忆', large:true, xl:true })
+    return memTabs(1)
+      + appBar({ title:'回忆', large:true, xl:true })
       + `<div class="content">${emptyState({
         kind:'none',
         title:'还没有高光回忆',
@@ -130,6 +146,199 @@ reg({
         actions:['去时间墙看看']
       })}
       <p class="hint">也可以在任意日详情里手动「标记为高光」，手动高光的类型固定为综合高光。</p>
+      </div>`;
+  }
+});
+
+/* ───────────── 时间线 Tab 与纪念日管理（G6–G10） ───────────── */
+
+/** 时间线条目。竖线由 .timeline 的左边框贯穿，圆点绝对定位落在线上。
+    纪念日条目：圆点取该纪念日色，卡片显示名称 + 倒数/正数。
+    备注条目：圆点中性色，日期行 + 备注卡片；同一天若带纪念日，再合并一张纪念日卡。 */
+function tlItem(it){
+  if (it.kind === 'annv'){
+    const c = annvColorOf(annvByName(it.name));
+    return `<div class="tl-item">
+      <span class="tl-dot" style="background:${c.fg}"></span>
+      <div class="tl-card">
+        <span class="tl-tag" style="background:${c.bg};color:${c.fg}">纪念日</span>
+        <div class="tl-tx"><b>${esc(it.name)}</b><em>${annvDeltaText(it.delta)} · ${it.dateLabel}</em></div>
+      </div>
+    </div>`;
+  }
+  let group = `<div class="tl-card note">
+    <span class="tl-tag note">备注</span>
+    <p class="tl-note">${esc(it.text)}</p>
+  </div>`;
+  if (it.annv){
+    const c = annvColorOf(annvByName(it.annv.name));
+    group += `<div class="tl-card">
+      <span class="tl-tag" style="background:${c.bg};color:${c.fg}">纪念日</span>
+      <div class="tl-tx"><b>${esc(it.annv.name)}</b><em>${annvDeltaText(it.annv.delta)}</em></div>
+    </div>`;
+  }
+  return `<div class="tl-item">
+    <span class="tl-dot note"></span>
+    <div class="tl-group">
+      <div class="tl-date num">${it.dateLabel}</div>
+      ${group}
+    </div>
+  </div>`;
+}
+
+/** 时间线右上角的「管理纪念日」入口。G6/G7 都有，统一成一个小链接按钮。 */
+function mgmtLink(){
+  return `<div class="tl-top"><button class="mgmt-link">管理纪念日 ${ic('chevR', { size:13 })}</button></div>`;
+}
+
+reg({
+  sid:'G6', title:'回忆 · 时间线 Tab', nav:'mem', group:G_G,
+  note:'底部导航「回忆」的默认落地屏（时间线在前）。竖线纵向贯穿各日期节点，未来纪念日在上显示倒数，按日期倒序的备注在下。只渲染有备注或纪念日的日期；同一天同时有备注与纪念日时合并为一个日期分组。右上角「管理纪念日」进入 G10。',
+  build(){
+    return memTabs(0)
+      + appBar({ title:'回忆', sub:'时间线 · 只展示有备注或纪念日的日期', large:true, xl:true })
+      + `<div class="content">
+        ${mgmtLink()}
+        <div class="timeline">${TIMELINE.map(tlItem).join('')}</div>
+        <p class="hint">只展示有备注或纪念日的日期；纪念日收录今天及未来 90 天内的发生日，备注展示全部已填写备注的日期。聊天记录设为不可见时，备注条目隐藏正文并显示「内容已隐藏」，纪念日条目照常展示。</p>
+        <span class="wspec">CustomScrollView · SliverList</span>
+      </div>`;
+  }
+});
+
+reg({
+  sid:'G7', title:'回忆 · 时间线空状态', nav:'mem', group:G_G,
+  note:'时间线没有任何条目时（未来 90 天无纪念日且未添加任何备注）。只要存在任意一条备注或纪念日，即展示列表而非空态。「去添加纪念日」直达 G8。',
+  build(){
+    return memTabs(0)
+      + appBar({ title:'回忆', large:true, xl:true })
+      + `<div class="content">
+        ${mgmtLink()}
+        ${emptyState({
+          kind:'none',
+          title:'这段时间没有即将到来的纪念日',
+          desc:'未来 90 天没有纪念日或还未添加备注。添加纪念日后会出现在这里。',
+          actions:['去添加纪念日']
+        })}
+      </div>`;
+  }
+});
+
+/** 纪念日表单（G8 / G9 共用）。dim=true 给 G9 的弹窗做背景虚化。
+    与线框图逐字段对齐：名称（≤20）· 目标日（打开 G9）· 重复类型 · 间隔 x · 实时预览。 */
+function annvForm(dim){
+  return `<div${dim ? ' class="dim"' : ''}>
+    ${field({
+      label:'事件名称', req:true,
+      children:textIn('恋爱纪念日', '', { caret:true }),
+      counter:'5 / 20',
+      hint:'名称必填，最多 20 个字。'
+    })}
+    ${field({
+      label:'目标日', req:true,
+      children:`<button class="input sel js-date"><span>2026-12-13（公历）</span>${ic('cal', { size:15 })}</button>`,
+      hint:'点「选择日期」在弹窗内选择目标日，并切换公历 / 农历。'
+    })}
+    ${field({
+      label:'重复设置',
+      children:segIn(['不重复', '每周', '每月', '每年'], 3)
+    })}
+    ${field({
+      label:'间隔',
+      children:`<div class="every-row">每 <span class="every-in num">1</span> 年重复</div>`,
+      hint:'重复设置为「不重复」时不展示间隔，只在该目标日当天命中。'
+    })}
+    <div class="card flat">
+      <h3 class="sec-ttl">实时预览</h3>
+      <p class="hint">目标日在未来显示「距离还有 12 天」；目标日在过去显示「已过 N 天」。重复纪念日按最近一次发生日计算。农历录入时内部换算为公历参与倒数、重复与命中判定。</p>
+    </div>
+  </div>`;
+}
+
+reg({
+  sid:'G8', title:'新增 / 编辑纪念日', nav:'mem', group:G_G,
+  note:'由 G6 时间线、G7 空状态或 G10 管理页进入。名称必填 ≤20 字、目标日必填、间隔 x 为正整数。重复为「不重复」时不展示间隔。实时预览按目标日在未来/过去给倒数或正数。编辑态底部多一个删除入口（二次确认）。',
+  back:'G6',
+  build(){
+    return memTabs(0)
+      + appBar({ title:'新增纪念日', lead:'back', large:true })
+      + `<div class="content">${annvForm(false)}</div>`
+      + formFoot(false);
+  }
+});
+
+reg({
+  sid:'G9', title:'选择日期 · 公历 / 农历', nav:'mem', group:G_G,
+  note:'G8 点「选择日期」后弹出的居中日期选择弹窗（不是另一个页面）。顶部公历/农历分段切换，月份切换 + 星期表头 + 选中日高亮；确定回填目标日，取消不改原值。农历选择在确定时换算为公历存储。',
+  back:'G8',
+  build(){
+    /* 表单背景虚化：只铺字段，不挂 formFoot —— 弹窗盖住底部，按钮被遮住没必要画 */
+    return memTabs(0)
+      + appBar({ title:'新增纪念日', lead:'back', large:true })
+      + `<div class="content">${annvForm(true)}</div>`;
+  },
+  overlay(){
+    /* 2026-12 网格：12 月 1 日是周二 → 周一起算偏移 1。
+       前导 1 格（上月 30）+ 本月 1-31 + 三尾随（下月 1-3），共 35 格，
+       与线框图逐格一致。选中日 13 号（圆底）。 */
+    const year = 2026, month = 11;                          // 11 = 12 月（0 基）
+    const firstWd = (new Date(year, month, 1).getDay() + 6) % 7;  // 周一=0
+    const dayCount = new Date(year, month + 1, 0).getDate();
+    const prevCount = new Date(year, month, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < firstWd; i++) cells.push({ n: prevCount - firstWd + 1 + i, out:true });
+    for (let d = 1; d <= dayCount; d++) cells.push({ n:d, sel:d === 13 });
+    const tail = (7 - (cells.length % 7)) % 7;
+    for (let i = 1; i <= tail; i++) cells.push({ n:i, out:true });
+    const wk = ['一','二','三','四','五','六','日'];
+    return h(`<div class="scrim"></div>
+      <div class="dialog picker">
+        <div class="pk-head">
+          <b>选择目标日</b>
+          <span class="pk-seg">${segIn(['公历', '农历'], 0)}</span>
+        </div>
+        <div class="pk-month">
+          <button class="pk-nav">${ic('chevL', { size:16 })}</button>
+          <b>2026 年 12 月</b>
+          <button class="pk-nav">${ic('chevR', { size:16 })}</button>
+        </div>
+        <div class="pk-grid">
+          ${wk.map(w => `<span class="pk-hd">${w}</span>`).join('')}
+          ${cells.map(c => `<span class="pk-cell${c.out ? ' out' : ''}${c.sel ? ' sel' : ''}">${c.n}</span>`).join('')}
+        </div>
+        <p class="hint">切到农历后按农历日期选择，确定时换算为公历保存。</p>
+        <div class="pk-acts">
+          <button class="btn pk-cancel">取消</button>
+          <button class="btn fill pk-ok">确定</button>
+        </div>
+        <span class="wspec abs">showDialog · CalendarDatePicker</span>
+      </div>`);
+  }
+});
+
+reg({
+  sid:'G10', title:'纪念日管理', nav:'mem', group:G_G,
+  note:'G6 点「管理纪念日」进入。顶部搜索框按名称查询，为空时展示全部。「＋ 新增纪念日」进 G8。列表按目标日倒序，每项显示名称、目标日（农历加标记）、重复设置与倒数/正数，并提供编辑与删除。纪念日为唯一数据源，改动实时同步到时间线与时间墙标签。',
+  back:'G6',
+  build(){
+    return memTabs(0)
+      + appBar({ title:'纪念日管理', lead:'back', large:true })
+      + `<div class="content">
+        ${searchBar('搜索纪念日名称')}
+        <button class="btn fill wide add-annv">${ic('plus', { size:16 })} 新增纪念日</button>
+        ${listHead('全部纪念日 · 按目标日倒序', ANNIVERSARIES.length)}
+        <div class="list">${ANNIVERSARIES.map(a => `<div class="item mgmt-item">
+          <div class="it-main">
+            <div class="it-ttl"><h4>${esc(a.name)}</h4></div>
+            <div class="it-sub"><span>${annvMeta(a).join(' · ')}</span></div>
+          </div>
+          <div class="mgmt-acts">
+            <button class="mgmt-edit">编辑</button>
+            <button class="mgmt-del">删除</button>
+          </div>
+        </div>`).join('')}</div>
+        <p class="hint">改动实时同步到时间线与时间墙标签。删除只移除该纪念日及其标签，备注、评估与其他纪念日不受影响。农历录入在此统一展示换算后的公历日期并加「农历」标记。</p>
+        <span class="wspec">ListView.separated</span>
       </div>`;
   }
 });

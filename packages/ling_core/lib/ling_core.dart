@@ -2,6 +2,7 @@
 library;
 
 export 'src/balance.dart';
+export 'src/anniversary.dart';
 export 'src/cover.dart';
 export 'src/emotion.dart';
 export 'src/enums.dart';

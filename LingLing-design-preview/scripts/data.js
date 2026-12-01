@@ -522,3 +522,80 @@ const SUMMARIES = [
   '她今天心情不好，多听她说了会儿',
   '一起看球赛直播，节奏很热闹'
 ];
+
+/* ---------- 8.6 / 8.7 纪念日 ----------
+   纪念日是时间墙标签（B5）与时间线（G6）的<b>唯一数据源</b>：
+   增删改一处，两处同时变。所以这里只存一份 ANNIVERSARIES，
+   标签色、倒数文案、时间线条目全部由它派生 —— 绝不各屏各写一份样例，
+   否则改了结婚纪念日的日期而漏改某屏，图上就会出现两个不一样的倒数。
+
+   「今天」取 2026-12-01（周二）。与 C10 当天卡片、G9 选择日期弹窗
+   对齐：那天是本月的 1 号、且落在星期二，G9 的日历网格因此恰好
+   一前导（上月 30）+ 本月 1-31 + 三尾随（下月 1-3），与线框图逐格一致。
+   所有倒数文案从这一个日期算，不手填 —— 手填的「距离还有 N 天」
+   早晚会和真实相减对不上。 */
+const ANNV_TODAY = new Date(2026, 11, 1);   // 2026-12-01
+/* 预置调色板：按创建顺序轮转取色，同一纪念日永远同色、不同纪念日不同色。
+   一对 bg/fg：bg 取高明度低饱和、fg 取同色相低明度，配成一对保证浅底标签的
+   对比度 ≥ 4.5（时间线卡、B5 图例这些落在浅色内容面上的标签用）。
+   dot：独立的一档「中间调高饱和」色，专门给压在插画上的小圆点用 ——
+   L 取 .58~.72、C 取 .15~.19，落在浅封面（白片）与深封面（深片）上都能看清，
+   而 bg 的高明度在深封面上会发灰、fg 的低明度在深片上会糊掉，都不能胜任。 */
+const ANNV_PALETTE = [
+  { bg:'oklch(92% .055 12)',  fg:'oklch(42% .15 15)',  dot:'oklch(60% .19 18)'  },  // 红
+  { bg:'oklch(92% .06 150)',  fg:'oklch(40% .12 155)', dot:'oklch(60% .15 152)' },  // 绿
+  { bg:'oklch(93% .075 90)',  fg:'oklch(44% .11 72)',  dot:'oklch(72% .15 78)'  },  // 黄
+  { bg:'oklch(92% .055 243)', fg:'oklch(42% .13 245)', dot:'oklch(60% .15 248)' },  // 蓝
+  { bg:'oklch(92% .05 300)',  fg:'oklch(42% .12 300)', dot:'oklch(60% .16 300)' },  // 紫
+  { bg:'oklch(92% .06 40)',   fg:'oklch(44% .13 40)',  dot:'oklch(66% .17 48)'  }   // 橙
+];
+const REPEAT_LABEL = { none:'不重复', weekly:'每周', monthly:'每月', yearly:'每年' };
+/* 同一个纪念日年年同色 → 颜色由创建下标决定并存进数据，而不是每次现算。
+   样例覆盖四种重复类型 + 农历录入，G10 列表四项正好各占一行、口径互不重复。 */
+const ANNIVERSARIES = [
+  { id:'anniv-1', name:'恋爱三周年',   date:'2026-12-13', lunar:false, repeat:'yearly',  every:1 },
+  { id:'anniv-2', name:'结婚纪念日',   date:'2026-11-28', lunar:false, repeat:'yearly',  every:1 },
+  { id:'anniv-3', name:'初次见面',     date:'2026-10-01', lunar:true,  repeat:'none',    every:1 },
+  { id:'anniv-4', name:'每月纪念',     date:'2026-12-09', lunar:false, repeat:'monthly', every:1 }
+].map((a, i) => Object.assign(a, { color:i }));
+function annvByName(name){
+  return ANNIVERSARIES.find(a => a.name === name) || { name, color:0 };
+}
+function annvColorOf(a){
+  return ANNV_PALETTE[(a.color || 0) % ANNV_PALETTE.length];
+}
+/* 目标日与今天的整数天差。未来为正、过去为负。按本地日 0 点相减，
+   避免时分带来的半日误差。 */
+function annvDayDiff(dateStr){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return Math.round((new Date(y, m - 1, d) - ANNV_TODAY) / 86400000);
+}
+function annvDeltaText(delta){
+  return delta >= 0 ? `距离还有 ${delta} 天` : `已过 ${-delta} 天`;
+}
+function annvDateLabel(dateStr){
+  const [, m, d] = dateStr.split('-').map(Number);
+  return `${m}月${String(d).padStart(2, '0')}日`;
+}
+/* 列表行 / 卡片的副标题：目标日（或「每月」）· 农历 · 重复 · 倒数。
+   规则：日期为不重复且已过时，只表达「过去发生」，不再显示「已过 N 天」
+   （不重复的过去日没有「倒数」意义，显示正数反而像还在等）。 */
+function annvMeta(a){
+  const delta = annvDayDiff(a.date);
+  const parts = [];
+  parts.push(a.repeat === 'monthly' ? '每月' : annvDateLabel(a.date));
+  if (a.lunar) parts.push('农历');
+  if (a.repeat !== 'monthly') parts.push(REPEAT_LABEL[a.repeat]);
+  if (!(a.repeat === 'none' && delta < 0)) parts.push(annvDeltaText(delta));
+  return parts;
+}
+
+/* 时间线样例（G6）。只列「有备注或有纪念日」的日期，未来纪念日在上。
+   倒数字段 delta 直接存算好的值，渲染时复用 annvDeltaText；
+   底部那条备注同时带一个已过的纪念日，用来演示「同一天合并为一个日期分组」。 */
+const TIMELINE = [
+  { id:'tl-1', kind:'annv', name:'恋爱三周年', dateLabel:'12月13日', delta:12 },
+  { id:'tl-2', kind:'note', dateLabel:'11月20日', text:'今天一起去看了新开的书店，聊了很多。' },
+  { id:'tl-3', kind:'note', dateLabel:'11月03日', text:'说了很多心里话。',
+    annv:{ name:'结婚纪念日', delta:-3 } }
+];

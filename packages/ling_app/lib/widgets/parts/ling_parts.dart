@@ -1636,6 +1636,7 @@ class LingPeriodNav extends StatelessWidget {
                   subtitle!,
                   style: TextStyle(
                     color: LingTheme.of(context).palette.onSurfaceVariant,
+                    fontSize: 10,
                   ),
                 ),
             ],

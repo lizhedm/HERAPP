@@ -230,6 +230,12 @@ void main() {
         ),
       ),
     );
+    final monthsBack =
+        (DateTime.now().year - 2026) * 12 + DateTime.now().month - 11;
+    for (var i = 0; i < monthsBack; i++) {
+      await tester.tap(find.byKey(const ValueKey('trend-prev')));
+      await tester.pump();
+    }
     expect(find.byType(TrendChart), findsNWidgets(2));
     expect(
       tester
@@ -296,6 +302,12 @@ void main() {
         ),
       ),
     );
+    final monthsBack =
+        (DateTime.now().year - 2026) * 12 + DateTime.now().month - 11;
+    for (var i = 0; i < monthsBack; i++) {
+      await tester.tap(find.byKey(const ValueKey('trend-prev')));
+      await tester.pump();
+    }
     expect(find.byType(TrendPointList), findsNothing);
     final chart = find.byType(TrendChart).first;
     final rect = tester.getRect(chart);
@@ -351,6 +363,8 @@ void main() {
         ),
       ),
     );
+    await tester.tap(find.text('高光'));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('highlight-2026-11-01')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('highlight-filter-有趣对话')));
     await tester.pumpAndSettle();
