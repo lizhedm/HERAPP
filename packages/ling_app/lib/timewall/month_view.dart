@@ -20,6 +20,9 @@ class MonthCardStates {
 
   core.CardState of(String date) => _overrides[date] ?? defaultFace;
 
+  bool isToggledToSummary(String date) =>
+      _overrides[date] == core.CardState.SUMMARY;
+
   /// 封面 → 一句话总结 → 封面。
   void toggle(String date) {
     _overrides[date] = of(date) == core.CardState.COVER
@@ -167,6 +170,7 @@ class MonthView extends StatelessWidget {
                         today != null &&
                         day.date == today!.toIso8601String().substring(0, 10),
                     face: states.of(day.date),
+                    animateRainbowSummary: states.isToggledToSummary(day.date),
                     highlighted: weekFocus?.dates.contains(day.date) ?? false,
                     onToggle: () => onToggle(day),
                     onOpen: () => onOpenDay(day),

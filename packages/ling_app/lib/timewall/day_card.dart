@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:ling_core/ling_core.dart' as core;
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
 
 import '../theme/ling_theme.dart';
 import 'marks.dart';
@@ -30,6 +31,7 @@ class DayCard extends StatelessWidget {
     this.isToday = false,
     this.onLongPress,
     this.highlighted = false,
+    this.animateRainbowSummary = false,
   });
 
   final DayRecord record;
@@ -47,6 +49,9 @@ class DayCard extends StatelessWidget {
 
   /// 周定位态的描边高亮（需求 4.5）。
   final bool highlighted;
+
+  /// 仅用户从封面切到总结时播放彩虹过渡；默认总结态直接显示文字。
+  final bool animateRainbowSummary;
 
   DayCardFace get visibleFace {
     if (isToday) return DayCardFace.today;
@@ -166,7 +171,16 @@ class DayCard extends StatelessWidget {
     return switch (face) {
       DayCardFace.unsynced => _unsynced(palette),
       DayCardFace.quiet => _quiet(palette),
-      DayCardFace.summary => _summary(palette),
+      DayCardFace.summary =>
+        animateRainbowSummary &&
+                record.weather(const core.WeatherService()) ==
+                    core.WeatherType.RAINBOW
+            ? _RainbowSummaryTransition(
+                palette: palette,
+                summary: _summary(palette),
+                veilColor: _emotionVeilColor(palette),
+              )
+            : _summary(palette),
       DayCardFace.cover => _cover(context, palette),
       DayCardFace.today => _today(palette),
     };
@@ -300,8 +314,7 @@ class DayCard extends StatelessWidget {
             record.emotionScore ?? 0,
             record.status,
           ).family;
-    final showVeil =
-        core.EmotionService.isColored(record.status) && family != null;
+    final veilColor = _emotionVeilColor(palette);
     final artInset = palette.theme == core.Theme.PAPER_CALENDAR ? 5.0 : 0.0;
     return Stack(
       key: const ValueKey('cover-face'),
@@ -314,16 +327,14 @@ class DayCard extends StatelessWidget {
             child: _coverArt(palette, family),
           ),
         ),
-        if (showVeil)
+        if (veilColor != null)
           Padding(
             padding: EdgeInsets.all(artInset),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(palette.cardRadius * .4),
               child: ColoredBox(
                 key: const ValueKey('emotion-veil'),
-                color: palette
-                    .emotionColor(family)
-                    .withValues(alpha: palette.emotionVeil),
+                color: veilColor,
               ),
             ),
           ),
@@ -375,7 +386,32 @@ class DayCard extends StatelessWidget {
     );
   }
 
+  Color? _emotionVeilColor(LingPalette palette) {
+    if (!core.EmotionService.isColored(record.status) ||
+        record.emotionType == null) {
+      return null;
+    }
+    final family = core.EmotionService.tintOf(
+      record.emotionType!,
+      record.emotionScore ?? 0,
+      record.status,
+    ).family;
+    if (family == null) return null;
+    return palette.emotionColor(family).withValues(alpha: palette.emotionVeil);
+  }
+
   Widget _coverArt(LingPalette palette, core.EmotionColorFamily? family) {
+    if (record.weather(const core.WeatherService()) ==
+        core.WeatherType.RAINBOW) {
+      return ColoredBox(
+        color: Colors.black,
+        child: Image.asset(
+          'assets/weather/rainbow.png',
+          key: const ValueKey('rainbow-cover-image'),
+          fit: BoxFit.cover,
+        ),
+      );
+    }
     final bytes = record.coverBytes;
     if (bytes == null) {
       final base = record.evaluated
@@ -531,6 +567,114 @@ class DayCard extends StatelessWidget {
 
   TextStyle _dim(LingPalette palette, double size) =>
       TextStyle(fontSize: size, color: palette.onSurfaceVariant);
+}
+
+class _RainbowSummaryTransition extends StatefulWidget {
+  const _RainbowSummaryTransition({
+    required this.palette,
+    required this.summary,
+    required this.veilColor,
+  });
+
+  final LingPalette palette;
+  final Widget summary;
+  final Color? veilColor;
+
+  @override
+  State<_RainbowSummaryTransition> createState() =>
+      _RainbowSummaryTransitionState();
+}
+
+class _RainbowSummaryTransitionState extends State<_RainbowSummaryTransition> {
+  late final VideoPlayerController _controller;
+  bool _ready = false;
+  bool _finished = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.asset('assets/weather/rainbow.mp4')
+      ..addListener(_onVideoChanged);
+    _play();
+  }
+
+  Future<void> _play() async {
+    try {
+      await _controller.initialize();
+      if (!mounted) return;
+      await _controller.setVolume(0);
+      if (!mounted) return;
+      setState(() => _ready = true);
+      await _controller.play();
+    } catch (_) {
+      if (mounted) setState(() => _finished = true);
+    }
+  }
+
+  void _onVideoChanged() {
+    if (mounted &&
+        !_finished &&
+        (_controller.value.isCompleted || _controller.value.hasError)) {
+      setState(() => _finished = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onVideoChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_finished) return widget.summary;
+    final inset = widget.palette.theme == core.Theme.PAPER_CALENDAR ? 5.0 : 0.0;
+    return Stack(
+      key: const ValueKey('rainbow-animation'),
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(inset),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(widget.palette.cardRadius * .4),
+            child: _ready
+                ? ClipRect(
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      child: SizedBox(
+                        width: _controller.value.size.width,
+                        height: _controller.value.size.height,
+                        child: VideoPlayer(_controller),
+                      ),
+                    ),
+                  )
+                : ColoredBox(
+                    color: Colors.black,
+                    child: Image.asset(
+                      'assets/weather/rainbow.png',
+                      key: const ValueKey('rainbow-animation-poster'),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+          ),
+        ),
+        if (widget.veilColor != null)
+          Padding(
+            padding: EdgeInsets.all(inset),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                widget.palette.cardRadius * .4,
+              ),
+              child: ColoredBox(
+                key: const ValueKey('rainbow-animation-veil'),
+                color: widget.veilColor!,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _DashedCardOutline extends CustomPainter {

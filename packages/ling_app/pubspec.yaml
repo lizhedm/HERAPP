@@ -1,7 +1,7 @@
 name: ling_app
 description: LingLing 客户端，支持 Web 和 Android。
 publish_to: none
-version: 0.1.16+18
+version: 0.1.17+19
 
 environment:
   sdk: ^3.14.0
@@ -26,10 +26,12 @@ dependencies:
   xml:
     hosted: https://pub.flutter-io.cn
     version: ^6.6.1
+  video_player: ^2.14.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  video_player_platform_interface: ^6.9.0
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -38,6 +40,8 @@ flutter:
   uses-material-design: true
   # 中文界面使用 Noto 子集，聊天内容中的其余字形继续使用引擎回退。
   assets:
+    - assets/weather/rainbow.png
+    - assets/weather/rainbow.mp4
     - assets/theme/frosted-wallpaper.png
     - assets/design_styles/tokens.css
     - assets/design_styles/device.css
