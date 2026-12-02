@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ling_app/api/ling_client.dart';
 import 'package:ling_app/settings/app_update.dart';
+import 'package:ling_app/settings/display_preferences.dart';
 import 'package:ling_app/settings/settings_page.dart';
 import 'package:ling_app/storage/local_store.dart';
 import 'package:ling_app/theme/ling_theme.dart';
@@ -41,8 +42,10 @@ void main() {
     expect(find.text('曲线叠加显示'), findsOneWidget);
     expect(
       find.byWidgetPredicate((widget) => widget is LingSegmented),
-      findsNWidgets(2),
+      findsOneWidget,
     );
+    expect(find.byKey(const ValueKey('settings-trend-metric')), findsOneWidget);
+    expect(find.byType(FittedBox), findsNothing);
     expect(find.textContaining('进入月视图时的初始化'), findsOneWidget);
     await _back(tester);
 
@@ -61,6 +64,35 @@ void main() {
     expect(find.byKey(const ValueKey('settings-about-brand')), findsOneWidget);
     expect(find.text('LL'), findsOneWidget);
     expect(find.byKey(const ValueKey('settings-about-update')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('趋势默认指标可从完整宽度的菜单选择', (tester) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final preferences = DisplayPreferences(null);
+    addTearDown(preferences.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lingThemeData(core.Theme.PAPER_CALENDAR),
+        home: SettingsPage(
+          theme: core.Theme.PAPER_CALENDAR,
+          onTheme: (_) {},
+          syncedDays: 0,
+          preferences: preferences,
+        ),
+      ),
+    );
+    await _open(tester, 'settings-显示偏好');
+    final menu = find.byKey(const ValueKey('settings-trend-metric'));
+    expect(tester.getSize(menu).width, greaterThan(240));
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('消息总字数').last);
+    await tester.pumpAndSettle();
+    expect(preferences.metric, core.TrendMetric.CHAR_COUNT);
     expect(tester.takeException(), isNull);
   });
 

@@ -2,6 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../gate/password_gate.dart';
 import '../theme/ling_theme.dart';
+import '../widgets/parts/ling_parts.dart';
+
+Future<bool> confirmHideContent(BuildContext context) async =>
+    await LingDialog.confirm(
+      context,
+      title: '隐藏聊天记录？',
+      body: '隐藏后，日详情将不再显示消息内容。',
+      confirm: '确认隐藏',
+    ) ??
+    false;
 
 /// 聊天记录可见性。只影响展示，状态留在本机，与门禁密码分开计数（需求 12.4）。
 class ContentVisibility extends ChangeNotifier {
@@ -84,7 +94,10 @@ class VisibilitySwitch extends StatelessWidget {
       title: Text(visibility.hidden ? '不可见' : '可见'),
       subtitle: const Text('聊天记录当前设为不可见时，日详情不展示消息内容'),
       value: !visibility.hidden,
-      onChanged: (visible) {
+      onChanged: (visible) async {
+        if (!visible && !visibility.hidden) {
+          if (!await confirmHideContent(context) || !context.mounted) return;
+        }
         visibility.setHidden(!visible);
         onDone();
       },

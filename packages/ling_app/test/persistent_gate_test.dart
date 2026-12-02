@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -13,10 +15,39 @@ import 'offline_client_test.dart' show MemoryStorage;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('门禁与内容凭据同时请求', () async {
+    final gateResponse = Completer<http.Response>();
+    final requested = <String>[];
+    final client = LingClient(
+      baseUrl: 'http://fixture',
+      token: 't',
+      storage: MemoryStorage(),
+      autoRetry: false,
+      httpClient: MockClient((request) {
+        requested.add(request.url.path);
+        if (request.url.path == '/v1/gate') return gateResponse.future;
+        return Future.value(http.Response('{}', 200));
+      }),
+    );
+    addTearDown(client.close);
+    final credentials = DeviceCredentials(client);
+    await credentials.initialize();
+    final refreshing = credentials.refresh();
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      requested,
+      containsAll(['/v1/gate', '/v1/gate/ta', '/v1/content-gate']),
+    );
+    gateResponse.complete(http.Response('{}', 200));
+    await refreshing;
+  });
+
   test('TA 门禁密码进入独立视角', () async {
+    var localChecks = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(DeviceStorage.channel, (call) async {
           if (call.method != 'verifyCredential') return null;
+          localChecks++;
           final args = call.arguments as Map;
           return args['password'] == '960928' &&
               (args['hash'] as String).endsWith('Q5');
@@ -32,6 +63,9 @@ void main() {
       autoRetry: false,
       httpClient: MockClient((request) async {
         if (request.url.path == '/v1/gate/session') {
+          if (jsonDecode(request.body)['password'] != '960928') {
+            return http.Response('INVALID_GATE_PASSWORD', 401);
+          }
           return http.Response(
             jsonEncode({'perspective': 'ta', 'sessionToken': 'ta-session'}),
             200,
@@ -50,8 +84,10 @@ void main() {
       state['gate_ta.hash'] = r'$argon2id$v=19$m=65536,t=3,p=1$bGluZy1nYXRlLTAwMDAwMQ$nK548SHSDFdeCQKxTI6HMmoBEz3TkFS6MKjyHAh6QQ5';
     });
     await credentials.initialize();
+    expect(await credentials.gate.verify('wrong'), isFalse);
     expect(await credentials.gate.verify('960928'), isTrue);
     expect(client.perspective, 'ta');
+    expect(localChecks, 0);
   });
   test('发布门禁没有后端凭据时不使用默认密码，也不消耗失败次数', () async {
     final client = LingClient(

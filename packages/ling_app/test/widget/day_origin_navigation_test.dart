@@ -36,12 +36,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('back')));
     await tester.pumpAndSettle();
     expect(find.text('一起散步'), findsOneWidget);
-    expect(
-      tester
-          .widget<NavigationBar>(find.byKey(const ValueKey('bottom-nav')))
-          .selectedIndex,
-      3,
-    );
+    expect(_navSelected(tester, 'memory'), isTrue);
 
     await tester.tap(find.text('高光'));
     await tester.pumpAndSettle();
@@ -51,12 +46,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('highlight-2026-11-12')), findsOneWidget);
-    expect(
-      tester
-          .widget<NavigationBar>(find.byKey(const ValueKey('bottom-nav')))
-          .selectedIndex,
-      3,
-    );
+    expect(_navSelected(tester, 'memory'), isTrue);
   });
 
   testWidgets('情绪日历的日详情返回趋势日历', (tester) async {
@@ -76,12 +66,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('back')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('calendar-day-12')), findsOneWidget);
-    expect(
-      tester
-          .widget<NavigationBar>(find.byKey(const ValueKey('bottom-nav')))
-          .selectedIndex,
-      1,
-    );
+    expect(_navSelected(tester, 'trend'), isTrue);
   });
 
   testWidgets('回忆标题位于 Tab 上方且与趋势标题同样式', (tester) async {
@@ -121,3 +106,15 @@ void main() {
     );
   });
 }
+
+bool? _navSelected(WidgetTester tester, String section) => tester
+    .widget<Semantics>(
+      find
+          .ancestor(
+            of: find.byKey(ValueKey('nav-$section')),
+            matching: find.byType(Semantics),
+          )
+          .first,
+    )
+    .properties
+    .selected;

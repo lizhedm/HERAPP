@@ -26,7 +26,7 @@ void main() {
     expect(find.text('今天'), findsOneWidget);
   });
 
-  testWidgets('可见时点击设置入口直接关闭，隐藏时才校验密码', (tester) async {
+  testWidgets('可见时点击设置入口先确认隐藏，取消不改变状态', (tester) async {
     final visibility = ContentVisibility();
     await tester.pumpWidget(
       MaterialApp(
@@ -42,6 +42,15 @@ void main() {
     final entry = find.byKey(const ValueKey('settings-visibility'));
     await tester.scrollUntilVisible(entry, 150);
     await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.text('隐藏聊天记录？'), findsOneWidget);
+    expect(visibility.hidden, isFalse);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(visibility.hidden, isFalse);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确认隐藏'));
     await tester.pumpAndSettle();
     expect(visibility.hidden, isTrue);
     expect(find.byKey(const ValueKey('visibility-check')), findsNothing);

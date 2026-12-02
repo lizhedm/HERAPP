@@ -192,7 +192,6 @@ class TimelinePage extends StatelessWidget {
               if (isToday)
                 Text(group.date, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 7),
-              if (group.note != null) _noteEntry(context, group.note!),
               for (final occurrence in group.anniversaries)
                 _entry(
                   context,
@@ -213,6 +212,7 @@ class TimelinePage extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (group.note != null) _noteEntry(context, group.note!),
             ],
           ),
         ],

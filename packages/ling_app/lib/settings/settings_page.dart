@@ -346,7 +346,10 @@ class _SettingsPageState extends State<SettingsPage> {
       _SettingsSection.failures => ('失败日期', _failuresMarkup(page)),
       _SettingsSection.visibility => (
         '聊天记录可见性',
-        '<div class="card">${_switchMarkup(page, '显示聊天记录', !widget.visibility!.hidden, () {
+        '<div class="card">${_switchMarkup(page, '显示聊天记录', !widget.visibility!.hidden, () async {
+              if (!widget.visibility!.hidden) {
+                if (!await confirmHideContent(context) || !mounted) return;
+              }
               widget.visibility!.setHidden(!widget.visibility!.hidden);
               _open(_SettingsSection.home);
             })}</div><div class="card flat"><h3 class="sec-ttl">关闭后仍然显示</h3>'
@@ -714,6 +717,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _checkVisibility() async {
     final visibility = widget.visibility!;
     if (!visibility.hidden) {
+      if (!await confirmHideContent(context) || !mounted) return;
       visibility.setHidden(true);
       if (mounted) setState(() {});
       return;
@@ -1033,18 +1037,28 @@ class _DisplayControls extends StatelessWidget {
           const Divider(),
           SizedBox(height: palette.space(1)),
           Text('趋势默认指标', style: heading),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: LingSegmented(
-                values: [for (final metric in TrendSeries.metrics) metric.$1],
-                labels: [for (final metric in TrendSeries.metrics) metric.$2],
-                selected: preferences.metric,
-                onChanged: preferences.setMetric,
+          SizedBox(height: palette.space(1)),
+          DropdownButtonFormField<core.TrendMetric>(
+            key: const ValueKey('settings-trend-metric'),
+            initialValue: preferences.metric,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.show_chart),
+              border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
               ),
             ),
+            items: [
+              for (final metric in TrendSeries.metrics)
+                DropdownMenuItem(value: metric.$1, child: Text(metric.$2)),
+            ],
+            onChanged: (value) {
+              if (value != null) preferences.setMetric(value);
+            },
           ),
+          SizedBox(height: palette.space(2)),
           Text('趋势默认粒度', style: heading),
           SizedBox(height: palette.space(1)),
           Align(

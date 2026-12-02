@@ -47,7 +47,14 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsOneWidget);
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await tester.pump();
+    final cover = tester.widget<VideoPlayer>(find.byType(VideoPlayer));
+    expect(cover.controller.value.isInitialized, isTrue);
+    expect(cover.controller.value.isPlaying, isFalse);
+    expect(find.byType(Image), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
     await tester.pump();
@@ -66,7 +73,10 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
-    expect(find.byKey(const ValueKey('rainbow-last-frame')), findsOneWidget);
+    final lastFrame = tester.widget<VideoPlayer>(find.byType(VideoPlayer));
+    expect(lastFrame.controller, same(video.controller));
+    expect(lastFrame.controller.value.isPlaying, isFalse);
+    expect(find.byType(Image), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
     await tester.pump();
@@ -83,7 +93,9 @@ void main() {
     });
     await tester.pump();
     await tester.pump();
-    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsOneWidget);
+    final firstFrame = tester.widget<VideoPlayer>(find.byType(VideoPlayer));
+    expect(firstFrame.controller.value.isPlaying, isFalse);
+    expect(find.byType(Image), findsNothing);
     expect(find.byKey(const ValueKey('summary-text')), findsNothing);
   });
 }

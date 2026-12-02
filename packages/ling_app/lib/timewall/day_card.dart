@@ -175,7 +175,7 @@ class DayCard extends StatelessWidget {
       return _RainbowCardTransition(
         face: face,
         palette: palette,
-        cover: _cover(context, palette),
+        cover: _cover(context, palette, includeArt: false),
         summary: _summary(palette),
         veilColor: _emotionVeilColor(palette),
       );
@@ -308,7 +308,11 @@ class DayCard extends StatelessWidget {
     );
   }
 
-  Widget _cover(BuildContext context, LingPalette palette) {
+  Widget _cover(
+    BuildContext context,
+    LingPalette palette, {
+    bool includeArt = true,
+  }) {
     final weather = record.weather(const core.WeatherService());
     final family = record.emotionType == null
         ? null
@@ -323,14 +327,15 @@ class DayCard extends StatelessWidget {
       key: const ValueKey('cover-face'),
       fit: StackFit.expand,
       children: [
-        Padding(
-          padding: EdgeInsets.all(artInset),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(palette.cardRadius * .4),
-            child: _coverArt(palette, family),
+        if (includeArt)
+          Padding(
+            padding: EdgeInsets.all(artInset),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(palette.cardRadius * .4),
+              child: _coverArt(palette, family),
+            ),
           ),
-        ),
-        if (veilColor != null)
+        if (includeArt && veilColor != null)
           Padding(
             padding: EdgeInsets.all(artInset),
             child: ClipRRect(
@@ -404,17 +409,6 @@ class DayCard extends StatelessWidget {
   }
 
   Widget _coverArt(LingPalette palette, core.EmotionColorFamily? family) {
-    if (record.weather(const core.WeatherService()) ==
-        core.WeatherType.RAINBOW) {
-      return ColoredBox(
-        color: Colors.black,
-        child: Image.asset(
-          'assets/weather/rainbow.png',
-          key: const ValueKey('rainbow-cover-image'),
-          fit: BoxFit.cover,
-        ),
-      );
-    }
     final bytes = record.coverBytes;
     if (bytes == null) {
       final base = record.evaluated
@@ -595,9 +589,12 @@ class _RainbowCardTransition extends StatefulWidget {
 
 class _RainbowCardTransitionState extends State<_RainbowCardTransition> {
   VideoPlayerController? _controller;
+  VideoPlayerController? _pending;
+  String? _displayAsset;
   late _RainbowPhase _phase;
   bool _ready = false;
-  double _textOpacity = 1;
+  double _textOpacity = 0;
+  Duration _fadeDuration = const Duration(seconds: 2);
   int _generation = 0;
 
   @override
@@ -606,6 +603,14 @@ class _RainbowCardTransitionState extends State<_RainbowCardTransition> {
     _phase = widget.face == DayCardFace.summary
         ? _RainbowPhase.summary
         : _RainbowPhase.cover;
+    _textOpacity = _phase == _RainbowPhase.summary ? 1 : 0;
+    _prepare(
+      _phase == _RainbowPhase.summary
+          ? 'assets/weather/rainbow-reverse.mp4'
+          : 'assets/weather/rainbow.mp4',
+      _generation,
+      play: false,
+    );
   }
 
   @override
@@ -620,31 +625,61 @@ class _RainbowCardTransitionState extends State<_RainbowCardTransition> {
   }
 
   void _start(_RainbowPhase phase) {
-    final previous = _controller;
-    if (previous != null) {
-      previous.removeListener(_onVideoChanged);
-      previous.dispose();
-    }
-    _phase = phase;
-    _ready = false;
-    _textOpacity = phase == _RainbowPhase.forward ? 0 : 1;
     final generation = ++_generation;
+    _pending?.dispose();
+    _pending = null;
+    _controller?.removeListener(_onVideoChanged);
+    _phase = phase;
+    _textOpacity = phase == _RainbowPhase.forward ? 0 : 1;
+    _fadeDuration = phase == _RainbowPhase.forward
+        ? const Duration(seconds: 2)
+        : const Duration(milliseconds: 500);
     final asset = phase == _RainbowPhase.forward
         ? 'assets/weather/rainbow.mp4'
         : 'assets/weather/rainbow-reverse.mp4';
-    final controller = VideoPlayerController.asset(asset)
-      ..addListener(_onVideoChanged);
-    _controller = controller;
-    _play(controller, generation);
+    if (_ready && _displayAsset == asset && _controller != null) {
+      _play(_controller!, generation);
+    } else {
+      _prepare(asset, generation, play: true);
+    }
   }
 
-  Future<void> _play(VideoPlayerController controller, int generation) async {
+  Future<void> _prepare(
+    String asset,
+    int generation, {
+    required bool play,
+  }) async {
+    final controller = VideoPlayerController.asset(asset);
+    _pending = controller;
     try {
       await controller.initialize();
       if (!mounted || generation != _generation) return;
       await controller.setVolume(0);
       if (!mounted || generation != _generation) return;
+      await controller.seekTo(Duration.zero);
+      if (!mounted || generation != _generation) return;
+      final previous = _controller;
+      _controller = controller;
+      _pending = null;
+      _displayAsset = asset;
       setState(() => _ready = true);
+      previous?.dispose();
+      if (play) _play(controller, generation, seek: false);
+    } catch (error) {
+      debugPrint('Rainbow video preparation failed: $error');
+      if (mounted && generation == _generation && play) _finish();
+    }
+  }
+
+  Future<void> _play(
+    VideoPlayerController controller,
+    int generation, {
+    bool seek = true,
+  }) async {
+    try {
+      if (seek) await controller.seekTo(Duration.zero);
+      if (!mounted || generation != _generation) return;
+      controller.addListener(_onVideoChanged);
       await controller.play();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && generation == _generation) {
@@ -661,23 +696,22 @@ class _RainbowCardTransitionState extends State<_RainbowCardTransition> {
 
   void _onVideoChanged() {
     final value = _controller?.value;
-    if (mounted && value != null && (value.isCompleted || value.hasError)) {
+    if (mounted &&
+        (_phase == _RainbowPhase.forward || _phase == _RainbowPhase.reverse) &&
+        value != null &&
+        (value.isCompleted || value.hasError)) {
       _finish();
     }
   }
 
   void _finish() {
-    final controller = _controller;
-    _controller = null;
     ++_generation;
-    controller?.removeListener(_onVideoChanged);
-    controller?.dispose();
+    _controller?.removeListener(_onVideoChanged);
     setState(() {
       _phase = _phase == _RainbowPhase.forward
           ? _RainbowPhase.summary
           : _RainbowPhase.cover;
       _textOpacity = _phase == _RainbowPhase.summary ? 1 : 0;
-      _ready = false;
     });
   }
 
@@ -685,17 +719,19 @@ class _RainbowCardTransitionState extends State<_RainbowCardTransition> {
   void dispose() {
     _controller?.removeListener(_onVideoChanged);
     _controller?.dispose();
+    _pending?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_phase == _RainbowPhase.cover) return widget.cover;
     final inset = widget.palette.theme == core.Theme.PAPER_CALENDAR ? 5.0 : 0.0;
     return Stack(
-      key: _phase == _RainbowPhase.summary
-          ? const ValueKey('rainbow-summary-scene')
-          : const ValueKey('rainbow-animation'),
+      key: switch (_phase) {
+        _RainbowPhase.cover => const ValueKey('cover-face'),
+        _RainbowPhase.summary => const ValueKey('rainbow-summary-scene'),
+        _ => const ValueKey('rainbow-animation'),
+      },
       fit: StackFit.expand,
       children: [
         Padding(
@@ -713,18 +749,7 @@ class _RainbowCardTransitionState extends State<_RainbowCardTransition> {
                       ),
                     ),
                   )
-                : ColoredBox(
-                    color: Colors.black,
-                    child: Image.asset(
-                      _phase == _RainbowPhase.forward
-                          ? 'assets/weather/rainbow.png'
-                          : 'assets/weather/rainbow-last.png',
-                      key: _phase == _RainbowPhase.forward
-                          ? const ValueKey('rainbow-animation-poster')
-                          : const ValueKey('rainbow-last-frame'),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+                : const ColoredBox(color: Colors.black),
           ),
         ),
         if (widget.veilColor != null)
@@ -735,24 +760,29 @@ class _RainbowCardTransitionState extends State<_RainbowCardTransition> {
                 widget.palette.cardRadius * .4,
               ),
               child: ColoredBox(
-                key: const ValueKey('rainbow-animation-veil'),
+                key: _phase == _RainbowPhase.cover
+                    ? const ValueKey('emotion-veil')
+                    : const ValueKey('rainbow-animation-veil'),
                 color: widget.veilColor!,
               ),
             ),
           ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedOpacity(
-              key: const ValueKey('rainbow-summary-opacity'),
-              opacity: _textOpacity,
-              duration: const Duration(milliseconds: 500),
-              child: ColoredBox(
-                color: widget.palette.surface.withValues(alpha: .82),
-                child: widget.summary,
+        if (_phase == _RainbowPhase.cover)
+          Positioned.fill(child: IgnorePointer(child: widget.cover)),
+        if (_phase != _RainbowPhase.cover)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                key: const ValueKey('rainbow-summary-opacity'),
+                opacity: _textOpacity,
+                duration: _fadeDuration,
+                child: ColoredBox(
+                  color: widget.palette.surface.withValues(alpha: .82 * .7),
+                  child: widget.summary,
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

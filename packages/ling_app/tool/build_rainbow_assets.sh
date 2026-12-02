@@ -21,6 +21,3 @@ ffmpeg -v error -loop 1 -framerate 31 -i "$work/poster.png" \
 ffmpeg -v error -i "$asset_dir/rainbow.mp4" \
   -vf reverse,setpts=PTS-STARTPTS -c:v libx264 -preset medium -crf 17 \
   -pix_fmt yuv420p -movflags +faststart -an -y "$asset_dir/rainbow-reverse.mp4"
-
-ffmpeg -v error -i "$asset_dir/rainbow.mp4" -frames:v 1 -y "$asset_dir/rainbow.png"
-ffmpeg -v error -i "$asset_dir/rainbow-reverse.mp4" -frames:v 1 -y "$asset_dir/rainbow-last.png"

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ling_core/ling_core.dart' as core;
 import 'package:http/http.dart' show ClientException;
 
@@ -19,13 +21,17 @@ class TimeWallLoader {
   String? promptVersion;
   String? today;
 
-  Future<List<DayRecord>> load({Set<String>? dates}) async {
-    final manifest = await client.manifest();
+  Future<List<DayRecord>> load({
+    Set<String>? dates,
+    void Function(List<DayRecord>)? onMetadata,
+  }) async {
+    final (manifest, evaluationList, coverList) = await (
+      client.manifest(),
+      client.evaluations(),
+      client.coverList(),
+    ).wait;
     today = manifest.today;
-    final evaluations = {
-      for (final item in await client.evaluations()) item.date: item,
-    };
-    final coverList = await client.coverList();
+    final evaluations = {for (final item in evaluationList) item.date: item};
     final days = manifest.days
         .where((day) => dates == null || dates.contains(day.date))
         .toList();
@@ -34,6 +40,10 @@ class TimeWallLoader {
       for (final item in coverList.assignments)
         if (activeDates.contains(item.date)) item.date: item,
     };
+    onMetadata?.call([
+      for (final day in days)
+        _record(day, evaluations[day.date], covers[day.date], const {}),
+    ]);
     final failures = <String, String>{
       if (dates != null)
         for (final entry in _failedDays.entries)

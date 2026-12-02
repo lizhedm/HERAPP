@@ -109,17 +109,9 @@ class AppShellState extends State<AppShell> {
       index: _section.index,
       children: [
         for (final section in AppSection.values)
-          AnimatedSlide(
-            key: ValueKey('section-transition-${section.name}'),
-            offset: _section == section ? Offset.zero : const Offset(0, .045),
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            child: AnimatedOpacity(
-              opacity: _section == section ? 1 : 0,
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-              child: _body(section),
-            ),
+          KeyedSubtree(
+            key: ValueKey('section-${section.name}'),
+            child: _body(section),
           ),
       ],
     );
@@ -259,24 +251,74 @@ class AppShellState extends State<AppShell> {
 
   Widget _bar(LingPalette palette) {
     final android = defaultTargetPlatform == TargetPlatform.android;
-    final bar = NavigationBar(
-      key: const ValueKey('bottom-nav'),
-      height: android ? 65 : null,
-      selectedIndex: _section.index,
-      backgroundColor: palette.navBackground,
-      surfaceTintColor: Colors.transparent,
-      indicatorColor: palette.navIndicator,
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      onDestinationSelected: (index) =>
-          setState(() => _section = AppSection.values[index]),
-      destinations: [
-        for (final item in _items)
-          NavigationDestination(
-            key: ValueKey('nav-${item.$1.name}'),
-            icon: Icon(item.$2, size: android ? 21 : null),
-            label: item.$3,
+    final bar = LayoutBuilder(
+      builder: (context, constraints) => Material(
+        color: palette.navBackground,
+        child: SizedBox(
+          key: const ValueKey('bottom-nav'),
+          height: android ? 65 : 72,
+          child: Stack(
+            children: [
+              AnimatedPositioned(
+                key: const ValueKey('nav-indicator'),
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeInOutCubicEmphasized,
+                left: constraints.maxWidth / _items.length * _section.index + 5,
+                top: 5,
+                bottom: 5,
+                width: constraints.maxWidth / _items.length - 10,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.navIndicator,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (final item in _items)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: _section == item.$1,
+                        child: InkWell(
+                          key: ValueKey('nav-${item.$1.name}'),
+                          onTap: () => _select(item.$1.index),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                item.$2,
+                                size: android ? 21 : 23,
+                                color: _section == item.$1
+                                    ? palette.primary
+                                    : palette.onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                item.$3,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: _section == item.$1
+                                      ? palette.primary
+                                      : palette.onSurfaceVariant,
+                                  fontWeight: _section == item.$1
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
-      ],
+        ),
+      ),
     );
     return LingBackdrop(thickness: LingGlassThickness.thick, child: bar);
   }

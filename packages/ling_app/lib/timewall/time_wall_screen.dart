@@ -217,12 +217,22 @@ class _TimeWallScreenState extends State<TimeWallScreen>
 
   Future<void> _load({Set<String>? dates}) async {
     if (_sync == core.SyncStatus.SYNCING) return;
+    var previewPublished = false;
     setState(() => _sync = core.SyncStatus.SYNCING);
     try {
       _client.usingCache = false;
       await _client.flushPending();
       await _credentials?.refresh();
-      final loaded = await _loader.load(dates: dates);
+      final loaded = await _loader.load(
+        dates: dates,
+        onMetadata: dates == null && _days == null
+            ? (records) {
+                if (!mounted) return;
+                previewPublished = true;
+                setState(() => _days = records);
+              }
+            : null,
+      );
       List<core.Anniversary>? anniversaries;
       try {
         if (dates == null) await _userData.load();
@@ -255,11 +265,14 @@ class _TimeWallScreenState extends State<TimeWallScreen>
       });
     } catch (error) {
       if (!mounted) return;
-      setState(
-        () => _sync = error is ApiException && error.unauthorized
+      setState(() {
+        if (error is ApiException && error.unauthorized && previewPublished) {
+          _days = null;
+        }
+        _sync = error is ApiException && error.unauthorized
             ? core.SyncStatus.AUTH_FAILED
-            : core.SyncStatus.FAILED,
-      );
+            : core.SyncStatus.FAILED;
+      });
     }
   }
 

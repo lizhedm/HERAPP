@@ -420,7 +420,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('默认卡片状态'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('settings-trend-metric')));
+    await tester.pumpAndSettle();
     expect(find.text('沟通比'), findsOneWidget);
+    await tester.tap(find.text('沟通比'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('曲线叠加显示'), 180);
     expect(find.text('曲线叠加显示'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('日详情互动统计默认展开'), 160);

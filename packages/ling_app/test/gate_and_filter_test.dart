@@ -220,6 +220,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('visibility-toggle')));
     await tester.pumpAndSettle();
+    expect(find.text('隐藏聊天记录？'), findsOneWidget);
+    expect(visibility.hidden, isFalse);
+    await tester.tap(find.text('确认隐藏'));
+    await tester.pumpAndSettle();
     expect(visibility.hidden, isTrue);
   });
 

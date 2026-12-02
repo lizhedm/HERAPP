@@ -107,19 +107,32 @@ void main() {
     expect(find.text('保留状态'), findsOneWidget);
   });
 
-  testWidgets('主 Tab 切换具有位移和淡入动画', (tester) async {
+  testWidgets('主 Tab 切换只滑动底部指示器，页面不做位移动画', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: lingThemeData(core.Theme.PAPER_CALENDAR),
         home: const AppShell(days: [], theme: core.Theme.PAPER_CALENDAR),
       ),
     );
+    expect(find.byType(AnimatedSlide), findsNothing);
+    final start = tester
+        .getTopLeft(find.byKey(const ValueKey('nav-indicator')))
+        .dx;
     await tester.tap(find.byKey(const ValueKey('nav-trend')));
     await tester.pump();
-    final slide = tester.widget<AnimatedSlide>(
-      find.byKey(const ValueKey('section-transition-trend')),
+    final indicator = tester.widget<AnimatedPositioned>(
+      find.byKey(const ValueKey('nav-indicator')),
     );
-    expect(slide.duration, greaterThan(Duration.zero));
-    expect(find.byType(AnimatedOpacity), findsWidgets);
+    expect(indicator.duration, greaterThan(const Duration(milliseconds: 200)));
+    await tester.pump(const Duration(milliseconds: 120));
+    final middle = tester
+        .getTopLeft(find.byKey(const ValueKey('nav-indicator')))
+        .dx;
+    await tester.pumpAndSettle();
+    final end = tester
+        .getTopLeft(find.byKey(const ValueKey('nav-indicator')))
+        .dx;
+    expect(middle, greaterThan(start));
+    expect(middle, lessThan(end));
   });
 }

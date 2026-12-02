@@ -7,6 +7,7 @@ import 'package:ling_app/timewall/month_view.dart';
 import 'package:ling_app/timewall/time_wall_data.dart';
 import 'package:ling_core/ling_core.dart' as core;
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 void main() {
@@ -77,13 +78,18 @@ void main() {
     );
   }
 
-  testWidgets('彩虹封面使用指定图片，其他天气保留原封面', (tester) async {
+  testWidgets('彩虹封面直接显示视频首帧，其他天气保留原封面', (tester) async {
+    final previous = VideoPlayerPlatform.instance;
+    final player = _TestVideoPlayerPlatform();
+    VideoPlayerPlatform.instance = player;
+    addTearDown(() => VideoPlayerPlatform.instance = previous);
     await showCard(tester, rainbow, core.CardState.COVER);
-    final image = tester.widget<Image>(
-      find.byKey(const ValueKey('rainbow-cover-image')),
-    );
-    expect((image.image as AssetImage).assetName, 'assets/weather/rainbow.png');
-    expect(image.fit, BoxFit.cover);
+    await tester.pump();
+    await tester.pump();
+    expect(player.assets, ['assets/weather/rainbow.mp4']);
+    expect(player.playCount, 0);
+    expect(find.byType(VideoPlayer), findsOneWidget);
+    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsNothing);
 
     await showCard(
       tester,
@@ -115,7 +121,16 @@ void main() {
       find.byKey(const ValueKey('rainbow-summary-opacity')),
     );
     expect(fade.opacity, 1);
-    expect(fade.duration, const Duration(milliseconds: 500));
+    expect(fade.duration, const Duration(seconds: 2));
+    final background = tester.widget<ColoredBox>(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('rainbow-summary-opacity')),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(background.color.a, closeTo(.82 * .7, .001));
   });
 
   testWidgets('正放停在末帧，反放时文字淡出并停在首帧', (tester) async {
@@ -125,6 +140,8 @@ void main() {
     addTearDown(() => VideoPlayerPlatform.instance = previous);
 
     await showInteractiveCard(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
     await tester.pump();
     await tester.pump();
@@ -137,13 +154,9 @@ void main() {
     player.complete(1);
     await tester.pump();
     await tester.pump();
-    final lastFrame = tester.widget<Image>(
-      find.byKey(const ValueKey('rainbow-last-frame')),
-    );
-    expect(
-      (lastFrame.image as AssetImage).assetName,
-      'assets/weather/rainbow-last.png',
-    );
+    expect(find.byType(VideoPlayer), findsOneWidget);
+    expect(player.disposeCount, 0);
+    expect(find.byKey(const ValueKey('rainbow-last-frame')), findsNothing);
     expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
@@ -164,10 +177,19 @@ void main() {
           .opacity,
       0,
     );
+    expect(
+      tester
+          .widget<AnimatedOpacity>(
+            find.byKey(const ValueKey('rainbow-summary-opacity')),
+          )
+          .duration,
+      const Duration(milliseconds: 500),
+    );
     player.complete(2);
     await tester.pump();
     await tester.pump();
-    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsOneWidget);
+    expect(find.byType(VideoPlayer), findsOneWidget);
+    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsNothing);
     expect(find.byKey(const ValueKey('summary-text')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
@@ -178,9 +200,14 @@ void main() {
   });
 
   testWidgets('默认总结态不自动播放，切换到总结才播放', (tester) async {
+    final previous = VideoPlayerPlatform.instance;
+    VideoPlayerPlatform.instance = _TestVideoPlayerPlatform();
+    addTearDown(() => VideoPlayerPlatform.instance = previous);
     final states = MonthCardStates(core.CardState.SUMMARY);
     await showCard(tester, rainbow, states.of(rainbow.date));
     expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
+    await tester.pump();
+    expect(find.byType(VideoPlayer), findsOneWidget);
     expect(find.byKey(const ValueKey('rainbow-animation')), findsNothing);
 
     states.toggle(rainbow.date);
@@ -196,8 +223,11 @@ void main() {
     addTearDown(() => VideoPlayerPlatform.instance = previous);
 
     await showInteractiveCard(tester, initialFace: core.CardState.SUMMARY);
-    expect(find.byKey(const ValueKey('rainbow-last-frame')), findsOneWidget);
-    expect(player.assets, isEmpty);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(VideoPlayer), findsOneWidget);
+    expect(player.assets, ['assets/weather/rainbow-reverse.mp4']);
+    expect(player.playCount, 0);
 
     await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
     await tester.pump();
@@ -206,7 +236,8 @@ void main() {
     player.complete(1);
     await tester.pump();
     await tester.pump();
-    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsOneWidget);
+    expect(find.byType(VideoPlayer), findsOneWidget);
+    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsNothing);
   });
 }
 
