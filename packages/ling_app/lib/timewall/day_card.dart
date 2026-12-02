@@ -354,7 +354,13 @@ class DayCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    WeatherIcon(weather, size: 14),
+                    WeatherIcon(
+                      weather,
+                      size: 14,
+                      tooltip: record.weatherScore() == null
+                          ? weatherLabel(weather)
+                          : '${weatherLabel(weather)} · 天气综合分 ${record.weatherScore()}',
+                    ),
                     if (family != null) ...[
                       const SizedBox(width: 4),
                       EmotionDot(family: family, size: 8),

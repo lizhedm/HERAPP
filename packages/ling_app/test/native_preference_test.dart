@@ -88,6 +88,13 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.byKey(const ValueKey('filter-more')), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('native-filter-panel')),
+        matching: find.byKey(const ValueKey('native-panel-slide')),
+      ),
+      findsWidgets,
+    );
   });
 
   testWidgets('磨砂主题筛选面板遮住底层内容', (tester) async {
@@ -142,6 +149,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('gift-detail-edit')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('gift-editor-page')), findsOneWidget);
+  });
+
+  testWidgets('礼物详情中的状态按钮立即在当前路由显示弹窗', (tester) async {
+    final client = LingClient(
+      baseUrl: 'http://fixture',
+      token: 't',
+      httpClient: MockClient((r) async => http.Response('{}', 200)),
+    );
+    final store = PreferenceStore(client)..markLoaded();
+    store.gifts.add(GiftItem(id: 'g', name: '蓝牙耳机', updatedAt: 1));
+    addTearDown(() {
+      store.dispose();
+      client.close();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lingThemeData(core.Theme.PAPER_CALENDAR),
+        home: Scaffold(body: PreferencePage(store: store)),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('pref-tab-礼物')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('gift-g')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('状态').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('gift-detail-page')), findsOneWidget);
+    expect(find.byKey(const ValueKey('gift-status-sheet')), findsOneWidget);
   });
 
   testWidgets('礼物操作面板显示对象名称和编辑动作', (tester) async {

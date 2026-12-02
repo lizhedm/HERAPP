@@ -164,7 +164,7 @@ class _MemoryPageState extends State<MemoryPage> {
                 ? '${shown.length} 条 · 内容已隐藏'
                 : active != null
                 ? '按类型筛选'
-                : '${shown.length} 条 · 按日期倒序',
+                : null,
             actions: all.isEmpty
                 ? []
                 : [
@@ -319,7 +319,7 @@ class _MemoryPageState extends State<MemoryPage> {
     page.html =
         designHeader(
           '回忆',
-          subtitle: '${shown.length} 条 · ${hidden ? '内容已隐藏' : '按日期倒序'}',
+          subtitle: hidden ? '${shown.length} 条 · 内容已隐藏' : null,
         ) +
         '<div class="content readable">$body</div>';
     _overlay.attach(page);

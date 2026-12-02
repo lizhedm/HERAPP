@@ -75,6 +75,13 @@ class TimelinePage extends StatelessWidget {
       anniversaries: anniversaries,
       today: today,
     );
+    final todayKey =
+        '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    final timeline = [
+      ...groups,
+      if (groups.every((group) => group.date != todayKey))
+        TimelineGroup(todayKey, null, const []),
+    ]..sort((a, b) => b.date.compareTo(a.date));
     return Column(
       children: [
         Padding(
@@ -105,48 +112,49 @@ class TimelinePage extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: groups.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.event_note_outlined, size: 42),
-                      const SizedBox(height: 12),
-                      const Text('这段时间没有即将到来的纪念日'),
-                      const SizedBox(height: 5),
-                      const Text('未来90天没有纪念日或还未添加备注'),
-                      const SizedBox(height: 14),
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => AnniversaryEditor(
-                              today: today,
-                              onSave: onSave,
-                              onDelete: onDelete,
+          child: ListView.builder(
+            key: const PageStorageKey('timeline-list'),
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(24, 4, 18, 24),
+            itemCount: timeline.length + (groups.isEmpty ? 1 : 0),
+            itemBuilder: (context, index) => index == timeline.length
+                ? Center(
+                    child: Column(
+                      children: [
+                        const Icon(Icons.event_note_outlined, size: 42),
+                        const SizedBox(height: 12),
+                        const Text('这段时间没有即将到来的纪念日'),
+                        const SizedBox(height: 5),
+                        const Text('未来90天没有纪念日或还未添加备注'),
+                        const SizedBox(height: 14),
+                        FilledButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => AnniversaryEditor(
+                                today: today,
+                                onSave: onSave,
+                                onDelete: onDelete,
+                              ),
                             ),
                           ),
+                          child: const Text('去添加纪念日'),
                         ),
-                        child: const Text('去添加纪念日'),
-                      ),
-                    ],
-                  ),
-                )
-              : ListView.builder(
-                  key: const PageStorageKey('timeline-list'),
-                  controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(24, 4, 18, 24),
-                  itemCount: groups.length,
-                  itemBuilder: (context, index) =>
-                      _group(context, groups[index]),
-                ),
+                      ],
+                    ),
+                  )
+                : _group(context, timeline[index]),
+          ),
         ),
       ],
     );
   }
 
   Widget _group(BuildContext context, TimelineGroup group) {
+    final isToday =
+        group.date ==
+        '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
     return Container(
-      key: ValueKey('timeline-${group.date}'),
+      key: ValueKey(isToday ? 'timeline-today' : 'timeline-${group.date}'),
       decoration: const BoxDecoration(
         border: Border(left: BorderSide(color: Color(0xffd9d4cc), width: 2)),
       ),
@@ -175,12 +183,14 @@ class TimelinePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                group.date,
+                isToday ? '今天' : group.date,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),
+              if (isToday)
+                Text(group.date, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 7),
               if (group.note != null) _noteEntry(context, group.note!),
               for (final occurrence in group.anniversaries)

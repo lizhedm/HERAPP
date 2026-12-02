@@ -30,6 +30,7 @@ void main() {
     await _open(tester, 'settings-theme');
     expect(find.byType(LingThemeTile), findsNWidgets(4));
     expect(find.byKey(const ValueKey('settings-theme-grid')), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-theme-scope')), findsOneWidget);
     await _back(tester);
 
     await _open(tester, 'settings-显示偏好');
@@ -38,6 +39,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('曲线叠加显示'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) => widget is LingSegmented),
+      findsNWidgets(2),
+    );
+    expect(find.textContaining('进入月视图时的初始化'), findsOneWidget);
     await _back(tester);
 
     await _open(tester, 'settings-封面与天气规则');
@@ -45,10 +51,15 @@ void main() {
       find.byKey(const ValueKey('settings-rules-weather')),
       findsOneWidget,
     );
+    expect(
+      find.byKey(const ValueKey('settings-rules-cover-card')),
+      findsOneWidget,
+    );
     await _back(tester);
 
     await _open(tester, 'settings-关于');
     expect(find.byKey(const ValueKey('settings-about-brand')), findsOneWidget);
+    expect(find.text('LL'), findsOneWidget);
     expect(find.byKey(const ValueKey('settings-about-update')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

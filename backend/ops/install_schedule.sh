@@ -1,5 +1,5 @@
 #!/bin/bash
-# 装载每日 01:00 的微信聊天记录导出任务。
+# 装载每日 00:05 的微信聊天记录导出任务。
 #
 #   bash ops/install_schedule.sh            装载或重新装载
 #   bash ops/install_schedule.sh --status   查看任务状态与上次退出码
@@ -63,7 +63,7 @@ case "${1:-install}" in
         launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
         launchctl bootstrap "gui/$(id -u)" "$TARGET"
 
-        echo "已装载 $LABEL，每日 01:00 导出前一天的聊天记录。"
+        echo "已装载 $LABEL，每日 00:05 导出前一天的聊天记录。"
         echo "  python3    $PYTHON"
         echo "  后端目录   $BACKEND"
         echo "  plist      $TARGET"

@@ -162,7 +162,7 @@ DeepSeek API Key 通过 `LINGLING_AI_API_KEY` 注入 Mac 上的后端进程。
 
 v3 评估除分数、总结、亮点和有趣片段外，还返回最多两条的 `observations.supportSignals`、
 `observations.topics` 和 `observations.risks`，用于记录支持信号、当天主题与需要留意的风险；
-没有证据时返回空数组，不为凑数生成内容。每日 01:00 任务先导出前一天，再导入并由常驻评估执行器处理队列。
+没有证据时返回空数组，不为凑数生成内容。每日 00:05 任务先导出前一天，再导入并由常驻评估执行器处理队列。
 macOS 上的 launchd 任务使用 `backend/.venv/bin/python`。若定时日志 `backend/logs/daily-sync.log` 提示
 `Operation not permitted`，需在“系统设置 → 隐私与安全性 → 完全磁盘访问权限”中加入日志指出的
 Python.app（当前为 Homebrew Python 3.12 的 `Resources/Python.app`），退出并重新打开该程序后执行

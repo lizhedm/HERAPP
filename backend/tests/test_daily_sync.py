@@ -11,6 +11,9 @@ def test_launchd_uses_python_entrypoint():
     backend = Path(__file__).resolve().parents[1]
     plist = plistlib.loads((backend / "ops" / "com.lingling.daily-import.plist").read_bytes())
     assert plist["ProgramArguments"] == ["__PYTHON__", "__BACKEND__/ops/daily_sync.py"]
+    assert plist["StartCalendarInterval"] == {"Hour": 0, "Minute": 5}
+    export_plist = plistlib.loads((backend / "ops" / "com.lingling.wechat-export.plist").read_bytes())
+    assert export_plist["StartCalendarInterval"] == {"Hour": 0, "Minute": 5}
 
 
 def test_python_entrypoint_exports_before_importing(monkeypatch):

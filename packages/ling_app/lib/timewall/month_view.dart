@@ -226,26 +226,7 @@ class _WallLegend extends StatelessWidget {
                 : CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '封面等级 ',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: palette.onSurfaceVariant,
-                    ),
-                  ),
-                  ramp,
-                  Text(
-                    ' L1→L5',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: palette.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+              Row(mainAxisSize: MainAxisSize.min, children: [ramp]),
               if (narrow)
                 Text(
                   '默认态 ${face == core.CardState.COVER ? '封面' : '一句话总结'} · 轻点卡片按张切换',

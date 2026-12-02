@@ -107,7 +107,21 @@ class AppShellState extends State<AppShell> {
     final wide = MediaQuery.sizeOf(context).width >= 840;
     final body = IndexedStack(
       index: _section.index,
-      children: [for (final section in AppSection.values) _body(section)],
+      children: [
+        for (final section in AppSection.values)
+          AnimatedSlide(
+            key: ValueKey('section-transition-${section.name}'),
+            offset: _section == section ? Offset.zero : const Offset(0, .045),
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            child: AnimatedOpacity(
+              opacity: _section == section ? 1 : 0,
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              child: _body(section),
+            ),
+          ),
+      ],
     );
     if (useDesignSurface) {
       return Scaffold(

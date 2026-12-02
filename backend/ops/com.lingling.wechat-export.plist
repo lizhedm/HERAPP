@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  每日 01:00 导出前一天的微信聊天记录。
+  每日 00:05 导出前一天的微信聊天记录。
 
   选用 launchd 而非 cron：StartCalendarInterval 会在 Mac 睡眠错过触发时刻后补跑，
   cron 则直接跳过。导出任务每天只需成功一次，补跑语义正好匹配。
@@ -27,9 +27,9 @@
     <key>StartCalendarInterval</key>
     <dict>
         <key>Hour</key>
-        <integer>1</integer>
-        <key>Minute</key>
         <integer>0</integer>
+        <key>Minute</key>
+        <integer>5</integer>
     </dict>
 
     <key>StandardOutPath</key>

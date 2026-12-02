@@ -146,97 +146,145 @@ class _PreferencePageState extends State<PreferencePage> {
                     Expanded(child: _body(palette)),
                   ],
                 ),
-                if (_filterOpen) ...[
-                  if (!_wide)
-                    Positioned.fill(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _filterOpen = false),
-                        child: ColoredBox(color: palette.scrim),
-                      ),
-                    ),
-                  Align(
-                    alignment: _wide
-                        ? Alignment.centerRight
-                        : Alignment.bottomCenter,
-                    child: SizedBox(
-                      width: _wide ? 350 : double.infinity,
-                      height: _wide
-                          ? double.infinity
-                          : MediaQuery.sizeOf(context).height * .66,
-                      child: Material(
-                        key: const ValueKey('native-filter-panel'),
-                        color: palette.isFrostedGlass
-                            ? const Color(0xFF101A2F)
-                            : palette.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: _wide
-                              ? BorderRadius.zero
-                              : BorderRadius.vertical(
-                                  top: Radius.circular(palette.cardRadius),
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    reverseDuration: const Duration(milliseconds: 210),
+                    transitionBuilder: _nativePanelTransition,
+                    child: !_filterOpen
+                        ? const SizedBox.expand(key: ValueKey('filter-closed'))
+                        : Stack(
+                            key: const ValueKey('filter-open'),
+                            children: [
+                              if (!_wide)
+                                Positioned.fill(
+                                  child: GestureDetector(
+                                    onTap: () =>
+                                        setState(() => _filterOpen = false),
+                                    child: ColoredBox(color: palette.scrim),
+                                  ),
                                 ),
-                          side: BorderSide(color: palette.outline),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            if (!_wide)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                ),
-                                child: Container(
-                                  width: 34,
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: palette.outline,
-                                    borderRadius: BorderRadius.circular(3),
+                              Align(
+                                alignment: _wide
+                                    ? Alignment.centerRight
+                                    : Alignment.bottomCenter,
+                                child: SizedBox(
+                                  width: _wide ? 350 : double.infinity,
+                                  height: _wide
+                                      ? double.infinity
+                                      : MediaQuery.sizeOf(context).height * .66,
+                                  child: Material(
+                                    key: const ValueKey('native-filter-panel'),
+                                    color: palette.isFrostedGlass
+                                        ? const Color(0xFF101A2F)
+                                        : palette.surface,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: _wide
+                                          ? BorderRadius.zero
+                                          : BorderRadius.vertical(
+                                              top: Radius.circular(
+                                                palette.cardRadius,
+                                              ),
+                                            ),
+                                      side: BorderSide(color: palette.outline),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: Column(
+                                      children: [
+                                        if (!_wide)
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 8,
+                                            ),
+                                            child: Container(
+                                              width: 34,
+                                              height: 4,
+                                              decoration: BoxDecoration(
+                                                color: palette.outline,
+                                                borderRadius:
+                                                    BorderRadius.circular(3),
+                                              ),
+                                            ),
+                                          ),
+                                        Expanded(child: _nativeFilterPanel()),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            Expanded(child: _nativeFilterPanel()),
-                          ],
-                        ),
-                      ),
-                    ),
+                            ],
+                          ),
                   ),
-                ],
-                if (_nativePanel != null) ...[
-                  Positioned.fill(
-                    child: GestureDetector(
-                      onTap: _cancelNativePanel,
-                      child: ColoredBox(color: palette.scrim),
-                    ),
-                  ),
-                  Align(
-                    alignment: _wide
-                        ? Alignment.centerRight
-                        : Alignment.bottomCenter,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: _wide ? 350 : double.infinity,
-                        maxHeight: MediaQuery.sizeOf(context).height * .72,
-                      ),
-                      child: Material(
-                        key: const ValueKey('native-action-panel'),
-                        color: palette.isFrostedGlass
-                            ? const Color(0xFF101A2F)
-                            : palette.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: _wide
-                              ? BorderRadius.zero
-                              : BorderRadius.vertical(
-                                  top: Radius.circular(palette.cardRadius),
+                ),
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    reverseDuration: const Duration(milliseconds: 210),
+                    transitionBuilder: _nativePanelTransition,
+                    child: _nativePanel == null
+                        ? const SizedBox.expand(key: ValueKey('action-closed'))
+                        : Stack(
+                            key: const ValueKey('action-open'),
+                            children: [
+                              Positioned.fill(
+                                child: GestureDetector(
+                                  onTap: _cancelNativePanel,
+                                  child: ColoredBox(color: palette.scrim),
                                 ),
-                          side: BorderSide(color: palette.outline),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: SafeArea(top: false, child: _nativePanel!),
-                      ),
-                    ),
+                              ),
+                              Align(
+                                alignment: _wide
+                                    ? Alignment.centerRight
+                                    : Alignment.bottomCenter,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: _wide ? 350 : double.infinity,
+                                    maxHeight:
+                                        MediaQuery.sizeOf(context).height * .72,
+                                  ),
+                                  child: Material(
+                                    key: const ValueKey('native-action-panel'),
+                                    color: palette.isFrostedGlass
+                                        ? const Color(0xFF101A2F)
+                                        : palette.surface,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: _wide
+                                          ? BorderRadius.zero
+                                          : BorderRadius.vertical(
+                                              top: Radius.circular(
+                                                palette.cardRadius,
+                                              ),
+                                            ),
+                                      side: BorderSide(color: palette.outline),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: SafeArea(
+                                      top: false,
+                                      child: _nativePanel!,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
-                ],
+                ),
               ],
             ),
+    );
+  }
+
+  Widget _nativePanelTransition(Widget child, Animation<double> animation) {
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        key: const ValueKey('native-panel-slide'),
+        position: Tween<Offset>(begin: const Offset(0, .08), end: Offset.zero)
+            .animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+            ),
+        child: child,
+      ),
     );
   }
 
@@ -765,7 +813,7 @@ class _PreferencePageState extends State<PreferencePage> {
             actions: [
               IconButton(
                 tooltip: '礼物操作',
-                onPressed: () => _giftActions(item),
+                onPressed: () => _giftActions(item, routeContext: routeContext),
                 icon: const Icon(Icons.more_horiz),
               ),
             ],
@@ -861,7 +909,8 @@ class _PreferencePageState extends State<PreferencePage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: FilledButton(
-                      onPressed: () => _changeStatus(item),
+                      onPressed: () =>
+                          _changeStatus(item, routeContext: routeContext),
                       child: const Text('状态'),
                     ),
                   ),
@@ -1252,8 +1301,19 @@ class _PreferencePageState extends State<PreferencePage> {
   }
 
   Future<T?> _showNativePanel<T>(
-    Widget Function(ValueChanged<T?> close) builder,
-  ) {
+    Widget Function(ValueChanged<T?> close) builder, {
+    BuildContext? routeContext,
+  }) {
+    if (routeContext != null) {
+      return showModalBottomSheet<T>(
+        context: routeContext,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (sheetContext) => SafeArea(
+          child: builder((value) => Navigator.of(sheetContext).pop(value)),
+        ),
+      );
+    }
     _cancelNativePanel?.call();
     final result = Completer<T?>();
     void close(T? value) {
@@ -1395,7 +1455,7 @@ class _PreferencePageState extends State<PreferencePage> {
     });
   }
 
-  Future<void> _giftActions(GiftItem item) async {
+  Future<void> _giftActions(GiftItem item, {BuildContext? routeContext}) async {
     final action = useDesignSurface
         ? await _overlay.show<String>(
             (page, close) => designActionPanel(
@@ -1438,14 +1498,22 @@ class _PreferencePageState extends State<PreferencePage> {
                   ('status', '更改状态', Icons.schedule_outlined),
                   ('delete', '删除', Icons.delete_outline),
                 ]),
+            routeContext: routeContext,
           );
-    if (!mounted || action == null) return;
+    if (!mounted ||
+        action == null ||
+        (routeContext != null && !routeContext.mounted))
+      return;
     if (action == 'edit') return _editGift(item);
-    if (action == 'status') return _changeStatus(item);
+    if (action == 'status')
+      return _changeStatus(item, routeContext: routeContext);
     if (action == 'delete') return _deleteGift(item);
   }
 
-  Future<void> _changeStatus(GiftItem item) async {
+  Future<void> _changeStatus(
+    GiftItem item, {
+    BuildContext? routeContext,
+  }) async {
     final palette = LingTheme.of(context).palette;
     final status = useDesignSurface
         ? await _overlay.show<core.GiftStatus>(
@@ -1572,6 +1640,7 @@ class _PreferencePageState extends State<PreferencePage> {
                 ),
               ],
             ),
+            routeContext: routeContext,
           );
     if (status == null || !mounted) return;
     item.status = status;

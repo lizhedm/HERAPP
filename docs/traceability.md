@@ -182,7 +182,7 @@
 | REQ-16-51 | SYS-F-015 | P1 | backend | F2, F9 | 删除条目图片后解除引用，无引用图片由后端清理 | `backend/tests/test_image.py::引用解除与无引用清理` |
 | REQ-16-52 | SYS-C-009 | P0 | widget | C8, B3 | 无消息日卡片弱化呈现，只保留日期与箭头按钮 | `packages/ling_app/test/widget/day_card_test.dart::无消息日弱化样式` |
 | REQ-16-52 | SYS-C-010 | P1 | integration | C8, C6 | 无消息日写入用户内容后恢复为常规卡片 | `packages/ling_app/integration_test/empty_day_card_test.dart::写入内容后恢复常规卡片` |
-| REQ-16-53 | SYS-BACKEND-017 | P0 | backend | — | 每日定时任务在 01:00 处理前一天并完成入队 | `backend/tests/test_daily_import.py::前一天导入与入队` |
+| REQ-16-53 | SYS-BACKEND-017 | P0 | backend | — | 每日定时任务在 00:05 处理前一天并完成入队 | `backend/tests/test_daily_import.py::前一天导入与入队` |
 | REQ-16-53 | SYS-BACKEND-018 | P0 | backend | — | 导出文件缺失记为无待处理数据，重复执行不重复入队 | `backend/tests/test_daily_import.py::缺失文件与幂等` |
 | REQ-16-54 | SYS-BACKEND-019 | P0 | backend | — | 补偿范围为最近 7 天且只处理缺失或失败的日期 | `backend/tests/test_daily_import.py::补偿范围与失败隔离` |
 | REQ-16-55 | SYS-BACKEND-020 | P0 | backend | — | 改密码脚本按 scope 分别写入两道密码的哈希与盐值 | `backend/tests/test_gate.py::双 scope 改密与下发` |

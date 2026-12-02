@@ -25,7 +25,7 @@ from app.store.db import Store
 
 log = logging.getLogger(__name__)
 
-# 巡检时刻取权威时区 04:00：晚于 01:00 的定时导入与 03:00 的备份（技术方案 3.7、3.8）。
+# 巡检时刻取权威时区 04:00：晚于 00:05 的定时导入与 03:00 的备份（技术方案 3.7、3.8）。
 INSPECT_HOUR = 4
 
 

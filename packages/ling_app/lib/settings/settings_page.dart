@@ -306,6 +306,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   LingAppBarLarge(
                     title: title,
+                    subtitle: switch (_section) {
+                      _SettingsSection.theme => '4 套 · 点击立即应用',
+                      _SettingsSection.display => '5 项配置',
+                      _SettingsSection.rules => '封面等级 · 天气判定 · 情绪色系',
+                      _ => null,
+                    },
                     leading: home ? null : BackButton(onPressed: _back),
                   ),
                   if (home)
@@ -706,15 +712,22 @@ class _SettingsPageState extends State<SettingsPage> {
   ];
 
   Future<void> _checkVisibility() async {
+    final visibility = widget.visibility!;
+    if (!visibility.hidden) {
+      visibility.setHidden(true);
+      if (mounted) setState(() {});
+      return;
+    }
     final verified = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => VisibilityCheckPage(
-          visibility: widget.visibility!,
-          returnOnSuccess: true,
-        ),
+        builder: (_) =>
+            VisibilityCheckPage(visibility: visibility, returnOnSuccess: true),
       ),
     );
-    if (mounted && verified == true) _open(_SettingsSection.visibility);
+    if (mounted && verified == true) {
+      visibility.setHidden(false);
+      setState(() {});
+    }
   }
 
   Widget _heading(BuildContext context, String label) {
@@ -747,29 +760,59 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _themeGrid(LingPalette palette) {
-    return GridView.count(
-      key: const ValueKey('settings-theme-grid'),
-      crossAxisCount: 2,
-      mainAxisSpacing: palette.space(1.5),
-      crossAxisSpacing: palette.space(1.5),
-      mainAxisExtent: palette.space(22),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return Column(
       children: [
-        for (final entry in _themeNames.entries)
-          LingThemeTile(
-            key: ValueKey('theme-${entry.key.name}'),
-            theme: entry.key,
-            title: entry.value,
-            selected: _theme == entry.key,
-            onTap: () {
-              setState(() {
-                _theme = entry.key;
-                _section = _SettingsSection.home;
-              });
-              widget.onTheme(entry.key);
-            },
+        GridView.count(
+          key: const ValueKey('settings-theme-grid'),
+          crossAxisCount: 2,
+          mainAxisSpacing: palette.space(1.5),
+          crossAxisSpacing: palette.space(1.5),
+          mainAxisExtent: palette.space(32),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (final entry in _themeNames.entries)
+              LingThemeTile(
+                key: ValueKey('theme-${entry.key.name}'),
+                theme: entry.key,
+                title: entry.value,
+                subtitle: switch (entry.key) {
+                  core.Theme.PAPER_CALENDAR => '米白纸张 · 细网格 · 衬线标题',
+                  core.Theme.STAR_MAP => '深蓝夜空 · 星点连线',
+                  core.Theme.COLOR_FIELD => '纯白底 · 情绪色块铺满',
+                  core.Theme.FROSTED_GLASS => '封面模糊 · 半透明面板',
+                },
+                selected: _theme == entry.key,
+                onTap: () {
+                  setState(() {
+                    _theme = entry.key;
+                    _section = _SettingsSection.home;
+                  });
+                  widget.onTheme(entry.key);
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Card(
+          key: const ValueKey('settings-theme-scope'),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+          child: const Padding(
+            padding: EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('主题作用范围', style: TextStyle(fontWeight: FontWeight.w700)),
+                SizedBox(height: 10),
+                Text('随主题变  全局底色、卡片容器样式、字体族、分隔线、按钮与标签样式'),
+                SizedBox(height: 8),
+                Text('不随主题变  封面等级、天气图标几何、情绪色系映射'),
+                SizedBox(height: 8),
+                Text('规则在 4 套主题下完全一致。'),
+              ],
+            ),
           ),
+        ),
       ],
     );
   }
@@ -791,18 +834,37 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _about() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Padding(
-        padding: EdgeInsets.fromLTRB(16, 6, 16, 14),
-        child: Row(
-          key: ValueKey('settings-about-brand'),
-          children: [
-            Icon(Icons.favorite_border, size: 24),
-            SizedBox(width: 12),
-            Text(
-              'LingLing',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-          ],
+      Card(
+        key: const ValueKey('settings-about-brand'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
+          child: Column(
+            children: [
+              Container(
+                width: 62,
+                height: 62,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: LingTheme.of(context).palette.primary,
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                child: const Text(
+                  'LL',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'LingLing',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ),
       ),
       LingSetRow(label: '应用版本', value: _displayVersion),
@@ -964,14 +1026,24 @@ class _DisplayControls extends StatelessWidget {
             onChanged: preferences.setCard,
             labels: const ['封面', '一句话总结'],
           ),
+          const Padding(
+            padding: EdgeInsets.only(top: 8, bottom: 12),
+            child: Text('作用于进入月视图时的初始化。进入后单张卡片独立切换。'),
+          ),
           const Divider(),
           SizedBox(height: palette.space(1)),
           Text('趋势默认指标', style: heading),
-          LingRadioRows(
-            values: [for (final metric in TrendSeries.metrics) metric.$1],
-            labels: [for (final metric in TrendSeries.metrics) metric.$2],
-            selected: preferences.metric,
-            onChanged: preferences.setMetric,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: LingSegmented(
+                values: [for (final metric in TrendSeries.metrics) metric.$1],
+                labels: [for (final metric in TrendSeries.metrics) metric.$2],
+                selected: preferences.metric,
+                onChanged: preferences.setMetric,
+              ),
+            ),
           ),
           Text('趋势默认粒度', style: heading),
           SizedBox(height: palette.space(1)),
@@ -1060,9 +1132,84 @@ List<LingDocSection> get _ruleSections => [
 ];
 
 Widget _rules(LingPalette palette) {
+  const levelColors = [
+    Color(0xFF7E654B),
+    Color(0xFF9B764E),
+    Color(0xFFB8864F),
+    Color(0xFFD6974F),
+    Color(0xFFF4A84E),
+  ];
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      Card(
+        key: const ValueKey('settings-rules-cover-card'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '综合关系分 → 封面等级',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border(
+                    left: BorderSide(color: palette.primary, width: 3),
+                  ),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(10),
+                  child: Text('综合关系分 = 亲密度 × 0.6 + 情绪分 × 0.4（四舍五入）'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (final color in levelColors)
+                    Expanded(
+                      child: Container(
+                        height: 13,
+                        margin: const EdgeInsets.only(right: 4),
+                        color: color,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  for (var i = 0; i < 5; i++)
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Text(
+                            'L${i + 1}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            i == 4
+                                ? '81–100'
+                                : '${i * 20 + (i == 0 ? 0 : 1)}–${(i + 1) * 20}',
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Text('等级只决定主池。同一等级内，还要按亲密度与情绪分选择池内变体。'),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
       LingDocSections(sections: _ruleSections),
       Column(
         key: const ValueKey('settings-rules-weather'),

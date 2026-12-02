@@ -7,17 +7,24 @@ import '../theme/ling_theme.dart';
 
 /// 关系天气图标。形状按天气类型区分，不依赖颜色传达含义。
 class WeatherIcon extends StatelessWidget {
-  const WeatherIcon(this.weather, {super.key, this.size = 18, this.color});
+  const WeatherIcon(
+    this.weather, {
+    super.key,
+    this.size = 18,
+    this.color,
+    this.tooltip,
+  });
 
   final core.WeatherType weather;
   final double size;
   final Color? color;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     final palette = LingTheme.of(context).palette;
     return Tooltip(
-      message: weatherLabel(weather),
+      message: tooltip ?? weatherLabel(weather),
       child: SizedBox(
         key: ValueKey('weather-${weather.name}'),
         width: size,

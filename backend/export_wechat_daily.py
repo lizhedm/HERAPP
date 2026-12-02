@@ -11,7 +11,7 @@
     # 导出最近 40 天（默认区间，取自配置的 lookbackDays）
     python3 export_wechat_daily.py --backfill
 
-    # 导出前一天，供每日 01:00 的定时任务调用
+    # 导出前一天，供每日 00:05 的定时任务调用
     python3 export_wechat_daily.py --yesterday
 
     # 导出指定区间或单日
@@ -60,7 +60,7 @@ def parse_args() -> argparse.Namespace:
     scope.add_argument("--backfill", action="store_true",
                        help="导出最近 N 天，N 取配置的 lookbackDays（默认 40）")
     scope.add_argument("--yesterday", action="store_true",
-                       help="只导出前一天，供每日 01:00 的定时任务调用")
+                       help="只导出前一天，供每日 00:05 的定时任务调用")
     scope.add_argument("--all", action="store_true",
                        help="导出数据库中全部历史日期（从 2000-01-01 到今天）")
     scope.add_argument("--date", metavar="YYYY-MM-DD", help="只导出指定日期")
