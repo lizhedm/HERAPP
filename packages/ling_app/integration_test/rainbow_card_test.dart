@@ -10,7 +10,7 @@ import 'package:video_player/video_player.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('彩虹卡片在 Android 上播放动画后显示总结', (tester) async {
+  testWidgets('彩虹卡片在 Android 上正放、停末帧并反放回首帧', (tester) async {
     const record = DayRecord(
       date: '2026-03-03',
       synced: true,
@@ -34,8 +34,11 @@ void main() {
                 builder: (context, setState) => DayCard(
                   record: record,
                   face: face,
-                  animateRainbowSummary: face == core.CardState.SUMMARY,
-                  onToggle: () => setState(() => face = core.CardState.SUMMARY),
+                  onToggle: () => setState(() {
+                    face = face == core.CardState.COVER
+                        ? core.CardState.SUMMARY
+                        : core.CardState.COVER;
+                  }),
                   onOpen: () {},
                 ),
               ),
@@ -55,6 +58,7 @@ void main() {
     final video = tester.widget<VideoPlayer>(find.byType(VideoPlayer));
     expect(video.controller.value.isInitialized, isTrue);
     expect(video.controller.value.isPlaying, isTrue);
+    expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
 
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(seconds: 7));
@@ -62,5 +66,24 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rainbow-last-frame')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await tester.pump();
+    final reverse = tester.widget<VideoPlayer>(find.byType(VideoPlayer));
+    expect(reverse.controller.value.isInitialized, isTrue);
+    expect(reverse.controller.value.isPlaying, isTrue);
+
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 7));
+    });
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsOneWidget);
+    expect(find.byKey(const ValueKey('summary-text')), findsNothing);
   });
 }

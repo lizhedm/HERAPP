@@ -26,9 +26,8 @@ void main() {
   Future<void> showCard(
     WidgetTester tester,
     DayRecord record,
-    core.CardState face, {
-    bool animateRainbowSummary = false,
-  }) => tester.pumpWidget(
+    core.CardState face,
+  ) => tester.pumpWidget(
     MaterialApp(
       theme: lingThemeData(core.Theme.PAPER_CALENDAR),
       home: Scaffold(
@@ -38,7 +37,6 @@ void main() {
             child: DayCard(
               record: record,
               face: face,
-              animateRainbowSummary: animateRainbowSummary,
               onToggle: () {},
               onOpen: () {},
             ),
@@ -47,6 +45,37 @@ void main() {
       ),
     ),
   );
+
+  Future<void> showInteractiveCard(
+    WidgetTester tester, {
+    core.CardState initialFace = core.CardState.COVER,
+  }) {
+    var face = initialFace;
+    return tester.pumpWidget(
+      MaterialApp(
+        theme: lingThemeData(core.Theme.PAPER_CALENDAR),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 174,
+              child: StatefulBuilder(
+                builder: (context, setState) => DayCard(
+                  record: rainbow,
+                  face: face,
+                  onToggle: () => setState(() {
+                    face = face == core.CardState.COVER
+                        ? core.CardState.SUMMARY
+                        : core.CardState.COVER;
+                  }),
+                  onOpen: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   testWidgets('彩虹封面使用指定图片，其他天气保留原封面', (tester) async {
     await showCard(tester, rainbow, core.CardState.COVER);
@@ -65,52 +94,87 @@ void main() {
     expect(find.byKey(const ValueKey('cover-placeholder')), findsOneWidget);
   });
 
-  testWidgets('彩虹卡片切到总结时先展示动画画面', (tester) async {
-    await showCard(tester, rainbow, core.CardState.COVER);
+  testWidgets('彩虹卡片正放时文字覆盖动画并渐显', (tester) async {
+    final previous = VideoPlayerPlatform.instance;
+    VideoPlayerPlatform.instance = _TestVideoPlayerPlatform();
+    addTearDown(() => VideoPlayerPlatform.instance = previous);
+    await showInteractiveCard(tester);
     expect(find.byKey(const ValueKey('emotion-veil')), findsOneWidget);
-    await showCard(
-      tester,
-      rainbow,
-      core.CardState.SUMMARY,
-      animateRainbowSummary: true,
-    );
+    await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
 
-    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsNothing);
     expect(find.byKey(const ValueKey('rainbow-animation')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('rainbow-animation-veil')),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('summary-text')), findsNothing);
+    expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
+    final fade = tester.widget<AnimatedOpacity>(
+      find.byKey(const ValueKey('rainbow-summary-opacity')),
+    );
+    expect(fade.opacity, 1);
+    expect(fade.duration, const Duration(milliseconds: 500));
   });
 
-  testWidgets('彩虹动画播放一次后显示总结，返回封面释放播放器', (tester) async {
+  testWidgets('正放停在末帧，反放时文字淡出并停在首帧', (tester) async {
     final previous = VideoPlayerPlatform.instance;
     final player = _TestVideoPlayerPlatform();
     VideoPlayerPlatform.instance = player;
     addTearDown(() => VideoPlayerPlatform.instance = previous);
 
-    await showCard(
-      tester,
-      rainbow,
-      core.CardState.SUMMARY,
-      animateRainbowSummary: true,
-    );
+    await showInteractiveCard(tester);
+    await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
     await tester.pump();
-    expect(player.asset, 'assets/weather/rainbow.mp4');
+    await tester.pump();
+    await tester.pump();
+    expect(player.assets, ['assets/weather/rainbow.mp4']);
     expect(player.playCount, 1);
     expect(find.byKey(const ValueKey('rainbow-animation')), findsOneWidget);
-
-    player.complete();
-    await tester.pump();
-    await tester.pump();
-    expect(find.byKey(const ValueKey('rainbow-animation')), findsNothing);
     expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
 
-    await showCard(tester, rainbow, core.CardState.COVER);
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    expect(player.disposeCount, 1);
+    player.complete(1);
+    await tester.pump();
+    await tester.pump();
+    final lastFrame = tester.widget<Image>(
+      find.byKey(const ValueKey('rainbow-last-frame')),
+    );
+    expect(
+      (lastFrame.image as AssetImage).assetName,
+      'assets/weather/rainbow-last.png',
+    );
+    expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(player.assets, [
+      'assets/weather/rainbow.mp4',
+      'assets/weather/rainbow-reverse.mp4',
+    ]);
+    expect(player.playCount, 2);
+    expect(find.byKey(const ValueKey('summary-text')), findsOneWidget);
+    expect(
+      tester
+          .widget<AnimatedOpacity>(
+            find.byKey(const ValueKey('rainbow-summary-opacity')),
+          )
+          .opacity,
+      0,
+    );
+    player.complete(2);
+    await tester.pump();
+    await tester.pump();
     expect(find.byKey(const ValueKey('rainbow-cover-image')), findsOneWidget);
+    expect(find.byKey(const ValueKey('summary-text')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
+    await tester.pump();
+    await tester.pump();
+    expect(player.assets.last, 'assets/weather/rainbow.mp4');
+    expect(player.playCount, 3);
   });
 
   testWidgets('默认总结态不自动播放，切换到总结才播放', (tester) async {
@@ -120,15 +184,35 @@ void main() {
     expect(find.byKey(const ValueKey('rainbow-animation')), findsNothing);
 
     states.toggle(rainbow.date);
-    expect(states.isToggledToSummary(rainbow.date), isFalse);
+    expect(states.of(rainbow.date), core.CardState.COVER);
     states.toggle(rainbow.date);
-    expect(states.isToggledToSummary(rainbow.date), isTrue);
+    expect(states.of(rainbow.date), core.CardState.SUMMARY);
+  });
+
+  testWidgets('默认总结态首次点击从末帧倒放到封面', (tester) async {
+    final previous = VideoPlayerPlatform.instance;
+    final player = _TestVideoPlayerPlatform();
+    VideoPlayerPlatform.instance = player;
+    addTearDown(() => VideoPlayerPlatform.instance = previous);
+
+    await showInteractiveCard(tester, initialFace: core.CardState.SUMMARY);
+    expect(find.byKey(const ValueKey('rainbow-last-frame')), findsOneWidget);
+    expect(player.assets, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('day-card-body-2026-03-03')));
+    await tester.pump();
+    await tester.pump();
+    expect(player.assets.single, 'assets/weather/rainbow-reverse.mp4');
+    player.complete(1);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('rainbow-cover-image')), findsOneWidget);
   });
 }
 
 class _TestVideoPlayerPlatform extends VideoPlayerPlatform {
-  final events = StreamController<VideoEvent>();
-  String? asset;
+  final events = <int, StreamController<VideoEvent>>{};
+  final assets = <String>[];
   int playCount = 0;
   int disposeCount = 0;
 
@@ -137,19 +221,21 @@ class _TestVideoPlayerPlatform extends VideoPlayerPlatform {
 
   @override
   Future<int> create(DataSource source) async {
-    asset = source.asset;
-    events.add(
+    assets.add(source.asset!);
+    final id = assets.length;
+    events[id] = StreamController<VideoEvent>();
+    events[id]!.add(
       VideoEvent(
         eventType: VideoEventType.initialized,
         size: const Size(1080, 1080),
         duration: const Duration(seconds: 5),
       ),
     );
-    return 1;
+    return id;
   }
 
   @override
-  Stream<VideoEvent> videoEventsFor(int playerId) => events.stream;
+  Stream<VideoEvent> videoEventsFor(int playerId) => events[playerId]!.stream;
 
   @override
   Future<void> setVolume(int playerId, double volume) async {}
@@ -178,9 +264,9 @@ class _TestVideoPlayerPlatform extends VideoPlayerPlatform {
   @override
   Future<void> dispose(int playerId) async {
     disposeCount++;
-    await events.close();
+    await events[playerId]!.close();
   }
 
-  void complete() =>
-      events.add(VideoEvent(eventType: VideoEventType.completed));
+  void complete(int playerId) =>
+      events[playerId]!.add(VideoEvent(eventType: VideoEventType.completed));
 }
