@@ -203,8 +203,15 @@ SEGMENT_GAP_MINUTES = 30
 
 
 def text_length(content: str) -> int:
-    """字数口径。需求 6.1：仅 TEXT 类型 content 的 Unicode 码点数，不含首尾空白。"""
-    return len(content.strip())
+    """字数口径。需求 6.1：只统计中文汉字。"""
+    return sum(
+        1
+        for char in content
+        if (
+            "CJK UNIFIED IDEOGRAPH" in unicodedata.name(char, "")
+            or "CJK COMPATIBILITY IDEOGRAPH" in unicodedata.name(char, "")
+        )
+    )
 
 
 def segment_count(timestamps: list) -> int:
