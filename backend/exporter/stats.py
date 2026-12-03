@@ -51,7 +51,14 @@ def char_count(message: Dict) -> int:
     if not counts_chars(message.get("type", "")):
         return 0
     content = message.get("content") or ""
-    return sum(1 for char in content if "CJK UNIFIED IDEOGRAPH" in unicodedata.name(char, ""))
+    return sum(
+        1
+        for char in content
+        if (
+            "CJK UNIFIED IDEOGRAPH" in unicodedata.name(char, "")
+            or "CJK COMPATIBILITY IDEOGRAPH" in unicodedata.name(char, "")
+        )
+    )
 
 
 def parity(a: float, b: float) -> Optional[int]:
