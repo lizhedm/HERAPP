@@ -5,7 +5,7 @@ import '../design/design_surface.dart';
 import '../theme/ling_theme.dart';
 import '../widgets/parts/ling_parts.dart';
 
-/// 编辑一句话总结与备注共用的页面。上限、超限提示与未保存确认由调用方给出（需求 4.8、4.9）。
+/// 编辑一句话总结与小本本共用的页面。上限、超限提示与未保存确认由调用方给出（需求 4.8、4.9）。
 class TextEditPage extends StatefulWidget {
   const TextEditPage({
     super.key,
@@ -65,7 +65,7 @@ class _TextEditPageState extends State<TextEditPage> {
         ? await _overlay.show<bool>(
             (page, close) => designConfirmation(
               page,
-              title: widget.restoreText == null ? '备注尚未保存' : '总结尚未保存',
+              title: widget.restoreText == null ? '小本本尚未保存' : '总结尚未保存',
               message: '确认放弃修改？',
               notes: const ['已输入的内容不会保留'],
               cancel: '继续编辑',
@@ -111,7 +111,7 @@ class _TextEditPageState extends State<TextEditPage> {
       ..dismiss = _back
       ..formContext = widget.formContext;
     final original = widget.restoreText;
-    final label = original == null ? '备注' : '一句话总结';
+    final label = original == null ? '小本本' : '一句话总结';
     page.html =
         '${designHeader(widget.title, subtitle: widget.subtitle, leading: page.iconButton(designIcon('back'), '返回', _back))}'
         '<div class="content readable">${designField(
@@ -121,7 +121,7 @@ class _TextEditPageState extends State<TextEditPage> {
           counter: '${_controller.text.length} / ${widget.limit}',
           error: over ? widget.limitHint : null,
         )}'
-        '${original == null ? '<div class="notice">${designIcon('note')}备注非空时，日卡片显示备注标记。</div>' : '${page.button('恢复为 AI 总结', original.isEmpty ? null : () => setState(() => _controller.text = original.substring(0, original.length.clamp(0, widget.limit))))}'
+        '${original == null ? '<div class="notice">${designIcon('note')}小本本非空时，日卡片显示小本本标记。</div>' : '${page.button('恢复为 AI 总结', original.isEmpty ? null : () => setState(() => _controller.text = original.substring(0, original.length.clamp(0, widget.limit))))}'
                   '<section class="card flat"><h2 class="sec-ttl">AI 原始总结 <b>AI</b></h2>'
                   '<p class="readonly">${designText(original.isEmpty ? '暂无 AI 总结' : original)}</p></section>'}'
         '</div>${designFormFoot(page, _back, over ? null : _save)}';
@@ -168,7 +168,7 @@ class _TextEditPageState extends State<TextEditPage> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
-                      widget.restoreText == null ? '备注' : '一句话总结',
+                      widget.restoreText == null ? '小本本' : '一句话总结',
                       style: TextStyle(
                         fontFamily: palette.displayFont,
                         fontSize: 15,

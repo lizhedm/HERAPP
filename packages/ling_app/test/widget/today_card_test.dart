@@ -16,9 +16,9 @@ void main() {
   // when: 查看当天卡片并长按打开操作面板
   // then: 当天卡片展示日期与「今天」标识
   // then: 不展示总结、天气评分、情绪、互动统计与对话流
-  // then: 仅添加备注与收藏 / 取消收藏可用，编辑总结、重新评估、互动统计、对话流置灰不可用
-  // then: 长按面板只启用收藏与备注两项
-  // then: 当天有备注时展示备注图标，命中纪念日时展示纪念日标签
+  // then: 仅添加小本本与收藏 / 取消收藏可用，编辑总结、重新评估、互动统计、对话流置灰不可用
+  // then: 长按面板只启用收藏与小本本两项
+  // then: 当天有小本本时展示小本本图标，命中纪念日时展示纪念日标签
   testWidgets('当天卡片可用操作', (tester) async {
     final today = DateTime.now();
     final date = today.toIso8601String().substring(0, 10);
@@ -32,7 +32,7 @@ void main() {
               date: date,
               synced: true,
               messageCount: 8,
-              note: '今天的备注',
+              note: '今天的小本本',
               hasNote: true,
               overallScore: 92,
             ),

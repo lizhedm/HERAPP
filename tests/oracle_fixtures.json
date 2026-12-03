@@ -1346,7 +1346,7 @@
   },
   "SYS-RULE-040": {
    "fn": "text_length",
-   "title": "字数口径为 TEXT 类型内容的 Unicode 码点数且不含首尾空白",
+   "title": "字数口径只统计 TEXT 类型内容中的中文汉字",
    "testId": "packages/ling_core/test/stats_test.dart::字数口径",
    "exhaustive": null,
    "cases": [
@@ -1354,7 +1354,7 @@
      "args": [
       "  hello 世界  "
      ],
-     "expect": 8
+     "expect": 2
     },
     {
      "args": [
@@ -1378,7 +1378,7 @@
      "args": [
       "a b"
      ],
-     "expect": 3
+     "expect": 0
     }
    ]
   },

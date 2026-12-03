@@ -49,6 +49,8 @@ class _PreferencePageState extends State<PreferencePage> {
   GiftItem? _giftDetail;
   String _listContext = '';
   String _query = '';
+  final _preferenceScroll = ScrollController();
+  final _giftScroll = ScrollController();
 
   bool get _wide => MediaQuery.sizeOf(context).width >= 768;
 
@@ -66,6 +68,8 @@ class _PreferencePageState extends State<PreferencePage> {
   void dispose() {
     _disposing = true;
     _cancelNativePanel?.call();
+    _preferenceScroll.dispose();
+    _giftScroll.dispose();
     super.dispose();
   }
 
@@ -146,6 +150,13 @@ class _PreferencePageState extends State<PreferencePage> {
                     Expanded(child: _body(palette)),
                   ],
                 ),
+                if (_filterOpen && !_wide)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      onTap: () => setState(() => _filterOpen = false),
+                      child: ColoredBox(color: palette.scrim),
+                    ),
+                  ),
                 Positioned.fill(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 260),
@@ -153,66 +164,54 @@ class _PreferencePageState extends State<PreferencePage> {
                     transitionBuilder: _nativePanelTransition,
                     child: !_filterOpen
                         ? const SizedBox.expand(key: ValueKey('filter-closed'))
-                        : Stack(
+                        : Align(
                             key: const ValueKey('filter-open'),
-                            children: [
-                              if (!_wide)
-                                Positioned.fill(
-                                  child: GestureDetector(
-                                    onTap: () =>
-                                        setState(() => _filterOpen = false),
-                                    child: ColoredBox(color: palette.scrim),
-                                  ),
-                                ),
-                              Align(
-                                alignment: _wide
-                                    ? Alignment.centerRight
-                                    : Alignment.bottomCenter,
-                                child: SizedBox(
-                                  width: _wide ? 350 : double.infinity,
-                                  height: _wide
-                                      ? double.infinity
-                                      : MediaQuery.sizeOf(context).height * .66,
-                                  child: Material(
-                                    key: const ValueKey('native-filter-panel'),
-                                    color: palette.isFrostedGlass
-                                        ? const Color(0xFF101A2F)
-                                        : palette.surface,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: _wide
-                                          ? BorderRadius.zero
-                                          : BorderRadius.vertical(
-                                              top: Radius.circular(
-                                                palette.cardRadius,
-                                              ),
-                                            ),
-                                      side: BorderSide(color: palette.outline),
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: Column(
-                                      children: [
-                                        if (!_wide)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 8,
-                                            ),
-                                            child: Container(
-                                              width: 34,
-                                              height: 4,
-                                              decoration: BoxDecoration(
-                                                color: palette.outline,
-                                                borderRadius:
-                                                    BorderRadius.circular(3),
-                                              ),
-                                            ),
+                            alignment: _wide
+                                ? Alignment.centerRight
+                                : Alignment.bottomCenter,
+                            child: SizedBox(
+                              width: _wide ? 350 : double.infinity,
+                              height: _wide
+                                  ? double.infinity
+                                  : MediaQuery.sizeOf(context).height * .66,
+                              child: Material(
+                                key: const ValueKey('native-filter-panel'),
+                                color: palette.isFrostedGlass
+                                    ? const Color(0xFF101A2F)
+                                    : palette.surface,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: _wide
+                                      ? BorderRadius.zero
+                                      : BorderRadius.vertical(
+                                          top: Radius.circular(
+                                            palette.cardRadius,
                                           ),
-                                        Expanded(child: _nativeFilterPanel()),
-                                      ],
-                                    ),
-                                  ),
+                                        ),
+                                  side: BorderSide(color: palette.outline),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Column(
+                                  children: [
+                                    if (!_wide)
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8,
+                                        ),
+                                        child: Container(
+                                          width: 34,
+                                          height: 4,
+                                          decoration: BoxDecoration(
+                                            color: palette.outline,
+                                            borderRadius:
+                                                BorderRadius.circular(3),
+                                          ),
+                                        ),
+                                      ),
+                                    Expanded(child: _nativeFilterPanel()),
+                                  ],
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                   ),
                 ),
@@ -600,6 +599,8 @@ class _PreferencePageState extends State<PreferencePage> {
         }),
       );
     return ListView(
+      key: const PageStorageKey('preference-list'),
+      controller: _preferenceScroll,
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
       children: [
         _nativeListHead(palette, '喜好记录', items.length),
@@ -657,7 +658,7 @@ class _PreferencePageState extends State<PreferencePage> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: item.type == core.PreferenceType.LIKE
-                                        ? palette.tertiary
+                                        ? const Color(0xffdf6685)
                                         : palette.primary,
                                   ),
                                 ),
@@ -753,6 +754,10 @@ class _PreferencePageState extends State<PreferencePage> {
                   }),
                 )
               : ListView(
+                  key: PageStorageKey(
+                    'gift-list-${_archived ? 'archive' : 'active'}',
+                  ),
+                  controller: _giftScroll,
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 90),
                   children: [
                     _nativeListHead(
@@ -760,42 +765,86 @@ class _PreferencePageState extends State<PreferencePage> {
                       _archived ? '归档视图' : '按计划日期升序',
                       items.length,
                     ),
-                    for (final item in items)
-                      ListTile(
-                        key: ValueKey('gift-${item.id}'),
-                        tileColor: palette.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            palette.cardRadius,
-                          ),
-                          side: BorderSide(color: palette.outline),
-                        ),
-                        leading: ItemImage(
-                          client: widget.store.client,
-                          entity: 'GIFT_ITEM',
-                          itemId: item.id,
-                          imageId: item.imageId,
-                          pending: item.imagePending,
-                          revision: item.updatedAt,
-                        ),
-                        trailing: IconButton(
-                          tooltip: '礼物操作',
-                          onPressed: () => _giftActions(item),
-                          icon: const Icon(Icons.more_horiz),
-                        ),
-                        title: Text(item.name),
-                        subtitle: Text(
-                          '${item.category.label} · ${_levelLabels[item.level]} · ${_statusLabel(item.status)}${item.givenDate == null ? '' : ' · ${item.givenDate}'}',
-                        ),
-                        onTap: () => _openGiftDetail(item),
-                        onLongPress: () => _giftActions(item),
-                      ),
+                    for (final item in items) _giftListItem(palette, item),
                   ],
                 ),
         ),
       ],
     );
   }
+
+  Widget _giftListItem(LingPalette palette, GiftItem item) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+      key: ValueKey('gift-item-card-${item.id}'),
+      color: palette.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(palette.cardRadius),
+        side: BorderSide(color: palette.outline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('gift-${item.id}'),
+        onTap: () => _openGiftDetail(item),
+        onLongPress: () => _giftActions(item),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+          child: Row(
+            children: [
+              ItemImage(
+                client: widget.store.client,
+                entity: 'GIFT_ITEM',
+                itemId: item.id,
+                imageId: item.imageId,
+                pending: item.imagePending,
+                revision: item.updatedAt,
+                size: 46,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: palette.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      '${item.category.label} · ${_levelLabels[item.level]}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: palette.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${_statusLabel(item.status)}${item.givenDate == null ? '' : ' · ${item.givenDate}'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: palette.primary),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: '礼物操作',
+                onPressed: () => _giftActions(item),
+                icon: const Icon(Icons.more_horiz),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   Future<void> _openGiftDetail(GiftItem item) async {
     final palette = LingTheme.of(context).palette;
@@ -2174,7 +2223,7 @@ class _PreferenceEditorState extends State<_PreferenceEditor> {
                 ),
               ),
               _nativeFormField(
-                '备注',
+                '小本本',
                 TextField(
                   key: const ValueKey('pref-note'),
                   controller: _note,
@@ -2242,10 +2291,10 @@ class _PreferenceEditorState extends State<_PreferenceEditor> {
         '${designField('pref-common', '共同喜好标记', designSelect(page, 'pref-common', core.CommonPreferenceStatus.values, _common, (status) => _commonLabels[status]!, (status) => setState(() => _common = status)))}'
         '${designField(
           'pref-note',
-          '备注',
+          '小本本',
           designTextField(page, 'pref-note', _note.text, (value) => setState(() => _note.text = value), placeholder: '补充说明', area: true, invalid: _note.text.length > 200),
           counter: '${_note.text.length} / 200',
-          error: _note.text.length > 200 ? '备注不超过 200 字' : null,
+          error: _note.text.length > 200 ? '小本本不超过 200 字' : null,
         )}'
         '${designField('pref-image', '图片', designImagePicker(page, _pendingImage ?? (_clearImage ? null : _existingImage), _pickImage, onRemove: _pendingImage != null || (!_clearImage && widget.item.imageId != null) ? () => setState(() {
                 _pendingImage = null;
@@ -2584,7 +2633,7 @@ class _GiftEditorState extends State<_GiftEditor> {
                 ],
               ),
               _nativeFormField(
-                '备注',
+                '小本本',
                 TextField(
                   controller: _note,
                   decoration: const InputDecoration(
@@ -2692,10 +2741,10 @@ class _GiftEditorState extends State<_GiftEditor> {
         '${designField('gift-given', '送出日期', designTextField(page, 'gift-given', _given ?? '', (value) => setState(() => _given = value.isEmpty ? null : value), type: 'date'))}</div>'
         '${designField(
           'gift-note',
-          '备注',
+          '小本本',
           designTextField(page, 'gift-note', _note.text, (value) => setState(() => _note.text = value), placeholder: '补充说明', area: true, invalid: _note.text.length > 200),
           counter: '${_note.text.length} / 200',
-          error: _note.text.length > 200 ? '备注不超过 200 字' : null,
+          error: _note.text.length > 200 ? '小本本不超过 200 字' : null,
         )}'
         '${designField('gift-image', '图片', designImagePicker(page, _pendingImage ?? (_clearImage ? null : _existingImage), _pickImage, onRemove: _pendingImage != null || (!_clearImage && widget.item.imageId != null) ? () => setState(() {
                 _pendingImage = null;

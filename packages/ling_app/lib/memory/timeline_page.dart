@@ -125,7 +125,7 @@ class TimelinePage extends StatelessWidget {
                         const SizedBox(height: 12),
                         const Text('这段时间没有即将到来的纪念日'),
                         const SizedBox(height: 5),
-                        const Text('未来90天没有纪念日或还未添加备注'),
+                        const Text('未来90天没有纪念日或还未添加小本本'),
                         const SizedBox(height: 14),
                         FilledButton(
                           onPressed: () => Navigator.of(context).push(
@@ -297,7 +297,7 @@ class TimelinePage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 color: const Color(0xff69727c).withValues(alpha: .12),
                 child: const Text(
-                  '备注',
+                  '小本本',
                   style: TextStyle(fontSize: 11, color: Color(0xff69727c)),
                 ),
               ),

@@ -36,7 +36,7 @@ DayRecord day(
 );
 
 void main() {
-  test('用户编辑覆盖收藏、总结与备注，并保留高光删除标记', () {
+  test('用户编辑覆盖收藏、总结与小本本，并保留高光删除标记', () {
     final record = day(
       '2026-11-02',
       overall: 92,

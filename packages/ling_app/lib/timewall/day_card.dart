@@ -378,7 +378,7 @@ class DayCard extends StatelessWidget {
                       size: 14,
                       tooltip: record.weatherScore() == null
                           ? weatherLabel(weather)
-                          : '${weatherLabel(weather)} · 天气综合分 ${record.weatherScore()}',
+                          : '${weatherLabel(weather)} · 总分 ${record.weatherScore()}',
                     ),
                     if (family != null) ...[
                       const SizedBox(width: 4),

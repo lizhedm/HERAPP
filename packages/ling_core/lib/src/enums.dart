@@ -294,6 +294,7 @@ enum TrendMetric {
   TA_CHARS,
   SEGMENT_COUNT,
   LONGEST_SEGMENT,
+  REPLY_GAP_MEDIAN,
 }
 
 // 14.25

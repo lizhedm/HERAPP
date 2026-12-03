@@ -133,7 +133,7 @@ String _day(
       '<div class="dc-head${cover ? ' on-art' : ''}"><span class="dc-date num">${day.day}</span>'
       '${active ? '<span class="dc-wx">${designWeather(weather)}</span>' : ''}</div>'
       '<div class="dc-marks">${day.favorite ? '<span class="mk fav" title="已收藏">${designIcon('mark', size: 11)}</span>' : ''}'
-      '${day.hasNote && !hidden ? '<span class="mk note" title="有备注">${designIcon('note', size: 11)}</span>' : ''}'
+      '${day.hasNote && !hidden ? '<span class="mk note" title="有小本本">${designIcon('note', size: 11)}</span>' : ''}'
       '${day.highlight ? '<span class="mk hl" title="高光">${designIcon('star4', size: 11)}</span>' : ''}</div>'
       '${!day.synced || quiet
           ? '<div class="dc-body center"><span class="dc-big num">${day.day}</span>'

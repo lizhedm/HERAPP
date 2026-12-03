@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """评分需要的各维度统计数据。
 
-实现需求文档 6.1 的 12 项互动统计与 6.4 的沟通比四分项。
+实现需求文档 6.1 的互动统计与 6.4 的沟通比四分项。
 两者使用同一份基础数据：排除系统消息后按时间升序的消息序列。
 
 口径（需求 6.1）：
-- 字数仅统计 TEXT 类型 content 中的中文汉字和拉丁字母；空白、标点、数字和表情不计入，其他类型字数计 0，条数照常计入。
+- 字数仅统计 TEXT 类型 content 中的中文汉字；拉丁字母、空白、标点、数字和表情不计入，其他类型字数计 0，条数照常计入。
 - 系统消息不计入任何统计项，也不参与连续对话段判定。
 - 相邻两条消息时间间隔超过 30 分钟视为新的对话段。
 - 时区基准以写日文件所用的权威时区为准，首末消息时间按该时区呈现。
@@ -47,15 +47,11 @@ SIDES = ("me", "ta")
 
 
 def char_count(message: Dict) -> int:
-    """单条消息的字数：只计中文汉字与拉丁字母，不计空白、标点、数字和表情。"""
+    """单条消息的字数：只计中文汉字，不计拉丁字母、空白、标点、数字和表情。"""
     if not counts_chars(message.get("type", "")):
         return 0
     content = message.get("content") or ""
-    return sum(
-        1 for char in content
-        if ("CJK UNIFIED IDEOGRAPH" in unicodedata.name(char, "")
-            or "LATIN" in unicodedata.name(char, ""))
-    )
+    return sum(1 for char in content if "CJK UNIFIED IDEOGRAPH" in unicodedata.name(char, ""))
 
 
 def parity(a: float, b: float) -> Optional[int]:

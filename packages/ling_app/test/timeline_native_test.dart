@@ -38,7 +38,7 @@ void main() {
     expect(find.textContaining('（对应农历9月28日）'), findsNWidgets(2));
   });
 
-  testWidgets('回忆默认展示时间线，同日备注与纪念日同组显示', (tester) async {
+  testWidgets('回忆默认展示时间线，同日小本本与纪念日同组显示', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -490,7 +490,7 @@ void main() {
     );
   });
 
-  testWidgets('当天尚未出现在清单时仍有仅支持备注收藏的卡片', (tester) async {
+  testWidgets('当天尚未出现在清单时仍有仅支持小本本收藏的卡片', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final today = DateTime.now();
     final key = today.toIso8601String().substring(0, 10);
@@ -517,7 +517,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('收藏这一天'), findsOneWidget);
-    expect(find.text('添加备注'), findsOneWidget);
+    expect(find.text('添加小本本'), findsOneWidget);
     expect(find.text('编辑总结'), findsNothing);
   });
 

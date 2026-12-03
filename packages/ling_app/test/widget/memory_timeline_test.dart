@@ -12,14 +12,14 @@ void main() {
   // SYS-G-006 [P1] 回忆时间线倒序且只展示有数据日期
   // 需求 REQ-16-64, REQ-16-65 / 章节 8.5, 8.6
   // 屏幕 G1, G6
-  // given: 存在有备注的日期与纪念日
+  // given: 存在有小本本的日期与纪念日
   // given: 纪念日只纳入今天及未来 90 天内的发生日
   // when: 进入回忆页，默认落在时间线 Tab
   // then: 回忆页顶部有「时间线」「高光」两个 Tab，默认时间线
   // then: 时间线按日期倒序排列
-  // then: 只展示有备注或纪念日的日期，其他日期不展示
+  // then: 只展示有小本本或纪念日的日期，其他日期不展示
   // then: 目标日在未来的纪念日置顶并显示倒数
-  // then: 历史备注仍展示，未来超过 90 天的纪念日不展示
+  // then: 历史小本本仍展示，未来超过 90 天的纪念日不展示
   testWidgets('时间线倒序仅展示有数据日期', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -31,7 +31,7 @@ void main() {
                 date: '2024-01-01',
                 synced: true,
                 messageCount: 1,
-                note: '旧备注',
+                note: '旧小本本',
               ),
               DayRecord(date: '2026-12-02', synced: true, messageCount: 1),
             ],
@@ -64,7 +64,7 @@ void main() {
   // SYS-G-007 [P2] 时间线空状态
   // 需求 REQ-16-65 / 章节 8.6
   // 屏幕 G7
-  // given: 未来 90 天没有纪念日且没有任何备注
+  // given: 未来 90 天没有纪念日且没有任何小本本
   // when: 进入时间线 Tab
   // then: 展示空状态文案「这段时间没有即将到来的纪念日」
   // then: 提供「去添加纪念日」入口
@@ -76,7 +76,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('未来90天没有纪念日或还未添加备注'), findsOneWidget);
+    expect(find.text('未来90天没有纪念日或还未添加小本本'), findsOneWidget);
     await tester.tap(find.text('去添加纪念日'));
     await tester.pumpAndSettle();
     expect(find.text('新增纪念日'), findsOneWidget);

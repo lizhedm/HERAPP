@@ -62,7 +62,7 @@ class DayRecord {
   /// 聊天记录按 12.4 设为不可见。总结态正文改为「内容已隐藏」。
   final bool hidden;
 
-  /// 用户备注。非空时卡片角标显示备注图标（需求 4.9）。
+  /// 用户小本本。非空时卡片角标显示小本本图标（需求 4.9）。
   final String? note;
 
   /// 评估返回的亮点与有趣内容，只读展示（需求 4.10）。
@@ -72,7 +72,7 @@ class DayRecord {
 
   /// 评估结果本身达到高光阈值。手动标记的高光为 false，用于回写时区分来源。
   final bool autoHighlight;
-  final Map<String, int> interaction;
+  final Map<String, num> interaction;
 
   DayRecord copyWith({
     String? userSummary,
@@ -122,7 +122,7 @@ class DayRecord {
 
   bool get evaluated => countsInAggregate;
 
-  /// 已同步但没有消息。用户写入总结或备注后不再属于弱化样式（需求 4.4）。
+  /// 已同步但没有消息。用户写入总结或小本本后不再属于弱化样式（需求 4.4）。
   bool get isQuiet =>
       synced && messageCount == 0 && userSummary == null && !hasNote;
 
@@ -138,27 +138,18 @@ class DayRecord {
   bool get summaryEdited =>
       userSummary != null && userSummary!.trim().isNotEmpty;
 
-  WeatherType weather(WeatherService service) => service.dayWeather(
-    status: status,
-    synced: synced,
-    msgCount: messageCount,
-    balance: balance,
-    overall: overallScore,
-    emotion: emotionScore,
-    intimacy: intimacyScore,
-  );
+  /// 所有前端天气图标统一按总分区间显示；未同步、无消息或无总分时仍为待评估。
+  WeatherType weather(WeatherService service) {
+    if (!synced || messageCount == 0 || !countsInAggregate || overallScore == null) {
+      return WeatherType.PENDING;
+    }
+    return WeatherService.byBand(overallScore!.clamp(0, 100).toInt());
+  }
 
-  /// 天气综合分。分数不全时为 null，封面态的天气分数显示「--」。
+  /// 天气图标使用的总分。缺少总分时为 null。
   int? weatherScore() {
-    if (!countsInAggregate) return null;
-    if (overallScore == null || emotionScore == null || intimacyScore == null)
-      return null;
-    return WeatherService.compositeScore(
-      overall: overallScore!,
-      emotion: emotionScore!,
-      intimacy: intimacyScore!,
-      balance: balance,
-    );
+    if (!countsInAggregate || overallScore == null) return null;
+    return overallScore;
   }
 }
 

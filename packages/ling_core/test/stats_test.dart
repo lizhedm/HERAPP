@@ -13,8 +13,8 @@ void main() {
   // 屏幕 D2
   // given: 一条消息的文本内容
   // when: 计算字数
-  // then: 按 Unicode 码点计数，中英文混排各计 1
-  // then: 首尾空白不计入，内部空白计入
+  // then: 只统计中文汉字，中英文混排仅中文计数
+  // then: 空白、标点、数字、拉丁字母和表情不计入
   // then: 空串与纯空白串计 0
   // then: TEXT 以外的消息类型字数计 0，条数照常计入
   // oracle: text_length，期望值取自 tests/oracle_fixtures.json

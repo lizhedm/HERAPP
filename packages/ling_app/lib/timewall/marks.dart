@@ -243,7 +243,7 @@ class EmotionDot extends StatelessWidget {
   }
 }
 
-/// 角标：高光、收藏、备注、待重评。形状不同，不靠颜色区分。
+/// 角标：高光、收藏、小本本、待重评。形状不同，不靠颜色区分。
 class MarkBadge extends StatelessWidget {
   const MarkBadge(this.kind, {super.key});
 
@@ -278,7 +278,7 @@ class MarkBadge extends StatelessWidget {
 enum MarkKind {
   highlight('高光'),
   favorite('收藏'),
-  note('备注'),
+  note('小本本'),
   stale('待重评');
 
   const MarkKind(this.label);

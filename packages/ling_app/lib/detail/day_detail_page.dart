@@ -169,7 +169,7 @@ class _DayDetailPageState extends State<DayDetailPage> {
       ),
       if (!widget.contentHidden) ...[
         ('编辑总结', 'edit', widget.onEditSummary),
-        (record.hasNote ? '编辑备注' : '添加备注', 'note', widget.onEditNote),
+        (record.hasNote ? '编辑小本本' : '添加小本本', 'note', widget.onEditNote),
       ],
       (record.favorite ? '取消收藏' : '收藏这一天', 'mark', widget.onToggleFavorite),
     ];
@@ -270,14 +270,14 @@ class _DayDetailPageState extends State<DayDetailPage> {
 
     return [
       ('消息总条数', scoreText(stats.messageCount)),
-      ('消息总字数', scoreText(stats.charCount)),
+      ('中文总字数', scoreText(stats.charCount)),
       ('我的条数', scoreText(stats.countBySide[mine])),
       ('TA的条数', scoreText(stats.countBySide[other])),
-      ('我的字数', scoreText(stats.charsBySide[mine])),
-      ('TA的字数', scoreText(stats.charsBySide[other])),
-      ('平均每条字数', average(stats.charCount, stats.messageCount)),
+      ('我中文字数', scoreText(stats.charsBySide[mine])),
+      ('TA中文字数', scoreText(stats.charsBySide[other])),
+      ('平均每条中文字数', average(stats.charCount, stats.messageCount)),
       (
-        '双方平均字数',
+        '双方平均中文字数',
         '${average(stats.charsBySide[mine], stats.countBySide[mine])} / ${average(stats.charsBySide[other], stats.countBySide[other])}',
       ),
       (
@@ -345,7 +345,7 @@ class _DayDetailPageState extends State<DayDetailPage> {
   }
 
   String _noteMarkup(String note) =>
-      '<section class="card flat"><h2 class="sec-ttl">备注</h2>'
+      '<section class="card flat"><h2 class="sec-ttl">小本本</h2>'
       '<p class="readonly">${designText(note)}</p></section>';
 
   String _messageMarkup(ChatLine line, ChatLine? previous) {
@@ -541,7 +541,7 @@ class _DayDetailPageState extends State<DayDetailPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '备注',
+          '小本本',
           style: TextStyle(
             fontFamily: palette.displayFont,
             fontSize: 15,
@@ -626,7 +626,7 @@ class _DayDetailPageState extends State<DayDetailPage> {
         if (record.synced)
           (
             'note',
-            record.hasNote ? '编辑备注' : '添加备注',
+            record.hasNote ? '编辑小本本' : '添加小本本',
             Icons.note_alt_outlined,
             widget.onEditNote,
           ),
@@ -776,7 +776,7 @@ class _DayDetailPageState extends State<DayDetailPage> {
                 if (synced)
                   OutlinedButton(
                     onPressed: widget.onEditNote,
-                    child: Text(record.hasNote ? '编辑备注' : '添加备注'),
+                    child: Text(record.hasNote ? '编辑小本本' : '添加小本本'),
                   ),
               ],
             ],
@@ -1141,14 +1141,14 @@ class _DayDetailPageState extends State<DayDetailPage> {
 
     final entries = <(String, String)>[
       ('消息总条数', '${stats.messageCount}'),
-      ('消息总字数', '${stats.charCount ?? '--'}'),
+      ('中文总字数', '${stats.charCount ?? '--'}'),
       ('我的条数', '${stats.countBySide[mine] ?? '--'}'),
       ('TA的条数', '${stats.countBySide[other] ?? '--'}'),
-      ('我的字数', '${stats.charsBySide[mine] ?? '--'}'),
-      ('TA的字数', '${stats.charsBySide[other] ?? '--'}'),
-      ('平均每条字数', average(stats.charCount, stats.messageCount)),
+      ('我中文字数', '${stats.charsBySide[mine] ?? '--'}'),
+      ('TA中文字数', '${stats.charsBySide[other] ?? '--'}'),
+      ('平均每条中文字数', average(stats.charCount, stats.messageCount)),
       (
-        '双方平均字数',
+        '双方平均中文字数',
         '${average(stats.charsBySide[mine], stats.countBySide[mine])} / ${average(stats.charsBySide[other], stats.countBySide[other])}',
       ),
       (

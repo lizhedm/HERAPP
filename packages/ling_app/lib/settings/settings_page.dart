@@ -308,7 +308,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     title: title,
                     subtitle: switch (_section) {
                       _SettingsSection.theme => '4 套 · 点击立即应用',
-                      _SettingsSection.display => '5 项配置',
+                      _SettingsSection.display => '6 项配置',
                       _SettingsSection.rules => '封面等级 · 天气判定 · 情绪色系',
                       _ => null,
                     },
@@ -459,7 +459,8 @@ class _SettingsPageState extends State<SettingsPage> {
         '${[for (final (index, value) in core.CardState.values.indexed) '<button type="button" class="radio${value == prefs.card ? ' on' : ''}" aria-pressed="${value == prefs.card}" ${page.action(() => setState(() => prefs.setCard(value)))}>'
               '<span class="rd"></span><span class="rd-tx"><b>${index == 0 ? '封面' : '一句话总结'}</b></span></button>'].join()}</div></div>'
         '<div class="card">'
-        '${section('趋势默认指标', [for (final metric in TrendSeries.metrics) metric.$1], prefs.metric, [for (final metric in TrendSeries.metrics) metric.$2], prefs.setMetric)}'
+        '${section('评分趋势默认指标', [for (final metric in TrendSeries.scoreMetrics) metric.$1], prefs.scoreMetric, [for (final metric in TrendSeries.scoreMetrics) metric.$2], prefs.setScoreMetric)}'
+        '${section('互动统计默认指标', [for (final metric in TrendSeries.interactionMetrics) metric.$1], prefs.interactionMetric, [for (final metric in TrendSeries.interactionMetrics) metric.$2], prefs.setInteractionMetric)}'
         '${section('趋势默认粒度', core.TrendGranularity.values, prefs.granularity, ['周', '月', '年'], prefs.setGranularity)}</div>'
         '<div class="card">${_switchMarkup(page, '曲线叠加显示', prefs.overlay, () => setState(() => prefs.setOverlay(!prefs.overlay)))}'
         '<div class="divider"></div>${_switchMarkup(page, '日详情互动统计默认展开', prefs.statsExpanded, () => setState(() => prefs.setStatsExpanded(!prefs.statsExpanded)))}</div>';
@@ -1036,26 +1037,31 @@ class _DisplayControls extends StatelessWidget {
           ),
           const Divider(),
           SizedBox(height: palette.space(1)),
-          Text('趋势默认指标', style: heading),
+          Text('评分趋势默认指标', style: heading),
           SizedBox(height: palette.space(1)),
-          DropdownButtonFormField<core.TrendMetric>(
+          LingSelect<core.TrendMetric>(
             key: const ValueKey('settings-trend-metric'),
-            initialValue: preferences.metric,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.show_chart),
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 12,
-              ),
-            ),
+            value: preferences.scoreMetric,
             items: [
-              for (final metric in TrendSeries.metrics)
+              for (final metric in TrendSeries.scoreMetrics)
                 DropdownMenuItem(value: metric.$1, child: Text(metric.$2)),
             ],
             onChanged: (value) {
-              if (value != null) preferences.setMetric(value);
+              if (value != null) preferences.setScoreMetric(value);
+            },
+          ),
+          SizedBox(height: palette.space(1.5)),
+          Text('互动统计默认指标', style: heading),
+          SizedBox(height: palette.space(1)),
+          LingSelect<core.TrendMetric>(
+            key: const ValueKey('settings-trend-interaction-metric'),
+            value: preferences.interactionMetric,
+            items: [
+              for (final metric in TrendSeries.interactionMetrics)
+                DropdownMenuItem(value: metric.$1, child: Text(metric.$2)),
+            ],
+            onChanged: (value) {
+              if (value != null) preferences.setInteractionMetric(value);
             },
           ),
           SizedBox(height: palette.space(2)),
@@ -1099,7 +1105,7 @@ const _privacy = [
   LingDocSection(
     title: '用户编辑数据',
     paragraphs: [
-      '用户编辑的总结、备注、收藏、喜好和礼物回写到自建后端，AI 评估仅接收脱敏后的聊天文本。',
+      '用户编辑的总结、小本本、收藏、喜好和礼物回写到自建后端，AI 评估仅接收脱敏后的聊天文本。',
       '清除应用缓存可通过同步恢复已回写的数据。回写队列中尚未提交的编辑会随缓存一起丢失。',
     ],
   ),
@@ -1110,16 +1116,10 @@ String _docsMarkup(List<LingDocSection> sections) =>
         '${section.paragraphs.map((line) => '<p>${designText(line)}</p>').join()}</section>').join()}</div>';
 
 List<(core.WeatherType, String)> get _weatherRules {
-  const thresholds = core.RuleThresholds();
   return [
     (core.WeatherType.PENDING, '未同步、无消息或评估结果缺失'),
-    (core.WeatherType.FOG, '沟通比低于 ${thresholds.fogBalanceBelow}，对话偏单向'),
-    (
-      core.WeatherType.SNOW,
-      '消息少于 ${thresholds.snowMessageCountBelow} 条，且情绪分至少 ${thresholds.snowEmotionAtLeast}',
-    ),
     for (final (low, weather) in core.WeatherService.bands)
-      (weather, '天气综合分 ≥ $low'),
+      (weather, '总分 ≥ $low'),
   ];
 }
 
@@ -1137,10 +1137,9 @@ List<LingDocSection> get _ruleSections => [
   LingDocSection(
     title: '天气判定',
     paragraphs: [
-      '天气综合分 = 总分 × ${core.WeatherService.overallWeight} + 情绪分 × ${core.WeatherService.emotionWeight} + 亲密度 × ${core.WeatherService.intimacyWeight} + 沟通比 × ${core.WeatherService.balanceWeight}。',
-      '缺少沟通比时，前三项按剩余权重归一化。周、月取周期内有评估日期的天气综合分平均值，跳过雾、雪的特殊判定。',
-      '封面综合分侧重关系状态，天气综合分侧重当天体感，两者独立计算。',
-      '按以下优先级依次判断，首次命中即采用对应天气。',
+      '天气图标直接按总分区间显示：总分越高，天气越晴朗；总分越低，天气越恶劣。',
+      '周、月视图使用周期内已评估日期总分的平均值映射天气，年视图不展示年度天气。',
+      '未同步、无消息或缺少总分时显示待评估；天气图标不再使用情绪分、亲密度或沟通比加权。',
     ],
   ),
 ];
@@ -1229,11 +1228,27 @@ Widget _rules(LingPalette palette) {
         key: const ValueKey('settings-rules-weather'),
         children: [
           for (final (index, rule) in _weatherRules.indexed)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: WeatherIcon(rule.$1),
-              title: Text('${index + 1}. ${weatherLabel(rule.$1)}'),
-              subtitle: Text(rule.$2),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  border: Border.all(color: palette.outline),
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 3,
+                  ),
+                  leading: WeatherIcon(rule.$1),
+                  title: Text(
+                    '${index + 1}. ${weatherLabel(rule.$1)}',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(rule.$2),
+                ),
+              ),
             ),
         ],
       ),

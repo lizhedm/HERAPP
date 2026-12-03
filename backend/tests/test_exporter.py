@@ -172,9 +172,9 @@ class TestInteractionStats(unittest.TestCase):
         self.assertEqual(stats["countBySide"], {"me": 2, "ta": 1})
         self.assertEqual(stats["charsBySide"], {"me": 2, "ta": 1})
 
-    def test_char_count_only_counts_chinese_and_english_letters(self):
-        self.assertEqual(char_count(msg("a", "me", at(9, 0), "你好 ABC 123!?")), 5)
-        self.assertEqual(char_count(msg("b", "me", at(9, 0), "é café")), 5)
+    def test_char_count_only_counts_chinese_characters(self):
+        self.assertEqual(char_count(msg("a", "me", at(9, 0), "你好 ABC 123!?")), 2)
+        self.assertEqual(char_count(msg("b", "me", at(9, 0), "é café")), 0)
 
     def test_trims_whitespace_in_char_count(self):
         stats = compute_interaction_stats([msg("a", "me", at(9, 0), "  早安  ")], TZ)
@@ -271,7 +271,7 @@ class TestBalance(unittest.TestCase):
             msg("d", "ta", at(9, 3), "嗯"),
         ]
         result = compute_balance(messages)
-        self.assertEqual(result["effortBalance"], parity(202, 2))
+        self.assertEqual(result["effortBalance"], parity(0, 2))
 
     def test_records_rule_version(self):
         self.assertEqual(compute_balance([])["ruleVersion"], 1)

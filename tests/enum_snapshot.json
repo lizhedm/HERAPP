@@ -339,12 +339,13 @@
     "COMMUNICATION_BALANCE",
     "MESSAGE_COUNT",
     "CHAR_COUNT",
+    "REPLY_GAP_MEDIAN",
+    "SEGMENT_COUNT",
+    "LONGEST_SEGMENT",
     "ME_COUNT",
     "TA_COUNT",
     "ME_CHARS",
-    "TA_CHARS",
-    "SEGMENT_COUNT",
-    "LONGEST_SEGMENT"
+    "TA_CHARS"
    ]
   },
   "TrendGranularity": {

@@ -86,13 +86,15 @@ void main() {
       ),
     );
     await _open(tester, 'settings-显示偏好');
-    final menu = find.byKey(const ValueKey('settings-trend-metric'));
+    final menu = find.byKey(
+      const ValueKey('settings-trend-interaction-metric'),
+    );
     expect(tester.getSize(menu).width, greaterThan(240));
     await tester.tap(menu);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('消息总字数').last);
+    await tester.tap(find.text('中文字数').last);
     await tester.pumpAndSettle();
-    expect(preferences.metric, core.TrendMetric.CHAR_COUNT);
+    expect(preferences.interactionMetric, core.TrendMetric.CHAR_COUNT);
     expect(tester.takeException(), isNull);
   });
 

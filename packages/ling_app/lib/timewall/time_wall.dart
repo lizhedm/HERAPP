@@ -79,7 +79,7 @@ class TimeWall extends StatefulWidget {
   /// 聊天记录设为不可见时，日详情只保留日期、天气、分数与互动统计（需求 12.4）。
   final bool contentHidden;
 
-  /// 收藏、总结、备注、高光标记变化后回写。返回更新后的日期，时间墙立即替换本地副本。
+  /// 收藏、总结、小本本、高光标记变化后回写。返回更新后的日期，时间墙立即替换本地副本。
   final ValueChanged<DayRecord>? onDayChanged;
   final Future<void> Function(String date)? onSyncDay;
   final TimeWallRoute initialRoute;
@@ -300,14 +300,14 @@ class TimeWallState extends State<TimeWall> {
                   ? '内容已隐藏'
                   : (record.note?.trim().isNotEmpty == true
                         ? record.note!
-                        : '还没有备注'),
+                        : '还没有小本本'),
             ),
             const SizedBox(height: 16),
             if (!widget.contentHidden)
               OutlinedButton.icon(
                 onPressed: () => _editNote(record),
                 icon: const Icon(Icons.edit_note),
-                label: Text(record.hasNote ? '编辑备注' : '添加备注'),
+                label: Text(record.hasNote ? '编辑小本本' : '添加小本本'),
               ),
             OutlinedButton.icon(
               onPressed: () =>
@@ -505,7 +505,7 @@ class TimeWallState extends State<TimeWall> {
               ),
               (
                 value: 'note',
-                label: current.hasNote ? '编辑备注' : '添加备注',
+                label: current.hasNote ? '编辑小本本' : '添加小本本',
                 icon: 'note',
                 detail: '上限 200 字',
                 danger: false,
@@ -513,7 +513,7 @@ class TimeWallState extends State<TimeWall> {
             ] else if (!widget.contentHidden)
               (
                 value: 'note',
-                label: current.hasNote ? '编辑备注' : '添加备注',
+                label: current.hasNote ? '编辑小本本' : '添加小本本',
                 icon: 'note',
                 detail: '上限 200 字',
                 danger: false,
@@ -561,7 +561,7 @@ class TimeWallState extends State<TimeWall> {
               ListTile(
                 key: const ValueKey('action-note'),
                 title: Text(
-                  (current.note ?? '').trim().isEmpty ? '添加备注' : '编辑备注',
+                  (current.note ?? '').trim().isEmpty ? '添加小本本' : '编辑小本本',
                 ),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
@@ -571,7 +571,7 @@ class TimeWallState extends State<TimeWall> {
             ] else if (!widget.contentHidden)
               ListTile(
                 key: const ValueKey('action-note'),
-                title: Text(current.hasNote ? '编辑备注' : '添加备注'),
+                title: Text(current.hasNote ? '编辑小本本' : '添加小本本'),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _editNote(current);
@@ -633,13 +633,13 @@ class TimeWallState extends State<TimeWall> {
     final saved = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => TextEditPage(
-          title: (day.note ?? '').trim().isEmpty ? '添加备注' : '编辑备注',
+          title: (day.note ?? '').trim().isEmpty ? '添加小本本' : '编辑小本本',
           subtitle: day.date,
           formContext: _monthContext,
           initial: day.note ?? '',
           limit: 200,
-          limitHint: '备注不超过 200 字',
-          abandonPrompt: '备注尚未保存，确认放弃修改？',
+          limitHint: '小本本不超过 200 字',
+          abandonPrompt: '小本本尚未保存，确认放弃修改？',
         ),
       ),
     );

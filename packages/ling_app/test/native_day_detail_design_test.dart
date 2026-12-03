@@ -83,7 +83,7 @@ Future<void> _pumpDetail(
 }
 
 void main() {
-  testWidgets('点击对话流标题折叠和展开消息，备注与亮点保持可见', (tester) async {
+  testWidgets('点击对话流标题折叠和展开消息，小本本与亮点保持可见', (tester) async {
     await _pumpDetail(
       tester,
       record: _record.copyWith(note: '记得下周一起看电影'),
@@ -106,23 +106,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('无消息日仍展示备注，内容隐藏时不泄露备注', (tester) async {
+  testWidgets('无消息日仍展示小本本，内容隐藏时不泄露小本本', (tester) async {
     final empty = const DayRecord(
       date: '2026-11-21',
       synced: true,
       messageCount: 0,
-    ).copyWith(note: '今天留下的私人备注');
+    ).copyWith(note: '今天留下的私人小本本');
     await _pumpDetail(tester, record: empty, lines: const []);
-    expect(find.text('今天留下的私人备注'), findsOneWidget);
+    expect(find.text('今天留下的私人小本本'), findsOneWidget);
 
     await _pumpDetail(tester, record: empty, lines: const [], hidden: true);
-    expect(find.text('今天留下的私人备注'), findsNothing);
+    expect(find.text('今天留下的私人小本本'), findsNothing);
     await _pumpDetail(
       tester,
-      record: _record.copyWith(note: '今天留下的私人备注'),
+      record: _record.copyWith(note: '今天留下的私人小本本'),
       hidden: true,
     );
-    expect(find.text('今天留下的私人备注'), findsNothing);
+    expect(find.text('今天留下的私人小本本'), findsNothing);
   });
 
   testWidgets('日详情评估区展示总结、天气和情绪，操作收于页眉', (tester) async {
@@ -141,7 +141,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('day-action-menu')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('day-actions-sheet')), findsOneWidget);
-    for (final label in ['重新评估', '标记为高光', '编辑总结', '添加备注', '收藏这一天']) {
+    for (final label in ['重新评估', '标记为高光', '编辑总结', '添加小本本', '收藏这一天']) {
       expect(find.text(label), findsOneWidget);
     }
     await tester.tap(find.text('编辑总结'));
@@ -158,7 +158,7 @@ void main() {
     expect(find.text('收藏这一天'), findsOneWidget);
     expect(find.text('标记为高光'), findsNothing);
     expect(find.text('编辑总结'), findsNothing);
-    expect(find.text('添加备注'), findsNothing);
+    expect(find.text('添加小本本'), findsNothing);
   });
 
   testWidgets('互动统计展开后展示设计稿的十二项', (tester) async {
@@ -167,13 +167,13 @@ void main() {
     await tester.pumpAndSettle();
     for (final label in [
       '消息总条数',
-      '消息总字数',
+      '中文总字数',
       '我的条数',
       'TA的条数',
-      '我的字数',
-      'TA的字数',
-      '平均每条字数',
-      '双方平均字数',
+      '我中文字数',
+      'TA中文字数',
+      '平均每条中文字数',
+      '双方平均中文字数',
       '首末消息',
       '连续对话段数',
       '最长连续对话',
@@ -199,7 +199,7 @@ void main() {
     expect(find.text('该日期已同步，文件内消息为空'), findsOneWidget);
     expect(find.byKey(const ValueKey('day-scores')), findsNothing);
     expect(find.text('写一句话总结'), findsOneWidget);
-    expect(find.text('添加备注'), findsOneWidget);
+    expect(find.text('添加小本本'), findsOneWidget);
     expect(find.text('同步这一天'), findsNothing);
   });
 

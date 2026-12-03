@@ -11,12 +11,8 @@ class DisplayPreferences extends ChangeNotifier {
             _storage?.getString('display.card'),
           ) ??
           core.CardState.COVER,
-      _metric =
-          core.enumByName(
-            core.TrendMetric.values,
-            _storage?.getString('display.metric'),
-          ) ??
-          core.TrendMetric.OVERALL_SCORE,
+      _scoreMetric = _readScoreMetric(_storage),
+      _interactionMetric = _readInteractionMetric(_storage),
       _granularity =
           core.enumByName(
             core.TrendGranularity.values,
@@ -28,13 +24,17 @@ class DisplayPreferences extends ChangeNotifier {
 
   final SharedPreferences? _storage;
   core.CardState _card;
-  core.TrendMetric _metric;
+  core.TrendMetric _scoreMetric;
+  core.TrendMetric _interactionMetric;
   core.TrendGranularity _granularity;
   bool _overlay;
   bool _statsExpanded;
 
   core.CardState get card => _card;
-  core.TrendMetric get metric => _metric;
+  /// 旧调用方兼容：metric 等同于评分趋势默认指标。
+  core.TrendMetric get metric => _scoreMetric;
+  core.TrendMetric get scoreMetric => _scoreMetric;
+  core.TrendMetric get interactionMetric => _interactionMetric;
   core.TrendGranularity get granularity => _granularity;
   bool get overlay => _overlay;
   bool get statsExpanded => _statsExpanded;
@@ -46,10 +46,19 @@ class DisplayPreferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setMetric(core.TrendMetric value) {
-    if (_metric == value) return;
-    _metric = value;
-    _storage?.setString('display.metric', value.name);
+  void setMetric(core.TrendMetric value) => setScoreMetric(value);
+
+  void setScoreMetric(core.TrendMetric value) {
+    if (_scoreMetric == value) return;
+    _scoreMetric = value;
+    _storage?.setString('display.scoreMetric', value.name);
+    notifyListeners();
+  }
+
+  void setInteractionMetric(core.TrendMetric value) {
+    if (_interactionMetric == value) return;
+    _interactionMetric = value;
+    _storage?.setString('display.interactionMetric', value.name);
     notifyListeners();
   }
 
@@ -73,4 +82,36 @@ class DisplayPreferences extends ChangeNotifier {
     _storage?.setBool('display.statsExpanded', value);
     notifyListeners();
   }
+}
+
+core.TrendMetric _readScoreMetric(SharedPreferences? storage) {
+  final value = core.enumByName(
+    core.TrendMetric.values,
+    storage?.getString('display.scoreMetric') ?? storage?.getString('display.metric'),
+  );
+  return const {
+        core.TrendMetric.OVERALL_SCORE,
+        core.TrendMetric.INTIMACY_SCORE,
+        core.TrendMetric.EMOTION_SCORE,
+        core.TrendMetric.COMMUNICATION_BALANCE,
+      }.contains(value)
+      ? value!
+      : core.TrendMetric.OVERALL_SCORE;
+}
+
+core.TrendMetric _readInteractionMetric(SharedPreferences? storage) {
+  final value = core.enumByName(
+    core.TrendMetric.values,
+    storage?.getString('display.interactionMetric') ??
+        (storage?.getString('display.metric') == core.TrendMetric.CHAR_COUNT.name
+            ? core.TrendMetric.CHAR_COUNT.name
+            : null),
+  );
+  return const {
+        core.TrendMetric.MESSAGE_COUNT,
+        core.TrendMetric.CHAR_COUNT,
+        core.TrendMetric.REPLY_GAP_MEDIAN,
+      }.contains(value)
+      ? value!
+      : core.TrendMetric.MESSAGE_COUNT;
 }

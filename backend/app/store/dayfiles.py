@@ -87,6 +87,11 @@ def parse_day_file(path: Path, stamp: tuple[int, int], mtime: float) -> DayEntry
         "taChars": chars.get("ta"),
         "segmentCount": stats.get("segmentCount"),
         "longestSegmentLength": stats.get("longestSegmentLength"),
+        "replyGapMedianSeconds": (
+            round(stats["replyGapMedianSeconds"])
+            if isinstance(stats.get("replyGapMedianSeconds"), (int, float))
+            else None
+        ),
     }
     synced_at = body.get("syncedAt")
     updated_at = synced_at if isinstance(synced_at, str) and synced_at else _iso_utc(mtime)

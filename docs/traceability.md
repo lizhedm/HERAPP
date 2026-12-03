@@ -60,7 +60,7 @@
 | REQ-16-12 | SYS-D-015 | P0 | widget | D7a, D7b | 当日无消息与该日未同步为两种独立空状态 | `packages/ling_app/test/widget/day_detail_test.dart::两种空状态区分` |
 | REQ-16-12 | SYS-D-018 | P1 | perf | D1 | 日详情在 300 毫秒内完成首帧 | `packages/ling_app/test/perf/day_detail_perf_test.dart::日详情渲染预算` |
 | REQ-16-12 | SYS-PERF-001 | P0 | perf | A1, B3, D1, E1 | 启动配置加载、月视图、日详情、趋势页满足性能预算 | `packages/ling_app/test/perf/budget_test.dart::性能预算全项` |
-| REQ-16-12 | SYS-RULE-040 | P0 | rule | D2 | 字数口径为 TEXT 类型内容的 Unicode 码点数且不含首尾空白 | `packages/ling_core/test/stats_test.dart::字数口径` |
+| REQ-16-12 | SYS-RULE-040 | P0 | rule | D2 | 字数口径只统计 TEXT 类型内容中的中文汉字 | `packages/ling_core/test/stats_test.dart::字数口径` |
 | REQ-16-12 | SYS-RULE-041 | P0 | rule | D2 | 连续对话段按 30 分钟间隔切分，恰好 30 分钟归入同一段 | `packages/ling_core/test/stats_test.dart::对话段切分` |
 | REQ-16-12 | SYS-RULE-042 | P1 | rule | D2 | 最长连续对话条数取各段条数的最大值 | `packages/ling_core/test/stats_test.dart::最长连续对话` |
 | REQ-16-13 | SYS-BACKEND-005 | P0 | backend | D4 | AI 输出 JSON 解析失败记录失败状态并保留重试入口 | `backend/tests/test_ai_client.py::JSON 解析失败处理` |
@@ -182,7 +182,7 @@
 | REQ-16-51 | SYS-F-015 | P1 | backend | F2, F9 | 删除条目图片后解除引用，无引用图片由后端清理 | `backend/tests/test_image.py::引用解除与无引用清理` |
 | REQ-16-52 | SYS-C-009 | P0 | widget | C8, B3 | 无消息日卡片弱化呈现，只保留日期与箭头按钮 | `packages/ling_app/test/widget/day_card_test.dart::无消息日弱化样式` |
 | REQ-16-52 | SYS-C-010 | P1 | integration | C8, C6 | 无消息日写入用户内容后恢复为常规卡片 | `packages/ling_app/integration_test/empty_day_card_test.dart::写入内容后恢复常规卡片` |
-| REQ-16-53 | SYS-BACKEND-017 | P0 | backend | — | 每日定时任务在 00:05 处理前一天并完成入队 | `backend/tests/test_daily_import.py::前一天导入与入队` |
+| REQ-16-53 | SYS-BACKEND-017 | P0 | backend | — | 每日定时任务在 01:00 处理前一天并完成入队 | `backend/tests/test_daily_import.py::前一天导入与入队` |
 | REQ-16-53 | SYS-BACKEND-018 | P0 | backend | — | 导出文件缺失记为无待处理数据，重复执行不重复入队 | `backend/tests/test_daily_import.py::缺失文件与幂等` |
 | REQ-16-54 | SYS-BACKEND-019 | P0 | backend | — | 补偿范围为最近 7 天且只处理缺失或失败的日期 | `backend/tests/test_daily_import.py::补偿范围与失败隔离` |
 | REQ-16-55 | SYS-BACKEND-020 | P0 | backend | — | 改密码脚本按 scope 分别写入两道密码的哈希与盐值 | `backend/tests/test_gate.py::双 scope 改密与下发` |

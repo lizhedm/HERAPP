@@ -5,7 +5,7 @@ import 'package:ling_core/ling_core.dart' as core;
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('同一天的纪念日显示在备注上方', (tester) async {
+  testWidgets('同一天的纪念日显示在小本本上方', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(

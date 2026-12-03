@@ -204,8 +204,11 @@ class AppShellState extends State<AppShell> {
               onOpenWeek: widget.onOpenWeek,
               onOpenMonth: widget.onOpenMonth,
               initialMetric:
-                  widget.displayPreferences?.metric ??
+                  widget.displayPreferences?.scoreMetric ??
                   core.TrendMetric.OVERALL_SCORE,
+              initialInteractionMetric:
+                  widget.displayPreferences?.interactionMetric ??
+                  core.TrendMetric.MESSAGE_COUNT,
               initialGrain:
                   widget.displayPreferences?.granularity ??
                   core.TrendGranularity.MONTH,

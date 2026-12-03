@@ -141,7 +141,7 @@ class _AnniversaryManagePageState extends State<AnniversaryManagePage> {
               ),
             const Padding(
               padding: EdgeInsets.only(top: 12),
-              child: Text('改动会同步到时间线与时间墙标签。删除不会影响备注和其他纪念日。'),
+              child: Text('改动会同步到时间线与时间墙标签。删除不会影响小本本和其他纪念日。'),
             ),
           ],
         ),

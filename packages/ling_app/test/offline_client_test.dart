@@ -154,15 +154,15 @@ void main() {
       autoRetry: false,
     );
     final first = make();
-    await first.writeUserData([change('离线备注', 1)]);
+    await first.writeUserData([change('离线小本本', 1)]);
     expect(first.pendingCount, 1);
     final restarted = make();
-    expect((await restarted.userData()).records.single.payload['note'], '离线备注');
+    expect((await restarted.userData()).records.single.payload['note'], '离线小本本');
     expect(restarted.pendingCount, 1);
     online = true;
     await restarted.flushPending();
     expect(restarted.pendingCount, 0);
-    expect((await restarted.userData()).records.single.payload['note'], '离线备注');
+    expect((await restarted.userData()).records.single.payload['note'], '离线小本本');
     first.close();
     restarted.close();
   });

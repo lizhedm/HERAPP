@@ -84,6 +84,7 @@ class TrendPage extends StatefulWidget {
     this.onOpenWeek,
     this.onOpenMonth,
     this.initialMetric = core.TrendMetric.OVERALL_SCORE,
+    this.initialInteractionMetric = core.TrendMetric.MESSAGE_COUNT,
     this.initialGrain = core.TrendGranularity.MONTH,
     this.overlay = false,
     this.perspective = 'me',
@@ -101,6 +102,7 @@ class TrendPage extends StatefulWidget {
   /// 年粒度的点跳到该月，参数为 yyyy-mm-01。
   final ValueChanged<String>? onOpenMonth;
   final core.TrendMetric initialMetric;
+  final core.TrendMetric initialInteractionMetric;
   final core.TrendGranularity initialGrain;
   final bool overlay;
   final String perspective;
@@ -120,10 +122,9 @@ class _TrendPageState extends State<TrendPage> {
       for (final (metric, _) in TrendSeries.metrics.take(4)) metric,
   };
   late final Set<core.TrendMetric> _interactionSelected = {
-    if (_series.isInteraction(widget.initialMetric))
-      widget.initialMetric
-    else
-      core.TrendMetric.MESSAGE_COUNT,
+    _series.isInteraction(widget.initialInteractionMetric)
+        ? widget.initialInteractionMetric
+        : core.TrendMetric.MESSAGE_COUNT,
   };
   late core.TrendGranularity _grain = widget.initialGrain;
   var _calendar = false;
@@ -208,18 +209,20 @@ class _TrendPageState extends State<TrendPage> {
     } else {
       final scoreMetrics = _scoreSelected.toList();
       final interactionMetrics = _interactionSelected.toList();
-      String metricLabel(core.TrendMetric metric) =>
-          TrendSeries.metrics.firstWhere((entry) => entry.$1 == metric).$2;
+      String metricLabel(core.TrendMetric metric) => TrendSeries.labelOf(metric);
       String chartFor(List<core.TrendMetric> metrics) {
         if (metrics.isEmpty) return '';
-        final lines = metrics.map(_inPeriod).toList();
+        final chartMetrics = [
+          for (final metric in metrics) ...TrendSeries.chartMetricsFor(metric),
+        ];
+        final lines = chartMetrics.map(_inPeriod).toList();
         return designTrendChart(
           page,
           lines.first,
           lines
               .map((line) => line.map((point) => point.value).toList())
               .toList(),
-          metrics.map(metricLabel).toList(),
+          chartMetrics.map(metricLabel).toList(),
           _openPoint,
         );
       }
@@ -233,7 +236,7 @@ class _TrendPageState extends State<TrendPage> {
       String metricControls(bool interaction) {
         final selected = interaction ? _interactionSelected : _scoreSelected;
         return '<div class="ctrls"><div class="ctrl-row"><span class="ctrl-k">指标</span><div class="chips scroll">'
-            '${TrendSeries.metrics.where((entry) => _series.isInteraction(entry.$1) == interaction).map((entry) => page.button(entry.$2, () => _toggleMetric(entry.$1), css: 'chip', selected: selected.contains(entry.$1))).join()}'
+            '${(interaction ? TrendSeries.interactionMetrics : TrendSeries.scoreMetrics).map((entry) => page.button(entry.$2, () => _toggleMetric(entry.$1), css: 'chip', selected: selected.contains(entry.$1))).join()}'
             '</div></div></div>';
       }
 
@@ -340,18 +343,20 @@ class _TrendPageState extends State<TrendPage> {
     final points = _inPeriod(_scoreSelected.first);
     final scoreMetrics = _scoreSelected.toList();
     final interactionMetrics = _interactionSelected.toList();
-    Widget chartFor(List<core.TrendMetric> metrics) => _chartBox(
-      palette,
-      [
-        for (final metric in metrics)
-          [for (final point in _inPeriod(metric)) point.value],
-      ],
-      _inPeriod(metrics.first),
-      [
-        for (final metric in metrics)
-          TrendSeries.metrics.firstWhere((entry) => entry.$1 == metric).$2,
-      ],
-    );
+    Widget chartFor(List<core.TrendMetric> metrics) {
+      final chartMetrics = [
+        for (final metric in metrics) ...TrendSeries.chartMetricsFor(metric),
+      ];
+      return _chartBox(
+        palette,
+        [
+          for (final metric in chartMetrics)
+            [for (final point in _inPeriod(metric)) point.value],
+        ],
+        _inPeriod(chartMetrics.first),
+        [for (final metric in chartMetrics) TrendSeries.labelOf(metric)],
+      );
+    }
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -418,8 +423,8 @@ class _TrendPageState extends State<TrendPage> {
     scrollDirection: Axis.horizontal,
     child: Row(
       children: [
-        for (final metric in TrendSeries.metrics)
-          if (_series.isInteraction(metric.$1) == interaction)
+        for (final metric in
+            (interaction ? TrendSeries.interactionMetrics : TrendSeries.scoreMetrics))
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(

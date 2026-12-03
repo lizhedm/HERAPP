@@ -18,7 +18,7 @@ Future<void> _open(
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => TextEditPage(
-        title: restoreText == null ? '备注' : '编辑总结',
+        title: restoreText == null ? '小本本' : '编辑总结',
         subtitle: '2026-11-21',
         initial: '原内容',
         limit: restoreText == null ? 200 : 120,

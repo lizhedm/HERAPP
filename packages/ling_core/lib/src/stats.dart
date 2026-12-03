@@ -72,8 +72,14 @@ class StatsService {
   /// 相邻消息间隔超过该秒数视为新段。恰为 1800 秒归入同一段。
   static const int segmentGapSeconds = 30 * 60;
 
-  /// 字数口径：TEXT 内容去首尾空白后的 Unicode 码点数。
-  static int textLength(String content) => content.trim().runes.length;
+  /// 字数口径：TEXT 内容中的中文汉字数量，空白、拉丁字母、数字、标点和表情不计入。
+  static int textLength(String content) => content.runes.where(_isChinese).length;
+
+  static bool _isChinese(int rune) =>
+      (rune >= 0x3400 && rune <= 0x4DBF) ||
+      (rune >= 0x4E00 && rune <= 0x9FFF) ||
+      (rune >= 0xF900 && rune <= 0xFAFF) ||
+      (rune >= 0x20000 && rune <= 0x2FA1F);
 
   /// 单条消息的字数。TEXT 以外的类型计 0。
   static int charsOf(StatMessage m) => m.type == MessageType.TEXT ? textLength(m.content) : 0;

@@ -219,7 +219,7 @@ void main() {
       }),
     );
     final detail = await DayDetailLoader(client).load('2026-11-21');
-    expect(detail.stats.charCount, '收到 & 明天见'.runes.length);
+    expect(detail.stats.charCount, 5);
   });
 
   test('各消息类型取出可展示正文，不回退成 XML', () {

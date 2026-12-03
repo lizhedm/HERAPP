@@ -34,7 +34,7 @@ class ManifestDay {
   final String date;
   final String etag;
   final int messageCount;
-  final Map<String, int> interaction;
+  final Map<String, num> interaction;
 
   factory ManifestDay.fromJson(Map<String, Object?> json) => ManifestDay(
     date: json['date'] as String,
@@ -42,7 +42,7 @@ class ManifestDay {
     messageCount: json['messageCount'] as int,
     interaction: {
       for (final entry in (json['interaction'] as Map? ?? {}).entries)
-        if (entry.value is int) entry.key.toString(): entry.value as int,
+        if (entry.value is num) entry.key.toString(): entry.value as num,
     },
   );
 }

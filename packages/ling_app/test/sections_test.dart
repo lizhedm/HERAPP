@@ -207,7 +207,7 @@ void main() {
         .toList();
     expect(charts, hasLength(2));
     expect(charts.first.series, hasLength(2));
-    expect(charts.last.series, hasLength(1));
+    expect(charts.last.series, hasLength(3));
   });
 
   testWidgets('评分与互动数量使用各自纵轴', (tester) async {
@@ -240,7 +240,7 @@ void main() {
     expect(
       tester
           .widgetList<TrendChart>(find.byType(TrendChart))
-          .map((chart) => chart.series.first[1]),
+          .map((chart) => chart.series.last[1]),
       [80, 320],
     );
   });
@@ -272,14 +272,14 @@ void main() {
         .widgetList<TrendChart>(find.byType(TrendChart))
         .toList();
     expect(charts.first.series, hasLength(2));
-    expect(charts.last.series, hasLength(1));
+    expect(charts.last.series, hasLength(3));
     final chars = find.byKey(const ValueKey('interaction-metric-CHAR_COUNT'));
     await tester.ensureVisible(chars);
     await tester.tap(chars);
     await tester.pump();
     charts = tester.widgetList<TrendChart>(find.byType(TrendChart)).toList();
     expect(charts.first.series, hasLength(2));
-    expect(charts.last.series, hasLength(2));
+    expect(charts.last.series, hasLength(6));
   });
 
   testWidgets('没有评估时趋势页给出空状态', (tester) async {

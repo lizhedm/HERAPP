@@ -45,20 +45,20 @@ void main() {
     expect(client.changes.last['updatedAt'], greaterThan(updated.updatedAt));
   });
 
-  test('时间线合并同日备注与纪念日，保留全部历史备注并排除远期目标日', () {
+  test('时间线合并同日小本本与纪念日，保留全部历史小本本并排除远期目标日', () {
     final groups = TimelineService().build(
       days: const [
         DayRecord(
           date: '2024-01-03',
           synced: true,
           messageCount: 1,
-          note: '很久以前的备注',
+          note: '很久以前的小本本',
         ),
         DayRecord(
           date: '2026-12-15',
           synced: true,
           messageCount: 1,
-          note: '今天的备注',
+          note: '今天的小本本',
         ),
         DayRecord(date: '2026-12-14', synced: true, messageCount: 1),
       ],
@@ -77,7 +77,7 @@ void main() {
       '2025-02-01',
       '2024-01-03',
     ]);
-    expect(groups[1].note!.note, '今天的备注');
+    expect(groups[1].note!.note, '今天的小本本');
     expect(groups[1].anniversaries.single.item.name, '相识');
     expect(groups[0].anniversaries.single.daysFromToday, 31);
     expect(groups[2].anniversaries.single.daysFromToday, lessThan(0));

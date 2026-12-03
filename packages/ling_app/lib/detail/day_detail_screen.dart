@@ -115,13 +115,13 @@ class _DayDetailScreenState extends State<DayDetailScreen> {
     final saved = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => TextEditPage(
-          title: '备注',
+          title: '小本本',
           subtitle: _record.date,
           formContext: widget.formContext,
           initial: _record.note ?? '',
           limit: 200,
-          limitHint: '备注不超过 200 字',
-          abandonPrompt: '备注尚未保存，确认放弃修改？',
+          limitHint: '小本本不超过 200 字',
+          abandonPrompt: '小本本尚未保存，确认放弃修改？',
         ),
       ),
     );

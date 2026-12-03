@@ -369,6 +369,6 @@ void main() {
     expect(find.byKey(const ValueKey('day-card-actions')), findsOneWidget);
     expect(find.text('收藏'), findsOneWidget);
     expect(find.text('编辑总结'), findsOneWidget);
-    expect(find.text('添加备注'), findsOneWidget);
+    expect(find.text('添加小本本'), findsOneWidget);
   });
 }

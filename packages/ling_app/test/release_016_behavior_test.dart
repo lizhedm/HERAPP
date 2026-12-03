@@ -9,7 +9,7 @@ import 'package:ling_core/ling_core.dart' as core;
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('时间线无纪念日和备注时仍标出今天', (tester) async {
+  testWidgets('时间线无纪念日和小本本时仍标出今天', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -60,7 +60,7 @@ void main() {
     expect(visibility.hidden, isTrue);
   });
 
-  test('天气图标的分数口径是加权天气分而不是总分', () {
+  test('天气图标直接按总分区间显示', () {
     const day = DayRecord(
       date: '2026-12-02',
       synced: true,
@@ -71,15 +71,15 @@ void main() {
       intimacyScore: 70,
       balance: 70,
     );
-    expect(day.weatherScore(), 77);
+    expect(day.weatherScore(), 87);
     expect(
       day.weather(const core.WeatherService()),
-      core.WeatherType.PARTLY_CLOUDY,
+      core.WeatherType.SUNNY,
     );
     expect(core.WeatherService.byBand(87), core.WeatherType.SUNNY);
   });
 
-  testWidgets('时间墙天气提示明确显示天气综合分', (tester) async {
+  testWidgets('时间墙天气提示显示总分', (tester) async {
     const day = DayRecord(
       date: '2026-12-01',
       synced: true,
@@ -108,6 +108,6 @@ void main() {
         ),
       ),
     );
-    expect(find.byTooltip('多云 · 天气综合分 77'), findsOneWidget);
+    expect(find.byTooltip('晴 · 总分 87'), findsOneWidget);
   });
 }

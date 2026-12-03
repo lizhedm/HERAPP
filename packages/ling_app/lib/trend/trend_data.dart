@@ -28,38 +28,70 @@ class TrendSeries {
     (core.TrendMetric.EMOTION_SCORE, '情绪分'),
     (core.TrendMetric.COMMUNICATION_BALANCE, '沟通比'),
     (core.TrendMetric.MESSAGE_COUNT, '消息总条数'),
-    (core.TrendMetric.CHAR_COUNT, '消息总字数'),
-    (core.TrendMetric.ME_COUNT, '我的条数'),
-    (core.TrendMetric.TA_COUNT, 'TA的条数'),
-    (core.TrendMetric.ME_CHARS, '我的字数'),
-    (core.TrendMetric.TA_CHARS, 'TA的字数'),
-    (core.TrendMetric.SEGMENT_COUNT, '对话段数'),
-    (core.TrendMetric.LONGEST_SEGMENT, '最长对话条数'),
+    (core.TrendMetric.CHAR_COUNT, '中文字数'),
+    (core.TrendMetric.REPLY_GAP_MEDIAN, '回复间隔中位数'),
   ];
+
+  static const scoreMetrics = [
+    (core.TrendMetric.OVERALL_SCORE, '总分'),
+    (core.TrendMetric.INTIMACY_SCORE, '亲密度'),
+    (core.TrendMetric.EMOTION_SCORE, '情绪分'),
+    (core.TrendMetric.COMMUNICATION_BALANCE, '沟通比'),
+  ];
+
+  static const interactionMetrics = [
+    (core.TrendMetric.MESSAGE_COUNT, '消息条数'),
+    (core.TrendMetric.CHAR_COUNT, '中文字数'),
+    (core.TrendMetric.REPLY_GAP_MEDIAN, '回复间隔中位数'),
+  ];
+
+  static List<core.TrendMetric> chartMetricsFor(core.TrendMetric metric) =>
+      switch (metric) {
+        core.TrendMetric.MESSAGE_COUNT => const [
+          core.TrendMetric.ME_COUNT,
+          core.TrendMetric.TA_COUNT,
+          core.TrendMetric.MESSAGE_COUNT,
+        ],
+        core.TrendMetric.CHAR_COUNT => const [
+          core.TrendMetric.ME_CHARS,
+          core.TrendMetric.TA_CHARS,
+          core.TrendMetric.CHAR_COUNT,
+        ],
+        _ => [metric],
+      };
+
+  static String labelOf(core.TrendMetric metric) => switch (metric) {
+    core.TrendMetric.ME_COUNT || core.TrendMetric.ME_CHARS => '我',
+    core.TrendMetric.TA_COUNT || core.TrendMetric.TA_CHARS => 'TA',
+    _ => metrics.firstWhere((entry) => entry.$1 == metric).$2,
+  };
 
   bool isInteraction(core.TrendMetric metric) =>
       metric.index >= core.TrendMetric.MESSAGE_COUNT.index;
 
   int? valueOf(DayRecord? day, core.TrendMetric metric) {
     if (day == null) return null;
+    int? interactionValue(String key) => day.interaction[key]?.round();
     return switch (metric) {
       core.TrendMetric.OVERALL_SCORE => day.overallScore,
       core.TrendMetric.INTIMACY_SCORE => day.intimacyScore,
       core.TrendMetric.EMOTION_SCORE => day.emotionScore,
       core.TrendMetric.COMMUNICATION_BALANCE => day.balance,
-      core.TrendMetric.MESSAGE_COUNT => day.interaction['messageCount'],
-      core.TrendMetric.CHAR_COUNT => day.interaction['charCount'],
+      core.TrendMetric.MESSAGE_COUNT => interactionValue('messageCount'),
+      core.TrendMetric.CHAR_COUNT => interactionValue('charCount'),
       core.TrendMetric.ME_COUNT =>
-        day.interaction[perspective == 'ta' ? 'taCount' : 'meCount'],
+        interactionValue(perspective == 'ta' ? 'taCount' : 'meCount'),
       core.TrendMetric.TA_COUNT =>
-        day.interaction[perspective == 'ta' ? 'meCount' : 'taCount'],
+        interactionValue(perspective == 'ta' ? 'meCount' : 'taCount'),
       core.TrendMetric.ME_CHARS =>
-        day.interaction[perspective == 'ta' ? 'taChars' : 'meChars'],
+        interactionValue(perspective == 'ta' ? 'taChars' : 'meChars'),
       core.TrendMetric.TA_CHARS =>
-        day.interaction[perspective == 'ta' ? 'meChars' : 'taChars'],
-      core.TrendMetric.SEGMENT_COUNT => day.interaction['segmentCount'],
+        interactionValue(perspective == 'ta' ? 'meChars' : 'taChars'),
+      core.TrendMetric.SEGMENT_COUNT => interactionValue('segmentCount'),
       core.TrendMetric.LONGEST_SEGMENT =>
-        day.interaction['longestSegmentLength'],
+        interactionValue('longestSegmentLength'),
+      core.TrendMetric.REPLY_GAP_MEDIAN =>
+        interactionValue('replyGapMedianSeconds'),
     };
   }
 
@@ -220,6 +252,7 @@ class TrendSeries {
     if (metric == core.TrendMetric.LONGEST_SEGMENT) {
       return present.reduce((a, b) => a > b ? a : b);
     }
+    if (metric == core.TrendMetric.REPLY_GAP_MEDIAN) return _average(present);
     if (isInteraction(metric)) return present.reduce((a, b) => a + b);
     return _average(present);
   }
